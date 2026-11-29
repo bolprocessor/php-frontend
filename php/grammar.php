@@ -506,7 +506,7 @@ else if($file_format == "csoundrt") {
 else if($file_format == "osc") {
 	// Real-time OSC: notes are sent to a program such as Max or Pd, MIDI ports are used for interaction
 	echo "<input type=\"hidden\" name=\"output_file\" value=\"".$output_file."\">";
-	oscrt_panel($sc_file,$csound_file,$python_file);
+	oscrt_panel($sc_file,$csound_file,$python_file,"grammar",$filename,$url_this_page);
 	display_midi_ports($filename);
 	}
 else if($file_format == "scrt") {
@@ -598,7 +598,10 @@ if($csound_file <> '') {
 		$upload_mssg .= "<br /><span class=\"red-text\">WARNING: </span><span class=\"green-text\">".csound_resource_path($csound_file)."</span> not found<br />";
 		$error = TRUE;
 		}
-	else $link_produce .= "&csound_file=".urlencode($csound_file);
+	else {
+		$link_produce .= "&csound_file=".urlencode($csound_file);
+		if($file_format == "osc" AND !oscrt_csound_wanted("grammar",$filename)) $link_produce .= "&osc_csound=0"; // 2026-11-29 "Sounds with real-time Csound" unchecked
+		}
 	}
 if($sc_file <> '') {
 	// 2026-11-21 The '-sc' file is only used in real-time SuperCollider and OSC: other formats use the '-cs' file
@@ -991,6 +994,7 @@ if($timebase_file <> '' AND file_exists(timebase_dir($dir).$timebase_file)) {
 	if(!play_ticks("grammar",$filename)) $link_produce .= "&mute_ticks=1"; // "Play ticks" unchecked
 	}
 if($csound_file <> '') $link_produce .= "&csound_file=".urlencode($csound_file);
+if($csound_file <> '' AND $file_format == "osc" AND !oscrt_csound_wanted("grammar",$filename)) $link_produce .= "&osc_csound=0"; // 2026-11-29 "Sounds with real-time Csound" unchecked
 if($sc_file <> '' AND file_exists(resource_path("supercollider",$sc_file))) $link_produce .= "&sc_file=".urlencode($sc_file);
 if($tonality_file <> '') $link_produce .= "&tonality_file=".urlencode($tonality_file);
 if(file_exists(csound_resource_path($csound_orchestra))) $link_produce .= "&csound_orchestra=".urlencode($csound_orchestra);

@@ -34,11 +34,13 @@ function oscrt_option() {
 	return " --osc ".$d['port'].($d['host'] <> "127.0.0.1" ? "@".$d['host'] : '');
 	}
 
-function oscrt_panel($sc_file,$csound_file,$python_file = '') {
+function oscrt_panel($sc_file,$csound_file,$python_file = '',$kind = '',$filename = '',$url_this_page = '') {
 	// Displayed on project pages instead of the name of the output file, when the output is real-time OSC
 	// The destination and the messages are shown by the "settings" button of oscrt_format_notes() (2026-11-21)
 	// 2026-11-24 $python_file: the program named by the line "-py.NAME" of the project ("NAME.py"), see oscrt_program_line()
+	// 2026-11-29 $kind ("grammar" or "data"), $filename and $url_this_page: checkbox "Sounds with real-time Csound", see oscrt_csound_line()
 	oscrt_program_line($python_file);
+	if($sc_file == '' OR !file_exists(resource_path("supercollider",$sc_file))) oscrt_csound_line($kind,$filename,$url_this_page,$csound_file);
 	echo "<p>";
 	$kind = '';
 	if($sc_file <> '' AND file_exists(resource_path("supercollider",$sc_file))) { $kind = "supercollider"; $file = $sc_file; }
@@ -112,6 +114,68 @@ function oscrt_format_notes() {
 	return;
 	}
 // ------------ Programs receiving OSC: Python robots (2026-11-24, by Claude) ------------
+
+// ------------ Sounds of the movements with real-time Csound (2026-11-29, by Claude) ------------
+// A '-cs' file whose orchestra is not "0-default.orc" (e.g. "-cs.Horse" with "robot_horse.orc") can make sounds of the movements
+// of a robot: produce.php starts the real-time Csound server with this orchestra, and gives the console option --osc-csound,
+// so that the score lines of the instruments defined by the orchestra are also sent to Csound. On by default, unchecked with oscrt_csound_line().
+
+function oscrt_csound_orchestra($csound_file) {
+	// The orchestra named by the '-cs' file of the project if it is meant for real-time OSC, otherwise ''
+	// "0-default.orc" is excluded: its instruments would play notes for every movement
+	if($csound_file == '' OR !file_exists(csound_resource_path($csound_file))) return '';
+	$orchestra = get_orchestra_filename(csound_resource_path($csound_file));
+	if($orchestra == '' OR $orchestra == "0-default.orc" OR !file_exists(csound_resource_path($orchestra))) return '';
+	return $orchestra;
+	}
+
+function oscrt_csound_instruments($orchestra_path) {
+	// Numbers of the instruments defined by an orchestra, e.g. "3,4,6,8,10,12" ('' if none). Named instruments are ignored.
+	$content = @file_get_contents($orchestra_path);
+	$numbers = array();
+	if($content !== FALSE) {
+		$content = preg_replace('/\/\*.*?\*\//s','',$content); // Comments /* ... */
+		foreach(preg_split('/\R/',$content) as $line) {
+			$line = preg_replace('/(;|\/\/).*$/','',$line);
+			if(!preg_match('/^\s*instr\s+(.+)$/',$line,$match)) continue;
+			foreach(explode(',',$match[1]) as $item)
+				if(preg_match('/^\s*([0-9]+)\s*$/',$item,$number) AND intval($number[1]) > 0) $numbers[intval($number[1])] = TRUE;
+			}
+		}
+	ksort($numbers);
+	return implode(',',array_keys($numbers));
+	}
+
+function oscrt_csound_wanted($kind,$filename) {
+	// TRUE unless "Sounds with real-time Csound" was unchecked for this project. $kind is "grammar" or "data".
+	// The checkbox of oscrt_csound_line() reloads the page with "&osc_csound=0" or "&osc_csound=1", kept in _settings.php
+	global $grammar_osc_csound,$data_osc_csound;
+	if(isset($_GET['osc_csound'])) {
+		$value = ($_GET['osc_csound'] == "0") ? "0" : "1";
+		save_settings2($kind."_osc_csound",$filename,$value);
+		if($kind == "grammar") $grammar_osc_csound[$filename] = $value;
+		else $data_osc_csound[$filename] = $value;
+		}
+	$table = ($kind == "grammar") ? $grammar_osc_csound : $data_osc_csound;
+	return !(isset($table[$filename]) AND $table[$filename] == "0");
+	}
+
+function oscrt_csound_line($kind,$filename,$url_this_page,$csound_file) {
+	// In oscrt_panel(): checkbox "Sounds with real-time Csound" when the '-cs' file names an orchestra meant for it
+	$orchestra = oscrt_csound_orchestra($csound_file);
+	if($orchestra == '' OR $kind == '') return;
+	echo "<p>";
+	if(!csound_ready()) {
+		echo "<span class=\"red-text\">➡</span> Orchestra ‘<span class=\"green-text\">".htmlspecialchars($orchestra)."</span>’ could make sounds of the movements with real-time Csound, which was not found (Csound ".CSOUND_MIN_VERSION." or later).</p>";
+		return;
+		}
+	$checked = oscrt_csound_wanted($kind,$filename);
+	$url = $url_this_page."&osc_csound=".($checked ? "0" : "1");
+	echo "<input type=\"checkbox\" id=\"osc_csound\"".($checked ? " checked" : '')." onchange=\"if(checksaved()) window.open('".$url."','_self'); else this.checked = !this.checked;\">";
+	echo "&nbsp;<label for=\"osc_csound\">Sounds with real-time Csound</label> (orchestra ‘<span class=\"green-text\">".htmlspecialchars($orchestra)."</span>’)";
+	echo "</p>";
+	return;
+	}
 
 // 2026-11-24 System of the server, which runs Python. windows_system(), mac_system() and linux_system() read the browser's User-Agent instead.
 function osc_server_windows() { return PHP_OS_FAMILY == "Windows"; }

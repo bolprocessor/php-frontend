@@ -1621,7 +1621,7 @@ if(!isset($_POST['analyze_tonal'])) {
 	else if($file_format == "osc") {
 		// Real-time OSC: notes are sent to a program such as Max or Pd, MIDI ports are used for interaction
 		echo "<input type=\"hidden\" name=\"output_file\" value=\"".$output_file."\">";
-		oscrt_panel($sc_file,$csound_file,$python_file);
+		oscrt_panel($sc_file,$csound_file,$python_file,"data",$filename,$url_this_page);
 		display_midi_ports($filename);
 		}
 	else if($file_format == "scrt") {
@@ -1711,6 +1711,7 @@ if($csound_file <> '') {
 	else {
 		$link_options .= "&csound_file=".urlencode($csound_file);
 		if(($file_format == "csound" OR $file_format == "csoundrt") AND file_exists(csound_resource_path($csound_orchestra))) $link_options .= "&csound_orchestra=".urlencode($csound_orchestra);
+		if($file_format == "osc" AND !oscrt_csound_wanted("data",$filename)) $link_options .= "&osc_csound=0"; // 2026-11-29 "Sounds with real-time Csound" unchecked
 		}
 	}
 if($tonality_file <> '') {

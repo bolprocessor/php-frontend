@@ -11,6 +11,8 @@ $file_format = '';
 $trace_csound = '';
 $csound_report = array(); // Errors reported by Csound, see csound_errors_report() (2026-11-16)
 $csound_orchestra_used = '';
+$osc_csound_orchestra = ''; // 2026-11-29 Real-time OSC: orchestra making sounds of the movements with real-time Csound, see oscrt_csound_orchestra()
+$osc_csound_on = FALSE;
 
 echo "<head>";
 echo midi_player_script('');
@@ -159,6 +161,9 @@ else {
 	else if($file_format == "osc") {
 		if($sc_file <> '' AND file_exists(resource_path("supercollider",$sc_file))) $csound_file = '';
 		else $sc_file = '';
+		// 2026-11-29 The orchestra named by the '-cs' file (not "0-default.orc"), e.g. "robot_horse.orc", makes sounds of the movements
+		// with real-time Csound, unless "Sounds with real-time Csound" was unchecked on the project page
+		if(($_GET['osc_csound'] ?? '1') <> "0") $osc_csound_orchestra = oscrt_csound_orchestra($csound_file);
 		}
 	else $sc_file = '';
 
@@ -466,8 +471,10 @@ while(file_exists($stopfile)) { // Probably useless because the file will be del
 	usleep(200000); // 0.2 sec
 	}
 // Real-time Csound: start the Csound server, or check that it is running with the orchestra of this project (2026-11-16)
-if($file_format == "csoundrt" AND $instruction <> "help") {
-	$this_orchestra = ($csound_orchestra <> '') ? $csound_orchestra : "0-default.orc";
+// 2026-11-29 Also in real-time OSC with an orchestra making sounds of the movements ($osc_csound_orchestra)
+if(($file_format == "csoundrt" OR ($file_format == "osc" AND $osc_csound_orchestra <> '')) AND $instruction <> "help") {
+	if($file_format == "osc") $this_orchestra = $osc_csound_orchestra;
+	else $this_orchestra = ($csound_orchestra <> '') ? $csound_orchestra : "0-default.orc";
 	$csoundrt_message = '';
 	if(!csound_ready())
 		$csoundrt_message = "Csound ".CSOUND_MIN_VERSION." or later was not found. Reload the project page to check the installation of Csound.";
@@ -487,6 +494,17 @@ if($file_format == "csoundrt" AND $instruction <> "help") {
 			$csoundrt_log_offset = csoundrt_log_size(); // Csound's messages during this performance will be checked
 			if($csoundrt_status <> "running") echo "<p><small><b><span class=\"red-text\">Csound ➡</span></b> The real-time Csound server has been ".$csoundrt_status." with orchestra <span class=\"green-text\">".$this_orchestra."</span> on UDP port ".CSOUND_RT_PORT."</small></p>\n";
 			csoundrt_begin_performance();
+			if($file_format == "osc") {
+				// The console sends to Csound the lines of the instruments of the orchestra, started earlier by the time of its output buffer
+				$instruments = oscrt_csound_instruments(csound_resource_path($this_orchestra));
+				if($instruments <> '') {
+					$osc_csound_options = " --osc-csound ".CSOUND_RT_PORT." --osc-csound-instr ".$instruments." --osc-csound-advance ".min(140,csoundrt_midi_delay(csoundrt_buffers()));
+					$command .= $osc_csound_options;
+					$osc_csound_on = TRUE;
+					echo "<p><small><b><span class=\"red-text\">Csound ➡</span></b> Sounds of the movements with orchestra <span class=\"green-text\">".$this_orchestra."</span>, options added to the command:".$osc_csound_options."</small></p>\n";
+					}
+				else $csoundrt_message = "Orchestra ".$this_orchestra." defines no numbered instrument";
+				}
 			}
 		else {
 			$csoundrt_message = $csoundrt_status;
@@ -494,7 +512,11 @@ if($file_format == "csoundrt" AND $instruction <> "help") {
 			if($tail <> '') $csoundrt_message .= "<br />Csound said:<br /><small><span class=\"green-text\">".nl2br(htmlspecialchars($tail))."</span></small>";
 			}
 		}
-	if($csoundrt_message <> '') {
+	if($csoundrt_message <> '' AND $file_format == "osc") {
+		// The robot is played without the sounds
+		echo "<p><span class=\"red-text\">➡ No sounds with real-time Csound:</span> ".$csoundrt_message."</p>";
+		}
+	else if($csoundrt_message <> '') {
 		echo "<script>[\"warning\",\"wait\"].forEach(function(id) { var el = document.getElementById(id); if(el) el.style.display = \"none\"; });</script>";
 		echo "<p><span class=\"red-text\">➡ Real-time Csound could not start:</span> ".$csoundrt_message."</p>";
 		die();
@@ -525,7 +547,7 @@ if($file_format == "scrt") {
 	usleep(300000);
 	$csound_report = scrt_errors_report($scrt_log_offset);
 	}
-if($file_format == "csoundrt") {
+if($file_format == "csoundrt" OR $osc_csound_on) {
 	csoundrt_end_performance(); // The server will quit if it is not used for a while
 	usleep(300000); // Let Csound write its last messages
 	$csound_report = csound_errors_report(csound_errors_summary(csoundrt_log_since($csoundrt_log_offset)),$csound_file,$csound_orchestra_used);

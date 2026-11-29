@@ -202,7 +202,12 @@ function csoundrt_start($csound,$orchestra,&$message) {
 			// "start /B" returns at once, leaving Csound running in the background
 			pclose(popen("start \"BP3 Csound\" /B ".$command." > \"".$files['log']."\" 2>&1","r"));
 			}
-		else exec("nohup ".$command." > \"".$files['log']."\" 2>&1 < /dev/null &");
+		else {
+			// 2026-11-29 On MacOS, nohup may fail with "can't detach from console: No such process" (Apache started by MAMP after a stop):
+			// Csound is started in its own session, as the robots of real-time OSC and the watchdog are
+			$detach = (PHP_OS_FAMILY == "Darwin") ? "/usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' " : "nohup ";
+			exec($detach.$command." > \"".$files['log']."\" 2>&1 < /dev/null &");
+			}
 		// Csound compiles the orchestra and opens the audio output before responding
 		$end = microtime(TRUE) + 10.;
 		$stopped = FALSE;

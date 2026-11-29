@@ -310,7 +310,9 @@ function scrt_start(&$message,$sc_file = '') {
 		else {
 			$output = array();
 			// "cd ...;" and not "cd ... &&": the whole list would be run in the background by a shell keeping the output of exec() open
-			exec("cd ".escapeshellarg(dirname($programs['scsynth']))."; nohup ".escapeshellarg($programs['scsynth'])." ".$arguments." > ".escapeshellarg($files['log'])." 2>&1 < /dev/null & echo $!",$output);
+			// 2026-11-29 On MacOS in its own session rather than with nohup, which may fail with "can't detach from console" (see csoundrt_start())
+			$detach = (PHP_OS_FAMILY == "Darwin") ? "/usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' " : "nohup ";
+			exec("cd ".escapeshellarg(dirname($programs['scsynth']))."; ".$detach.escapeshellarg($programs['scsynth'])." ".$arguments." > ".escapeshellarg($files['log'])." 2>&1 < /dev/null & echo $!",$output);
 			$pid = intval(trim(implode('',$output)));
 			}
 		$end = microtime(TRUE) + 10.;
