@@ -1,8 +1,8 @@
 {
-    "header": "// Bol Processor BP3\n// Csound resource file saved as \"-cs.Horse\". Date: 2026-11-28 12:00:00 GMT\n// Joints of the galloping horse of \"osc_resources/horse.py\" (real-time OSC), see https://bolprocessor.org/usage-in-robotics/",
+    "header": "// Bol Processor BP3\n// Csound resource file saved as \"-cs.Horse\". Date: 2026-11-28 12:00:00 GMT\n// Joints of the galloping horse of \"osc_resources/horse.py\" (real-time OSC), see https://bolprocessor.org/usage-in-robotics/\n// 2026-11-29 Sounds of its movements in real-time Csound: orchestra \"robot_horse.orc\" (hoofbeats, bridle bells, whinny, tail swish), pitches in the scores of \"-so.robot_horse\"",
     "Csound orchestra file": {
         "key": "CsoundOrchestraName",
-        "value": "0-default.orc"
+        "value": "robot_horse.orc"
     },
     "Index of the instrument associated with MIDI channel 1 (-1 means none)": {
         "key": "WhichCsoundInstrumentForChannel[1]",
@@ -744,7 +744,7 @@
                 },
                 "Comment on this instrument": {
                     "key": "CsInstrumentComment",
-                    "value": "Joint of the horse. Head relative to the neck: positive = nose up, negative = nose down"
+                    "value": "Joint of the horse. Head relative to the neck: positive = nose up, negative = nose down. Sound (robot_horse.orc): bridle bells and whinny at pitch p4"
                 },
                 "Number of arguments": {
                     "key": "iargmax",
@@ -1075,7 +1075,7 @@
                 },
                 "Comment on this instrument": {
                     "key": "CsInstrumentComment",
-                    "value": "Joint of the horse. Tail: 0 = hanging, positive = raised"
+                    "value": "Joint of the horse. Tail: 0 = hanging, positive = raised. Sound (robot_horse.orc): swish, p4 = centre of the noise band"
                 },
                 "Number of arguments": {
                     "key": "iargmax",
@@ -1737,7 +1737,7 @@
                 },
                 "Comment on this instrument": {
                     "key": "CsInstrumentComment",
-                    "value": "Joint of the horse. Near front knee: flexion in degrees (0 = straight), the hoof folding backward"
+                    "value": "Joint of the horse. Near front knee: flexion in degrees (0 = straight), the hoof folding backward. Sound (robot_horse.orc): hoofbeat at pitch p4 when it straightens"
                 },
                 "Number of arguments": {
                     "key": "iargmax",
@@ -2399,7 +2399,7 @@
                 },
                 "Comment on this instrument": {
                     "key": "CsInstrumentComment",
-                    "value": "Joint of the horse. Far front knee: flexion in degrees (0 = straight), the hoof folding backward"
+                    "value": "Joint of the horse. Far front knee: flexion in degrees (0 = straight), the hoof folding backward. Sound (robot_horse.orc): hoofbeat at pitch p4 when it straightens"
                 },
                 "Number of arguments": {
                     "key": "iargmax",
@@ -3061,7 +3061,7 @@
                 },
                 "Comment on this instrument": {
                     "key": "CsInstrumentComment",
-                    "value": "Joint of the horse. Near hind hock: flexion in degrees (0 = straight), the hoof folding forward"
+                    "value": "Joint of the horse. Near hind hock: flexion in degrees (0 = straight), the hoof folding forward. Sound (robot_horse.orc): hoofbeat at pitch p4 when it straightens"
                 },
                 "Number of arguments": {
                     "key": "iargmax",
@@ -3723,7 +3723,7 @@
                 },
                 "Comment on this instrument": {
                     "key": "CsInstrumentComment",
-                    "value": "Joint of the horse. Far hind hock: flexion in degrees (0 = straight), the hoof folding forward"
+                    "value": "Joint of the horse. Far hind hock: flexion in degrees (0 = straight), the hoof folding forward. Sound (robot_horse.orc): hoofbeat at pitch p4 when it straightens"
                 },
                 "Number of arguments": {
                     "key": "iargmax",
