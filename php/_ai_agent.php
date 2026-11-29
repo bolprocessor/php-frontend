@@ -187,9 +187,10 @@ function ai_install_command() {
 
 function ai_project_path($project) {
 	// Path of a grammar or data project relative to the root ("ctests/-gr.Mozart"), checked, or ''
+	// 2026-11-29 Also a time base, Csound or SuperCollider resource or sound-object prototype file (pages timebase.php, csound.php, supercollider.php, objects.php)
 	$project = str_replace("\\","/",trim((string)$project));
 	if($project == '' OR strpos($project,"..") !== FALSE OR $project[0] == "/") return '';
-	if(!preg_match("/(^|\/)(-gr\.|-da\.)[^\/]+$|\.(bpgr|bpda)$/",$project)) return '';
+	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb)$/",$project)) return '';
 	if(!is_file(ai_root().DIRECTORY_SEPARATOR.str_replace("/",DIRECTORY_SEPARATOR,$project))) return '';
 	return $project;
 	}
@@ -373,14 +374,22 @@ function ai_folder_has_projects() {
 	return FALSE;
 	}
 
-function ai_ask_button($file) {
-	// Ask my AI agent button of a grammar or data page ($file relative to the root, as in the URL of the page), shown once the agent is ready
+function ai_ask_button($file,$check_saved = TRUE) {
+	// Ask my AI agent button of a grammar, data, time base, Csound or SuperCollider resource or sound-object prototype page ($file relative to the root, as in the URL of the page), shown once the agent is ready
 	if(!ai_agent_ready()) return;
 	$project = ai_project_path(str_replace(SLASH,"/",$file));
 	if($project == '') return;
 	$link = "ai_agent.php?ask=".urlencode($project);
 	// Called just before the title: floats at the right, below the box of the logo and PANIC! (clear), aligned with the box of Csound below
-	echo "<div style=\"float:right; clear:right; padding:6px; background-color:transparent;\"><button class=\"edit big\" title=\"Ask the AI agent (Claude Code) to change or explain this project\" onclick=\"if(checksaved()) window.open('".$link."','ai_agent','width=700,height=600,left=150'); return false;\">🤖 Ask my AI agent</button></div>";
+	echo "<div style=\"float:right; clear:right; padding:6px; background-color:transparent;\"><button class=\"edit big\" title=\"Ask the AI agent (Claude Code) to change or explain this file\" onclick=\"".($check_saved ? "if(checksaved()) " : '')."window.open('".$link."','ai_agent','width=700,height=600,left=150'); return false;\">🤖 Ask my AI agent</button></div>";
+	return;
+	}
+
+function ai_home_button() {
+	// 2026-11-29 Ask my AI agent of the home page, for a request about no project in particular (e.g. a new piece), shown once the agent is ready.
+	// Called just after display_console_state(): floats at the right, below its box, as on grammar and data pages
+	if(!is_dir(ai_agent_folder()) OR !ai_agent_ready()) return;
+	echo "<div style=\"float:right; clear:right; padding:6px; background-color:transparent;\"><button class=\"edit big\" title=\"Ask the AI agent (Claude Code), e.g. to compose a new piece. To change or explain a project, use the same button on its page\" onclick=\"window.open('ai_agent.php?ask=none','ai_agent','width=700,height=600,left=150'); return false;\">🤖 Ask my AI agent</button></div>";
 	return;
 	}
 
@@ -393,7 +402,6 @@ function ai_home_box() {
 		}
 	$status = ai_agent_status();
 	if($status['found'] OR $status['manual']) {
-		echo " is ready. To use it, open a grammar or data project: a button <span style=\"white-space:nowrap;\"><b>🤖 Ask my AI agent</b></span> is shown at the right of its title.";
 		echo "&nbsp;<button class=\"edit\" title=\"Claude Code ".htmlspecialchars($status['version'])."\" onclick=\"window.open('ai_agent.php','ai_agent','width=700,height=650,left=150'); return false;\">SET UP</button>";
 		}
 	else echo "&nbsp;<button class=\"save big\" onclick=\"window.open('ai_agent.php','ai_agent','width=700,height=650,left=150'); return false;\">INSTALL AI AGENT</button>";

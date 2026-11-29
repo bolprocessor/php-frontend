@@ -9,9 +9,10 @@ $this_title = "AI agent";
 require_once("_header.php");
 
 $project = ai_project_path((string)($_GET['ask'] ?? ''));
+$no_project = ((string)($_GET['ask'] ?? '') === "none"); // 2026-11-29 Ask my AI agent of the home page: a request about no project in particular
 $action = (string)($_POST['action'] ?? '');
 $message = '';
-$url_this_page = "ai_agent.php".($project <> '' ? "?ask=".urlencode($project) : '');
+$url_this_page = "ai_agent.php".($project <> '' ? "?ask=".urlencode($project) : ($no_project ? "?ask=none" : ''));
 
 if($action == "check") ai_agent_status(TRUE);
 else if($action == "path") {
@@ -29,23 +30,29 @@ else if($action == "manual") {
 	@file_put_contents(ai_status_file(),json_encode($status));
 	}
 else if($action == "start") ai_open_terminal('',$message);
-else if($action == "ask" AND $project <> '') ai_open_terminal(ai_prompt((string)($_POST['request'] ?? ''),$project),$message);
+else if($action == "ask" AND ($project <> '' OR $no_project)) ai_open_terminal(ai_prompt((string)($_POST['request'] ?? ''),$project),$message);
 
 $status = ai_agent_status();
 
 echo "<h2>🤖 AI agent for the Bol Processor</h2>";
 if($message <> '') echo "<p class=\"thinborder\" style=\"padding:0.5em;\">".$message."</p>";
 
-if($project <> '') {
+if($project <> '' OR $no_project) {
 	// Request box of Ask my AI agent
-	echo "<p>Project <span class=\"green-text\"><b>".htmlspecialchars(basename($project))."</b></span> (folder ‘".htmlspecialchars(dirname($project))."’)</p>";
+	if($project <> '') echo "<p>Project <span class=\"green-text\"><b>".htmlspecialchars(basename($project))."</b></span> (folder ‘".htmlspecialchars(dirname($project))."’)</p>";
 	if(!$status['found'] AND !$status['manual']) {
 		echo "<p class=\"red-text\">Claude Code was not found: <a href=\"ai_agent.php\">install the AI agent</a> first.</p>";
 		}
 	else if($action <> "ask") {
 		echo "<form method=\"post\" action=\"".$url_this_page."\">";
 		echo "<input type=\"hidden\" name=\"action\" value=\"ask\">";
-		echo "<p>Type your request in your own words, then click START. For example:<br />“Explain how this grammar works”<br />“Make the ending fade out”<br />“Add a flute part”<br />“Why does it play nothing?”</p>";
+		$name = basename($project);
+		if(preg_match("/^-tb\.|\.bptb$/",$name)) $examples = "“Explain this time base”<br />“Make the second track play every third beat”<br />“Use a softer sound for the ticks”";
+		else if(preg_match("/^-(cs|sc)\.|\.bpcs$/",$name)) $examples = "“Explain the instruments of this file”<br />“Which projects use these instruments?”<br />“Add a parameter for the brightness of the sound”";
+		else if(preg_match("/^-so\.|\.bpso$/",$name)) $examples = "“Explain these sound-object prototypes”<br />“Make this object shorter”<br />“Which projects use these objects?”";
+		else $examples = "“Explain how this grammar works”<br />“Make the ending fade out”<br />“Add a flute part”<br />“Why does it play nothing?”";
+		if($project <> '') echo "<p>Type your request in your own words, then click START. For example:<br />".$examples."</p>";
+		else echo "<p>Type your request in your own words, then click START. For example:<br />“Compose a short piece for piano in the style of a minuet”<br />“Which examples show polymetric structures?”<br />“How do I import a MusicXML score?”<br />To change or explain a particular project, use the button 🤖 Ask my AI agent of its page instead.</p>";
 		echo "<textarea name=\"request\" rows=\"6\" style=\"width:95%;\" maxlength=\"".AI_AGENT_MAX_REQUEST."\" autofocus></textarea>";
 		echo "<p><input class=\"save big\" type=\"submit\" value=\"START\"></p>";
 		echo "</form>";
@@ -104,7 +111,7 @@ if($status['found'] OR $status['manual']) {
 	echo "<form method=\"post\" action=\"".$url_this_page."\" style=\"display:inline;\"><input type=\"hidden\" name=\"action\" value=\"check\"><input class=\"edit\" type=\"submit\" value=\"CHECK AGAIN\"></form>";
 	if($trusted === TRUE) echo "</details>";
 	echo "<h3>3. Use</h3>";
-	echo "<p>Open a grammar or data project: at the right of its title, click the button <b>🤖 Ask my AI agent</b> and type your request. To ask for a new piece, do the same from any project and say so: the agent saves the projects it creates in the folder ‘ctests’, with names that don't replace existing files.</p>";
+	echo "<p>Click the button <b>🤖 Ask my AI agent</b> and type your request. To ask for a new piece, or a question about no project in particular, click the same button on the home page: the agent saves the projects it creates in the folder ‘ctests’, with names that don't replace existing files.</p>";
 	echo "<p><small>Changes of the program (PHP or C) asked of the agent are erased by the updates of the Bol Processor. The agent records them in ‘".AI_AGENT_FOLDER."/my_changes’: send your ideas to the author if they could be useful to everyone.</small></p>";
 	}
 echo "</body></html>";

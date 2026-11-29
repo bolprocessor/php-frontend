@@ -36,6 +36,7 @@ echo "  <span id='message1' style=\"margin-bottom:1em;\"></span>";
 echo "</p>";
 echo link_to_help();
 
+ai_ask_button($file,FALSE); // 2026-11-29 No checksaved(): its flag belongs to grammar and data pages
 echo "<h2>Object prototypes “".$filename."”</h2>";
 save_settings("last_name",$filename);
 

@@ -29,6 +29,7 @@ if(!file_exists($temp_dir.$temp_folder)) {
 	chmod($temp_dir,$permissions);
 	}
 
+ai_ask_button($file,FALSE); // 2026-11-29 No checksaved(): its flag belongs to grammar and data pages
 echo "<h2>Time base file “".$filename."”</h2>";
 save_settings("last_name",$filename); 
 

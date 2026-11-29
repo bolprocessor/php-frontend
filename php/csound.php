@@ -37,6 +37,7 @@ echo "</a>   <span id='message2' style=\"margin-bottom:1em;\"></span>";
 echo "</p>";
 echo link_to_help();
 
+ai_ask_button($file,FALSE); // 2026-11-29 No checksaved(): its flag belongs to grammar and data pages
 echo "<h2>".($sc_page ? "SuperCollider" : "Csound")." resource “".$filename."”";
 if(same_folder($dir,$kind_dirs['fixed'])) echo " <small>(fixed)</small>";
 echo "</h2>";

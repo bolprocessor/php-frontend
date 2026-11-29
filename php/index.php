@@ -94,6 +94,7 @@ if($path <> '') {
 	}
 else {
 	display_console_state();
+	ai_home_button(); // 2026-11-29
 	echo "<table class=\"thinborder\"><tr>";
 	echo "<td style=\"padding:1em; white-space:nowrap; text-align:center; vertical-align:middle; border-radius:1em;\">";
 	echo "<h2><i>Welcome to</i></h2><h2>Bol Processor ‘BP3’</h2>";
