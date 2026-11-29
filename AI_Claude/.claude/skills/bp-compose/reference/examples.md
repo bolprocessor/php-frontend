@@ -96,10 +96,10 @@ The examples of the folder `../ctests` (distributed and updated with the Bol Pro
 | `-gr.vina3` | a piece for real-time Csound or SuperCollider (`-cs.Vina`, `-sc.Vina`) with slides |
 | `-gr.Visser5`, `-gr.Visser.Shapes` | pieces meant for Csound or SuperCollider (`-cs.0-default`, `-sc.0-default`) |
 | `Imported_MusicXML/-da.Beethoven-fugue-b-flat-major` | a string quartet with sampled instruments (`-cs`/`-sc.Beethoven-fugue-b-flat-major`) |
-| `-gr.robot_dance` | **a robot choreography** in real-time OSC: joints as instruments of `-cs.Robot`, angles as `_value()`, random figures (RND), `-py.dancer` |
-| `-gr.robot_objects` | the same robot with gestures as time-objects |
-| `-da.robot_semaphore` | spelling sentences in the flag semaphore alphabet: one time-object per letter, `-py.dancer-with-flags` |
-| `-gr.robot_horse` (`-al`, `-so.robot_horse`) | **a galloping horse** (`-cs.Horse`, `-py.horse`): one stride per time-object (walk, trot, canter, gallop with dilation limits), a jump with its pivot on the takeoff, cyclic neigh and tail swish |
+| `-gr.robot_dance` | **a robot choreography** in real-time OSC: joints as instruments of `-cs.Robot`, angles as `_value()`, random figures (RND), `-py.dancer`; **silent** (`-cs.Robot` names `0-default.orc`: no real-time Csound) |
+| `-gr.robot_objects` | the same robot with gestures as time-objects; **silent** (`-cs.Robot`) |
+| `-da.robot_semaphore` | spelling sentences in the flag semaphore alphabet: one time-object per letter, `-py.dancer-with-flags`; **silent** (`-cs.Robot`) |
+| `-gr.robot_horse` (`-al`, `-so.robot_horse`) | **a galloping horse** (`-cs.Horse`, `-py.horse`): one stride per time-object (walk, trot, canter, gallop with dilation limits), a jump with its pivot on the takeoff, cyclic neigh and tail swish; **with sounds** (hoofbeats, bells, whinny, swish) from real-time Csound and `robot_horse.orc` when Csound is installed |
 
 ## Time bases
 
