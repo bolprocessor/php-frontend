@@ -467,6 +467,7 @@ if($dir <> $bp_application_path."php" AND $path <> $trash_folder AND $extension 
 	if($path <> '') check_supercollider(); // 2026-11-21
 	if($osc_folder) check_osc(TRUE); // 2026-11-24 Python, needed by the robots
 	watchdog_notice(); // 2026-11-22
+	if($path == '') mamp_session_link(); // 2026-11-29 Apache outside the user's session: no real-time MIDI
 	if(!is_integer(strpos($path,$tonality_resources)) AND $path <> '') link_to_tonality();
 	if($path <> '') {
 		echo "<button class=\"save big\" onclick=\"toggleimport(); return false;\">IMPORT FILES</button><br />";

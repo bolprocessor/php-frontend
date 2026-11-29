@@ -201,6 +201,11 @@ else {
 		// 2026-11-25 The ticks of a time base are sent to the MIDI output (default destination if no MIDI ports were saved)
 		if($timebase_path <> '') $csoundrt_midi = TRUE;
 		}
+	// 2026-11-29 MacOS: Apache started outside the user's session (e.g. by MAMP's helper) can't reach the MIDI server
+	if(mamp_outside_session()) {
+		if($file_format == "rtmidi") die_with_close_link(mamp_session_message($file_format));
+		if($csoundrt_midi) echo mamp_session_message($file_format); // The console plays without MIDI input and output
+		}
 	@unlink($project_name.".mid");
 	@unlink($project_name.".html");
 	foreach(["_saved_grammar","_saved_alphabet","_saved_settings","_sync_grammar"] as $saved_file)
