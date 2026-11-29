@@ -86,6 +86,7 @@ The examples of the folder `../ctests` (distributed and updated with the Bol Pro
 | `-gr.tryCsoundObjects`, `-da.tryCsoundObjects` (`-so.tryCsoundObjects`, `-cs.tryCsoundObjects`) | objects with Csound scores, additional parameters |
 | `-da.trySilentSoundObjects` | silent sound-objects |
 | `-gr.robot_objects` (`-al`, `-so.robot_objects`) | gestures as time-objects: a clap with its pivot on the impact, never rescaled; a cyclic wave; a nod with dilation limits |
+| `-gr.robot_horse` (`-al`, `-so.robot_horse`) | gaits of a horse robot as time-objects: strides that start and end in the same position, dilation limits, a pivot, cyclic objects superimposed |
 
 ## Csound, SuperCollider, OSC, robots
 
@@ -98,6 +99,7 @@ The examples of the folder `../ctests` (distributed and updated with the Bol Pro
 | `-gr.robot_dance` | **a robot choreography** in real-time OSC: joints as instruments of `-cs.Robot`, angles as `_value()`, random figures (RND), `-py.dancer` |
 | `-gr.robot_objects` | the same robot with gestures as time-objects |
 | `-da.robot_semaphore` | spelling sentences in the flag semaphore alphabet: one time-object per letter, `-py.dancer-with-flags` |
+| `-gr.robot_horse` (`-al`, `-so.robot_horse`) | **a galloping horse** (`-cs.Horse`, `-py.horse`): one stride per time-object (walk, trot, canter, gallop with dilation limits), a jump with its pivot on the takeoff, cyclic neigh and tail swish |
 
 ## Time bases
 

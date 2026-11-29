@@ -11,7 +11,7 @@ if(isset($_POST['instrument_name'])) {
 	$instrument_index = $_POST['instrument_index'];
 	}
 else { // May happen with Chromium
-	$error_post = "<p>POST not received!</p>";
+	// 2026-11-29 Opened by its address (e.g. REFRESH THIS PAGE): parameters in the URL, which is normal, so no warning
 	if(isset($_GET['instrument_name'])) {  // 2025-02-07
 		$instrument_name = urldecode($_GET['instrument_name']);
 		$temp_folder = urldecode($_GET['temp_folder']);
@@ -19,7 +19,7 @@ else { // May happen with Chromium
 		$instrument_index = urldecode($_GET['instrument_index']);
 		}
 	else {
-		echo "Csound instrument's name is not known. First open the ‘-cs’ file!"; die();
+		echo "<p>POST not received!</p>Csound instrument's name is not known. First open the ‘-cs’ file!"; die();
 		}
 	}
 
@@ -51,6 +51,14 @@ if($test) echo "folder_this_instrument = ".$folder_this_instrument."<br />";
 
 // echo "&nbsp;Instrument file: <span class=\"green-text\">".$instrument_file."</span>";
 echo link_to_help();
+// 2026-11-29 Ask my AI agent about this instrument of its '-cs' or '-sc' file (named in "_source" by csound.php), and REFRESH, which reloads
+// the page of that file first (it writes again the temporary copy of this instrument from the file), then this page with its parameters
+$cs_source = @file($temp_dir.$temp_folder.SLASH."_source",FILE_IGNORE_NEW_LINES);
+if($cs_source !== FALSE AND count($cs_source) >= 2) {
+	$cs_relative = str_replace($bp_application_path,'',$cs_source[0]).$cs_source[1];
+	ai_ask_button($cs_relative,FALSE,$this_title,"instrument");
+	echo "<p>".refresh_button("csinstrument.php?instrument_name=".urlencode($this_title)."&instrument_index=".urlencode($instrument_index)."&instrument_file=".urlencode($instrument_file)."&temp_folder=".urlencode($temp_folder),($sc_page ? "supercollider.php" : "csound.php")."?file=".urlencode($cs_relative))."</p>";
+	}
 echo "<h2>".$what." instrument <big><span class=\"green-text\">_ins(".$instrument_index.")</span> <span class=\"red-text\">".$instrument_name."</span></big></h2>";
 if($sc_page) {
 	echo "<p>This instrument is played by SynthDef <b>".$instrument_name."</b>. Its fields are sent by name: ‘freq’ (pitch field, always in Hz), ‘vol’/‘vol2’ (volume start/end), ‘vel’ (attack velocity), ‘relvel’ (release velocity),<br />‘pan’/‘pan2’, ‘mod’/‘mod2’, ‘press’/‘press2’, ‘bend’/‘bend2’ (pitchbend in cents), and each additional parameter under its name (start) and its name followed by 2 (end).<br />";

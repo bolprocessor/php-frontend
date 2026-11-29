@@ -195,7 +195,7 @@ function ai_project_path($project) {
 	return $project;
 	}
 
-function ai_prompt($request,$project,$scale = '',$object = '') {
+function ai_prompt($request,$project,$scale = '',$object = '',$instrument = '') {
 	// First message given to Claude Code, as typed by the user, followed by the project of the page (relative to AI_Claude)
 	// and (2026-11-29, page scale.php) the scale of that tonality file
 	$request = trim(preg_replace("/\s*\R\s*/"," ",(string)$request));
@@ -205,6 +205,7 @@ function ai_prompt($request,$project,$scale = '',$object = '') {
 		$request .= "  [Project: ../".$project."]";
 		if($scale <> '') $request .= " [Scale: ".$scale."]";
 		if($object <> '') $request .= " [Object: ".$object."]";
+		if($instrument <> '') $request .= " [Instrument: ".$instrument."]";
 		}
 	return $request;
 	}
@@ -363,7 +364,7 @@ function ai_terminal_help($window) {
 	$help .= "<li>when it asks a question or for your permission, choose the answer with the <b>arrow keys</b> (↑ ↓) and press ".(osc_server_windows() ? "Enter" : "Return")."; to a question in words, type your answer;</li>";
 	$help .= "<li>you can go on asking there, in your own words;</li>";
 	$help .= "<li>when you have finished, type <b>/exit</b> and press Return, then close the window.</li></ul>";
-	$help .= "Then <b>reload the page of the project</b> in the browser to see and play the changes. Reload it <i>before</i> clicking its SAVE button, otherwise SAVE would put back the former version.";
+	$help .= "Then <b>reload the page</b> in the browser by clicking REFRESH THIS PAGE to see and play the changes. Reload it <i>before</i> clicking its SAVE button, otherwise SAVE would put back the former version.";
 	$help .= "<br /><small>Lines such as offers of Anthropic or messages about settings at the top of the window come from Claude Code itself: ignore them.</small>";
 	return $help;
 	}
@@ -382,7 +383,7 @@ function ai_ask_button($file,$check_saved = TRUE,$item = '',$item_kind = "scale"
 	if(!ai_agent_ready()) return;
 	$project = ai_project_path(str_replace(SLASH,"/",$file));
 	if($project == '') return;
-	$link = "ai_agent.php?ask=".urlencode($project).($item <> '' ? "&".($item_kind == "object" ? "object" : "scale")."=".urlencode($item) : ''); // 2026-11-29 $item: the scale of page scale.php, or the object of prototype.php
+	$link = "ai_agent.php?ask=".urlencode($project).($item <> '' ? "&".(in_array($item_kind,array("object","instrument")) ? $item_kind : "scale")."=".urlencode($item) : ''); // 2026-11-29 $item: the scale of page scale.php, or the object of prototype.php
 	// Called just before the title: floats at the right, below the box of the logo and PANIC! (clear), aligned with the box of Csound below
 	echo "<div style=\"float:right; clear:right; padding:6px; background-color:transparent;\"><button class=\"edit big\" title=\"Ask the AI agent (Claude Code) to change or explain this file\" onclick=\"".($check_saved ? "if(checksaved()) " : '')."window.open('".$link."','ai_agent','width=700,height=600,left=150'); return false;\">🤖 Ask my AI agent</button></div>";
 	return;

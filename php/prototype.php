@@ -14,7 +14,7 @@ if(isset($_POST['object_name'])) {
 	$CsoundInstruments_file = $_POST['CsoundInstruments_file'];
 	}
 else {
-	$error_post = "<p>POST not received!</p>";
+	// 2026-11-29 Opened by its address (e.g. REFRESH THIS PAGE): parameters in the URL, which is normal, so no warning
 	if(isset($_GET['object_name'])) {
 		$object_name = $_GET['object_name'];
 		$temp_folder = $_GET['temp_folder'];
@@ -24,7 +24,7 @@ else {
 		$CsoundInstruments_file = $_GET['CsoundInstruments_file'];
 		}
 	else {
-		"Sound-object prototype's name is not known. First open the ‘-mi’ file!";
+		echo "<p>POST not received!</p>Sound-object prototype's name is not known. First open the ‘-so’ file!";
 		die();
 		}
 	}

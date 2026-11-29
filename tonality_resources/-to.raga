@@ -1311,7 +1311,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a derivation of scale \"Ma01\" (23 grades) in ‘-cs.raga’\nCreated 2020-12-07 09:27:54\n"
+                    "value": "The full (23-grade) chromatic Ma-grama, from which \"Sa_murcchana\" and the other murcchanas are derived.\nCreated 2020-12-07 09:27:54\n"
                 }
             },
             {
@@ -2313,7 +2313,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 12 grades of scale \"Ma_grama_full\" (23 grades) in ‘-cs.raga2’\nCreated 2020-12-17 15:44:19\n"
+                    "value": "This is a reduction to 12 grades of scale \"Ma_grama_full\" (23 grades)\nCreated 2020-12-17 15:44:19\n"
                 }
             },
             {
@@ -2432,7 +2432,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Dha3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:57:24"
+                    "value": "This is a reduction to 7 grades of scale \"Dha3_murcchana\" (12 grades)\nCreated 2020-12-17 17:57:24"
                 }
             },
             {
@@ -2551,7 +2551,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 18:01:33"
+                    "value": "This is a reduction to 7 grades of scale \"Re3_murcchana\" (12 grades)\nCreated 2020-12-17 18:01:33"
                 }
             },
             {
@@ -2670,7 +2670,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Pa3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 18:04:25"
+                    "value": "This is a reduction to 7 grades of scale \"Pa3_murcchana\" (12 grades)\nCreated 2020-12-17 18:04:25"
                 }
             },
             {
@@ -2789,7 +2789,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Sa_murcchana\" (12 grades) in ‘-cs.raga’\nCreated 2020-12-17 18:45:55"
+                    "value": "This is a reduction to 7 grades of scale \"Sa_murcchana\" (12 grades)\nCreated 2020-12-17 18:45:55"
                 }
             },
             {
@@ -2934,7 +2934,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ma3_murcchana\" (12 grades) in ‘-cs.raga’\nCreated 2020-12-17 19:50:06\n"
+                    "value": "This is a reduction to 7 grades of scale \"Ma3_murcchana\" (12 grades)\nCreated 2020-12-17 19:50:06\n"
                 }
             },
             {
@@ -3053,7 +3053,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ni3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:51:30"
+                    "value": "This is a reduction to 7 grades of scale \"Ni3_murcchana\" (12 grades)\nCreated 2020-12-17 17:51:30"
                 }
             },
             {
@@ -3172,7 +3172,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ni3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:48:21"
+                    "value": "This is a reduction to 7 grades of scale \"Ni3_murcchana\" (12 grades)\nCreated 2020-12-17 17:48:21"
                 }
             },
             {
@@ -3291,7 +3291,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ga3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:54:29"
+                    "value": "This is a reduction to 7 grades of scale \"Ga3_murcchana\" (12 grades)\nCreated 2020-12-17 17:54:29"
                 }
             },
             {
@@ -3410,7 +3410,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Dha3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:59:10"
+                    "value": "This is a reduction to 7 grades of scale \"Dha3_murcchana\" (12 grades)\nCreated 2020-12-17 17:59:10"
                 }
             },
             {
@@ -3529,7 +3529,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 18:00:44"
+                    "value": "This is a reduction to 7 grades of scale \"Re3_murcchana\" (12 grades)\nCreated 2020-12-17 18:00:44"
                 }
             },
             {
@@ -3648,7 +3648,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Sa_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 15:49:41"
+                    "value": "This is a reduction to 7 grades of scale \"Sa_murcchana\" (12 grades)\nCreated 2020-12-17 15:49:41"
                 }
             },
             {
@@ -3767,7 +3767,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ma_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:02:10"
+                    "value": "This is a reduction to 7 grades of scale \"Ma1_murcchana\" (12 grades)\nCreated 2020-12-17 17:02:10"
                 }
             },
             {
@@ -3886,7 +3886,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ni_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:10:33"
+                    "value": "This is a reduction to 7 grades of scale \"Ni1_murcchana\" (12 grades)\nCreated 2020-12-17 17:10:33"
                 }
             },
             {
@@ -4145,7 +4145,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ma_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:07:12"
+                    "value": "This is a reduction to 7 grades of scale \"Ma1_murcchana\" (12 grades)\nCreated 2020-12-17 17:07:12"
                 }
             },
             {
@@ -4264,7 +4264,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ni_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:11:52"
+                    "value": "This is a reduction to 7 grades of scale \"Ni1_murcchana\" (12 grades)\nCreated 2020-12-17 17:11:52"
                 }
             },
             {
@@ -4383,7 +4383,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ga_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:14:50"
+                    "value": "This is a reduction to 7 grades of scale \"Ga1_murcchana\" (12 grades)\nCreated 2020-12-17 17:14:50"
                 }
             },
             {
@@ -4502,7 +4502,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Sa_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 15:46:42"
+                    "value": "This is a reduction to 7 grades of scale \"Sa_murcchana\" (12 grades)\nCreated 2020-12-17 15:46:42"
                 }
             },
             {
@@ -4621,7 +4621,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 18:02:27"
+                    "value": "This is a reduction to 7 grades of scale \"Re3_murcchana\" (12 grades)\nCreated 2020-12-17 18:02:27"
                 }
             },
             {
@@ -4740,7 +4740,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Pa3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 18:05:03"
+                    "value": "This is a reduction to 7 grades of scale \"Pa3_murcchana\" (12 grades)\nCreated 2020-12-17 18:05:03"
                 }
             },
             {
@@ -4859,7 +4859,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Sa_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 15:48:50"
+                    "value": "This is a reduction to 7 grades of scale \"Sa_murcchana\" (12 grades)\nCreated 2020-12-17 15:48:50"
                 }
             },
             {
@@ -4978,7 +4978,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ma_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:04:13"
+                    "value": "This is a reduction to 7 grades of scale \"Ma1_murcchana\" (12 grades)\nCreated 2020-12-17 17:04:13"
                 }
             },
             {
@@ -5097,7 +5097,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Pa3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 18:06:06"
+                    "value": "This is a reduction to 7 grades of scale \"Pa3_murcchana\" (12 grades)\nCreated 2020-12-17 18:06:06"
                 }
             },
             {
@@ -5250,7 +5250,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 8 grades of scale \"Ma3_murcchana\" (12 grades) in ‘-cs.raga’\nCreated 2020-12-19 14:23:28\n"
+                    "value": "This is a reduction to 8 grades of scale \"Ma3_murcchana\" (12 grades)\nCreated 2020-12-19 14:23:28\n"
                 }
             },
             {
@@ -5375,7 +5375,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 8 grades of scale \"Ni3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:50:24"
+                    "value": "This is a reduction to 8 grades of scale \"Ni3_murcchana\" (12 grades)\nCreated 2020-12-17 17:50:24"
                 }
             },
             {
@@ -5494,7 +5494,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ni_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:12:34"
+                    "value": "This is a reduction to 7 grades of scale \"Ni1_murcchana\" (12 grades)\nCreated 2020-12-17 17:12:34"
                 }
             },
             {
@@ -5613,7 +5613,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ga_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:17:10"
+                    "value": "This is a reduction to 7 grades of scale \"Ga1_murcchana\" (12 grades)\nCreated 2020-12-17 17:17:10"
                 }
             },
             {
@@ -5732,7 +5732,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Dha_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:24:35"
+                    "value": "This is a reduction to 7 grades of scale \"Dha1_murcchana\" (12 grades)\nCreated 2020-12-17 17:24:35"
                 }
             },
             {
@@ -5851,7 +5851,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ga_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:18:42"
+                    "value": "This is a reduction to 7 grades of scale \"Ga1_murcchana\" (12 grades)\nCreated 2020-12-17 17:18:42"
                 }
             },
             {
@@ -5970,7 +5970,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Dha_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:26:08"
+                    "value": "This is a reduction to 7 grades of scale \"Dha1_murcchana\" (12 grades)\nCreated 2020-12-17 17:26:08"
                 }
             },
             {
@@ -6089,7 +6089,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:35:06"
+                    "value": "This is a reduction to 7 grades of scale \"Re1_murcchana\" (12 grades)\nCreated 2020-12-17 17:35:06"
                 }
             },
             {
@@ -6208,7 +6208,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Dha_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:26:59"
+                    "value": "This is a reduction to 7 grades of scale \"Dha1_murcchana\" (12 grades)\nCreated 2020-12-17 17:26:59"
                 }
             },
             {
@@ -6327,7 +6327,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:35:38"
+                    "value": "This is a reduction to 7 grades of scale \"Re1_murcchana\" (12 grades)\nCreated 2020-12-17 17:35:38"
                 }
             },
             {
@@ -6472,7 +6472,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ma3_murcchana\" (12 grades) in ‘-cs.raga’\nCreated 2020-12-17 19:47:44\n"
+                    "value": "This is a reduction to 7 grades of scale \"Ma3_murcchana\" (12 grades)\nCreated 2020-12-17 19:47:44\n"
                 }
             },
             {
@@ -6591,7 +6591,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Ga3_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:53:30"
+                    "value": "This is a reduction to 7 grades of scale \"Ga3_murcchana\" (12 grades)\nCreated 2020-12-17 17:53:30"
                 }
             },
             {
@@ -6734,7 +6734,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:35:38\n"
+                    "value": "Scale \"todi2\" (a reduction to 7 grades of scale \"Re1_murcchana\") adjusted to the performance of raga Miyan ki Todi by Asad Ali Khan (rudra veena), low octave (2), with a syntonic comma of 17.5 cents. ‘dhak’ is 7 cents higher than in \"todi_aak_3\".\nSee https://bolprocessor.org/raga-intonation/\n"
                 }
             },
             {
@@ -6877,7 +6877,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:35:38\n"
+                    "value": "Scale \"todi2\" (a reduction to 7 grades of scale \"Re1_murcchana\") adjusted to the performance of raga Miyan ki Todi by Asad Ali Khan (rudra veena), middle octave (3), with a syntonic comma of 17.5 cents.\nSee https://bolprocessor.org/raga-intonation/\n"
                 }
             },
             {
@@ -7020,7 +7020,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:35:38\n"
+                    "value": "Scale \"todi2\" (a reduction to 7 grades of scale \"Re1_murcchana\") adjusted to the performance of raga Todi by Kishori Amonkar, low octave (3): as \"todi_ka_4\" with ‘dhak’ raised by 18 cents.\nSee https://bolprocessor.org/raga-intonation/\n"
                 }
             },
             {
@@ -7163,7 +7163,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "This is a reduction to 7 grades of scale \"Re_murcchana\" (12 grades) in ‘-cs.raga2’\nCreated 2020-12-17 17:35:38\n"
+                    "value": "Scale \"todi2\" (a reduction to 7 grades of scale \"Re1_murcchana\") adjusted to the performance of raga Todi by Kishori Amonkar, medium octave (4): syntonic comma of 17.5 cents, ‘rek’ at 96 cents and ‘gak’ at 288 cents.\nSee https://bolprocessor.org/raga-intonation/\n"
                 }
             }
         ]
