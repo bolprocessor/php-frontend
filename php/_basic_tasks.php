@@ -1116,8 +1116,18 @@ function workspace_button($directory,$check_saved = TRUE,$refresh = FALSE) {
 	$url = "index.php?path=".urlencode($directory);
 	$check = $check_saved ? "if(checksaved()) " : '';
 	$button = "Workspace = <input title=\"List this workspace\" class=\"edit\" name=\"workspace\" type=\"submit\"".($check_saved ? " onmouseover=\"checksaved();\"" : '')." onclick=\"".$check."window.open('".$url."','_self');\" value=\"".$directory."\">";
-	if($refresh) $button .= "&nbsp;<button type=\"button\" class=\"edit\" title=\"Reload this page, e.g. after the AI agent changed the project\" onclick=\"".$check."window.location.replace(window.location.href.split('#')[0]);\">REFRESH THIS PAGE</button>";
+	if($refresh) $button .= "&nbsp;".refresh_button('','',$check_saved);
 	return $button;
+	}
+
+function refresh_button($url = '',$parent_url = '',$check_saved = FALSE) {
+	// 2026-11-29 REFRESH THIS PAGE, e.g. after the AI agent changed a file. Reloads $url (the address of the page if ''), never sending a form again.
+	// $parent_url: page loaded first in the background, which rebuilds from the file the temporary copy shown by this page (tonality.php for scale.php, objects.php for prototype.php)
+	$target = ($url == '') ? "window.location.href.split('#')[0]" : "'".str_replace("'","\\'",$url)."'";
+	$reload = "window.location.replace(".$target.");";
+	if($parent_url <> '') $reload = "fetch('".str_replace("'","\\'",$parent_url)."',{cache:'no-store',credentials:'same-origin'}).then(function(){".$reload."},function(){".$reload."});";
+	$check = $check_saved ? "if(checksaved()) " : '';
+	return "<button type=\"button\" class=\"edit\" title=\"Reload this page, e.g. after the AI agent changed the file\" onclick=\"".$check.$reload."\">REFRESH THIS PAGE</button>";
 	}
 
 function link_to_help() {

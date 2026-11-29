@@ -81,6 +81,11 @@ if($read_only) {
 	read_only_page_script();
 	}
 
+$tonality_file = tonality_resource_folder($tonality_source).SLASH.$tonality_source;
+ai_ask_button($tonality_file,FALSE,$filename); // 2026-11-29 The tonality file of this scale, and its name
+// 2026-11-29 REFRESH reloads tonality.php first, which writes again the temporary copy of this scale from the file, then this page with its parameters
+echo "<p>".refresh_button("scale.php?scalefilename=".urlencode($filename)."&dir_scales=".urlencode($dir_scales)."&tonality_source=".urlencode($tonality_source),"tonality.php?file=".urlencode($tonality_file))."</p>";
+
 $kbm_error = '';
 if($_SERVER['REQUEST_METHOD'] == 'POST' AND isset($_POST['import_kbm']) AND isset($_POST['forgood'])) {
     // Check if files were uploaded

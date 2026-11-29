@@ -492,6 +492,10 @@ if(isset($_POST['savethisprototype']) OR isset($_POST['suppress_pressure']) OR i
 echo "</p>";
 echo link_to_help();
 
+// 2026-11-29 Ask my AI agent about this object of its '-so' file, and REFRESH, which reloads objects.php first (it writes again the temporary copy of this object from the file), then this page with its parameters
+$prototypes_relative = str_replace($bp_application_path,'',$prototypes_file);
+ai_ask_button($prototypes_relative,FALSE,$object_name,"object");
+echo "<p>".refresh_button("prototype.php?temp_folder=".urlencode($temp_folder)."&object_file=".urlencode($object_file)."&prototypes_file=".urlencode($prototypes_file)."&prototypes_name=".urlencode($prototypes_name)."&CsoundInstruments_file=".urlencode($CsoundInstruments_file)."&object_name=".urlencode($object_name),"objects.php?file=".urlencode($prototypes_relative))."</p>";
 echo "<h2>Object prototype <big><span class=\"red-text\">".$object_name."</span></big></h2>";
 // echo "<div style=\"float:right; background-color:white; padding-right:6px; padding-left:6px; border-radius: 12px;\">";
 echo "<div class=\"thinborder\" style=\"float:right; padding-right:6px; padding-left:6px;\">";

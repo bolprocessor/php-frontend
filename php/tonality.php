@@ -30,7 +30,7 @@ require_once("_header.php");
 display_darklight();
 
 echo "<p>";
-echo "&nbsp;".workspace_button($current_directory)." ";
+echo "&nbsp;".workspace_button($current_directory,TRUE,TRUE)." ";
 echo "  <span id='message3' style=\"margin-bottom:1em;\"></span>";
 
 echo link_to_help();
@@ -118,6 +118,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST' AND isset($_POST['import_files'])) {
 		@unlink($file_lock);
         }
     }
+ai_ask_button($file,FALSE); // 2026-11-29 No checksaved(): its flag belongs to grammar and data pages
 echo "<h2>Tonality resource “".$filename."”".(same_folder($dir,$dir_tonality_resources) ? " (fixed)" : '')."</h2>";
 if($read_only) {
 	read_only_message($filename,"tonality resource",$tonality_resources);

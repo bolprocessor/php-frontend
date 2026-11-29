@@ -31,7 +31,7 @@ if(isset($_POST['createcsoundinstruments'])) {
 require_once("_header.php");
 display_darklight();
 
-echo "<p>".workspace_button($current_directory,FALSE);
+echo "<p>".workspace_button($current_directory,FALSE,TRUE);
 echo "  <span id='message1' style=\"margin-bottom:1em;\"></span>";
 echo "</p>";
 echo link_to_help();

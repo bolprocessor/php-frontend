@@ -187,21 +187,24 @@ function ai_install_command() {
 
 function ai_project_path($project) {
 	// Path of a grammar or data project relative to the root ("ctests/-gr.Mozart"), checked, or ''
-	// 2026-11-29 Also a time base, Csound or SuperCollider resource or sound-object prototype file (pages timebase.php, csound.php, supercollider.php, objects.php)
+	// 2026-11-29 Also a time base, Csound or SuperCollider resource, sound-object prototype or tonality file (pages timebase.php, csound.php, supercollider.php, objects.php, tonality.php)
 	$project = str_replace("\\","/",trim((string)$project));
 	if($project == '' OR strpos($project,"..") !== FALSE OR $project[0] == "/") return '';
-	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb)$/",$project)) return '';
+	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.|-to\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb|bpto)$/",$project)) return '';
 	if(!is_file(ai_root().DIRECTORY_SEPARATOR.str_replace("/",DIRECTORY_SEPARATOR,$project))) return '';
 	return $project;
 	}
 
-function ai_prompt($request,$project) {
+function ai_prompt($request,$project,$scale = '',$object = '') {
 	// First message given to Claude Code, as typed by the user, followed by the project of the page (relative to AI_Claude)
+	// and (2026-11-29, page scale.php) the scale of that tonality file
 	$request = trim(preg_replace("/\s*\R\s*/"," ",(string)$request));
 	if(mb_strlen($request) > AI_AGENT_MAX_REQUEST) $request = mb_substr($request,0,AI_AGENT_MAX_REQUEST);
 	if($project <> '') {
 		if($request == '') $request = "Read this project and wait for my request.";
 		$request .= "  [Project: ../".$project."]";
+		if($scale <> '') $request .= " [Scale: ".$scale."]";
+		if($object <> '') $request .= " [Object: ".$object."]";
 		}
 	return $request;
 	}
@@ -374,12 +377,12 @@ function ai_folder_has_projects() {
 	return FALSE;
 	}
 
-function ai_ask_button($file,$check_saved = TRUE) {
+function ai_ask_button($file,$check_saved = TRUE,$item = '',$item_kind = "scale") {
 	// Ask my AI agent button of a grammar, data, time base, Csound or SuperCollider resource or sound-object prototype page ($file relative to the root, as in the URL of the page), shown once the agent is ready
 	if(!ai_agent_ready()) return;
 	$project = ai_project_path(str_replace(SLASH,"/",$file));
 	if($project == '') return;
-	$link = "ai_agent.php?ask=".urlencode($project);
+	$link = "ai_agent.php?ask=".urlencode($project).($item <> '' ? "&".($item_kind == "object" ? "object" : "scale")."=".urlencode($item) : ''); // 2026-11-29 $item: the scale of page scale.php, or the object of prototype.php
 	// Called just before the title: floats at the right, below the box of the logo and PANIC! (clear), aligned with the box of Csound below
 	echo "<div style=\"float:right; clear:right; padding:6px; background-color:transparent;\"><button class=\"edit big\" title=\"Ask the AI agent (Claude Code) to change or explain this file\" onclick=\"".($check_saved ? "if(checksaved()) " : '')."window.open('".$link."','ai_agent','width=700,height=600,left=150'); return false;\">🤖 Ask my AI agent</button></div>";
 	return;

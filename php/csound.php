@@ -32,7 +32,7 @@ save_settings("last_directory",$current_directory);
 require_once("_header.php");
 display_darklight();
 
-echo "<p>".workspace_button($current_directory,FALSE);
+echo "<p>".workspace_button($current_directory,FALSE,TRUE);
 echo "</a>   <span id='message2' style=\"margin-bottom:1em;\"></span>";
 echo "</p>";
 echo link_to_help();
