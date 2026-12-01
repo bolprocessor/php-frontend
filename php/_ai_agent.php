@@ -74,7 +74,16 @@ function ai_claude_candidates() {
 	// Places where the installers of Claude Code put it, then the commands of the PATH. A path typed by the user comes first.
 	global $ai_claude_path;
 	$list = array();
-	if(isset($ai_claude_path) AND $ai_claude_path <> '') $list[] = $ai_claude_path;
+	if(isset($ai_claude_path) AND $ai_claude_path <> '') {
+		// The binary of the VS Code extension is in a folder named after its version, replaced at each update of the extension:
+		// a path typed there is followed to the latest version installed (2026-12-01)
+		if(preg_match("#^(.*[/\\\\]\.vscode[/\\\\]extensions[/\\\\])anthropic\.claude-code-[^/\\\\]+([/\\\\].+)$#",$ai_claude_path,$match)) {
+			$found = glob(str_replace("\\","/",$match[1])."anthropic.claude-code-*".str_replace("\\","/",$match[2])) ?: array();
+			usort($found,function($a,$b) { return version_compare(preg_replace("#.*claude-code-([0-9.]+).*#","$1",$b),preg_replace("#.*claude-code-([0-9.]+).*#","$1",$a)); });
+			foreach($found as $p) $list[] = osc_server_windows() ? str_replace("/","\\",$p) : $p;
+			}
+		$list[] = $ai_claude_path;
+		}
 	$home = ai_home();
 	if(osc_server_windows()) {
 		if($home <> '') {
@@ -126,7 +135,9 @@ function ai_agent_status($refresh = FALSE) {
 	// 'manual' (Linux: the user says Claude Code works in a terminal). Looked for again when $refresh or after AI_AGENT_CHECK_DELAY.
 	$file = ai_status_file();
 	$saved = @json_decode((string)@file_get_contents($file),TRUE);
-	if(!$refresh AND is_array($saved) AND isset($saved['date']) AND (time() - intval($saved['date'])) < AI_AGENT_CHECK_DELAY) return $saved;
+	// A path that no longer exists (e.g. the binary of a VS Code extension replaced by its update, 2026-12-01) is looked for again at once
+	$gone = (is_array($saved) AND !empty($saved['found']) AND strpbrk((string)($saved['path'] ?? ''),"/\\") !== FALSE AND !is_file($saved['path']));
+	if(!$refresh AND !$gone AND is_array($saved) AND isset($saved['date']) AND (time() - intval($saved['date'])) < AI_AGENT_CHECK_DELAY) return $saved;
 	$status = array('found' => FALSE,'path' => '','version' => '','auth' => 'unknown','plan' => '','date' => time(),'manual' => FALSE);
 	foreach(ai_claude_candidates() as $path) {
 		$version = ai_claude_probe($path);
