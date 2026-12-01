@@ -127,7 +127,8 @@ if($status['found'] OR $status['manual']) {
 	else if($status['auth'] == "no") echo "<p>❌ Claude Code is not signed in.</p>";
 	// 2026-11-28 Sign-in with an API key or a Claude Console account: everything is billed per token, not counted in the subscription
 	$method = (string)($status['method'] ?? '');
-	if($status['auth'] == "yes" AND $method <> '' AND $method <> "claude.ai") {
+	// "oauth_token" is the token of a Claude subscription (seen from MAMP's Apache on MacOS 2026-12-01, while a terminal gives "claude.ai"): no warning
+	if($status['auth'] == "yes" AND $method <> '' AND $method <> "claude.ai" AND $method <> "oauth_token") {
 		echo "<p class=\"red-text\">⚠️ Claude Code is signed in with an <b>API account</b> (".htmlspecialchars($method)."), not with your Claude subscription: everything the agent does is <b>charged in money</b>, per token, instead of being counted in the limits of your plan.</p>";
 		echo "<p>To use your subscription: in Claude Code, type <b>/login</b> and choose your Claude account (Pro, Max...). If a variable <span style=\"font-family:monospace;\">ANTHROPIC_API_KEY</span> is set on this computer, remove it: Claude Code uses it before your subscription. Then click CHECK AGAIN.</p>";
 		}
