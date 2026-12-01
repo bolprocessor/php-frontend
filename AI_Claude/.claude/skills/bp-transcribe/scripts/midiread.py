@@ -12,24 +12,62 @@ def _vlq(b, i):
             return v, i
 
 
+def _to_ms(raw, div, start=0.0, tempo=500000):
+    """Events [(tick, order, kind, data)] -> ([(ms, status, d1, d2)], end in ms, tempo at the end).
+    div: ticks per quarter note, or ms per tick for SMPTE timing (float, tempo changes then don't apply).
+    The end is the date of the last event, e.g. the End of Track."""
+    raw.sort(key=lambda r: (r[0], r[1]))
+
+    def span(ticks):
+        return ticks * div if isinstance(div, float) else ticks * tempo / div / 1000.0
+
+    last_tick = 0
+    ms = start
+    out = []
+    for tick, _, kind, data in raw:
+        if kind == 'end':
+            continue
+        ms += span(tick - last_tick)
+        last_tick = tick
+        if kind == 'tempo':
+            tempo = data
+        else:
+            out.append((ms, *data))
+    end_tick = max([r[0] for r in raw] + [last_tick])
+    return out, ms + span(end_tick - last_tick), tempo
+
+
 def read_events(path):
-    """Return events [(ms, status, d1, d2)] sorted by time (stable)."""
+    """Return events [(ms, status, d1, d2)] sorted by time (stable).
+    Format 0 (one track) and 1 (simultaneous tracks, sharing the tempo changes) are merged;
+    the tracks of format 2 (independent sequences, each with its own tempo) are played one after the other.
+    Timing in ticks per quarter note or SMPTE (frames per second)."""
     b = open(path, 'rb').read()
     if b[:4] != b'MThd':
         raise ValueError('not a MIDI file')
     hl = struct.unpack('>I', b[4:8])[0]
     fmt, ntr, div = struct.unpack('>HHH', b[8:14])
+    if div & 0x8000:
+        # SMPTE timing: frames per second (negative high byte; 29 means 29.97) and ticks per frame
+        fps = 256 - (div >> 8)
+        if fps == 29:
+            fps = 29.97
+        div = 1000.0 / (fps * (div & 0xFF or 1))
+    elif div == 0:
+        raise ValueError('not a MIDI file (0 ticks per quarter note)')
     i = 8 + hl
-    raw = []
+    tracks = []
     order = 0
     for _ in range(ntr):
         if b[i:i + 4] != b'MTrk':
             break
         ln = struct.unpack('>I', b[i + 4:i + 8])[0]
         j = i + 8
-        end = j + ln
+        end = min(j + ln, len(b))
         tick = 0
         run = None
+        raw = []
+        tracks.append(raw)
         while j < end:
             dt, j = _vlq(b, j)
             tick += dt
@@ -42,6 +80,9 @@ def read_events(path):
                 if typ == 0x51:
                     raw.append((tick, order, 'tempo', int.from_bytes(data, 'big')))
                     order += 1
+                elif typ == 0x2F:
+                    raw.append((tick, order, 'end', None))
+                    order += 1
                 continue
             if st in (0xF0, 0xF7):
                 l, k = _vlq(b, j + 1)
@@ -50,26 +91,29 @@ def read_events(path):
             if st & 0x80:
                 run = st
                 j += 1
+            elif run is None:
+                j += 1  # data byte without a status: skipped
+                continue
             else:
                 st = run
             n = 1 if (st & 0xF0) in (0xC0, 0xD0) else 2
             d = b[j:j + n]
             j += n
+            if len(d) < n:
+                break
             raw.append((tick, order, 'ev', (st, d[0], d[1] if n == 2 else 0)))
             order += 1
-        i = end
-    raw.sort(key=lambda r: (r[0], r[1]))
-    tempo = 500000
-    last_tick = 0
-    ms = 0.0
+        i += 8 + ln
+    if fmt != 2:
+        return _to_ms([r for raw in tracks for r in raw], div)[0]
+    # Format 2: a track without a tempo of its own keeps the tempo of the track before it
+    # (the Bol Processor wrote files whose first track only set the tempo)
     out = []
-    for tick, _, kind, data in raw:
-        ms += (tick - last_tick) * tempo / div / 1000.0
-        last_tick = tick
-        if kind == 'tempo':
-            tempo = data
-        else:
-            out.append((ms, *data))
+    start = 0.0
+    tempo = 500000
+    for raw in tracks:
+        events, start, tempo = _to_ms(raw, div, start, tempo)
+        out.extend(events)
     return out
 
 
