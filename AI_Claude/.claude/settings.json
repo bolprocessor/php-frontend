@@ -15,6 +15,9 @@
       "Bash(.claude/skills/bp-compose/scripts/bptest.sh *)",
       "Bash(bash .claude/skills/bp-compose/scripts/bpsettings.sh *)",
       "Bash(.claude/skills/bp-compose/scripts/bpsettings.sh *)",
+      "Bash(python3 .claude/skills/bp-transcribe/scripts/bptranscribe.py *)",
+      "Bash(python .claude/skills/bp-transcribe/scripts/bptranscribe.py *)",
+      "Bash(py -3 .claude/skills/bp-transcribe/scripts/bptranscribe.py *)",
       "Bash(cd ../php)",
       "Bash(../bp *)",
       "Bash(../bp3 *)",
@@ -31,7 +34,10 @@
     ],
     "ask": [
       "Edit(/.claude/**)",
-      "Edit(/CLAUDE.md)"
+      "Edit(/CLAUDE.md)",
+      "Bash(python3 .claude/skills/bp-transcribe/scripts/bptranscribe.py --setup-audio)",
+      "Bash(python .claude/skills/bp-transcribe/scripts/bptranscribe.py --setup-audio)",
+      "Bash(py -3 .claude/skills/bp-transcribe/scripts/bptranscribe.py --setup-audio)"
     ],
     "deny": [
       "Edit(../php/_settings.php)",

@@ -31,6 +31,10 @@ Traps met while making projects with the Bol Processor. Most are caught by the t
 - The metronome is `Pclock/Qclock` = period of a beat in seconds (not beats per minute): 90 beats per minute is Pclock 2, Qclock 3. `_mm(90)` in a grammar is simpler.
 - `_rndtime(x)` has no effect when x is smaller than the quantization (10 ms by default).
 - Time base files (`-tb`) are found in the top folder of the workspace (e.g. `ctests/`), not in a subfolder.
+- **A chord is not prolonged by `_`**: `{C4,E4} _` lasts one unit, the `_` becoming a silence (older versions prolonged only the first note). Write the duration: `{2,C4,E4}`.
+- **Prefer `{2,C4}` to `C4 _`** for durations: under some tempos (e.g. `_tempo(11/5)`) the console lost the prolongation `_`.
+- **A key struck again cuts the note sounding on it**: in `{C4 _ _, - C4 -}` the first C4 ends when the second starts, and the console holds a key until the last of its overlapping notes ends (https://bolprocessor.org/control-noteon-noteoff/). In trills, don't let notes of the same key overlap.
+- **Quantization** (10 ms by default) moves each date by up to about 10 ms; durations much shorter than it (e.g. `{1/48,...}` at a fast tempo) can shift the notes that follow in their field.
 
 ## Sound-objects
 

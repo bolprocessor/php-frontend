@@ -3,7 +3,8 @@
 // Without 'ask': installation page (INSTALL AI AGENT on the home page): Claude Code found?, signed in?, first start in a terminal.
 // With 'ask=PROJECT' (path from the root, e.g. ctests/-gr.Mozart): request box of the Ask my AI agent button of grammar and data pages.
 // POST 'action': "check" (look for Claude Code again), "path" (with 'path' typed by the user), "start" (open Claude Code in a terminal, to sign in
-// and accept the folder), "manual" (Linux: Claude Code works in a terminal), "ask" (with 'request': open Claude Code with the request).
+// and accept the folder), "manual" (Linux: Claude Code works in a terminal), "ask" (with 'request': open Claude Code with the request),
+// 2026-12-01 "deactivate" (asks for confirmation), "deactivate_yes", "reactivate_yes" (the Reactivate button of the pages opens this page with 'reactivate=1').
 require_once("_basic_tasks.php");
 $this_title = "AI agent";
 require_once("_header.php");
@@ -33,7 +34,9 @@ else if($action == "manual") {
 	@file_put_contents(ai_status_file(),json_encode($status));
 	}
 else if($action == "start") ai_open_terminal('',$message);
-else if($action == "ask" AND ($project <> '' OR $no_project)) ai_open_terminal(ai_prompt((string)($_POST['request'] ?? ''),$project,$scale,$object,$instrument),$message);
+else if($action == "deactivate_yes") ai_agent_set_active(FALSE); // 2026-12-01
+else if($action == "reactivate_yes") ai_agent_set_active(TRUE);
+else if($action == "ask" AND ($project <> '' OR $no_project) AND ai_agent_active()) ai_open_terminal(ai_prompt((string)($_POST['request'] ?? ''),$project,$scale,$object,$instrument),$message);
 
 $status = ai_agent_status();
 
@@ -49,7 +52,27 @@ if($project <> '' OR $no_project) {
 	if(!$status['found'] AND !$status['manual']) {
 		echo "<p class=\"red-text\">Claude Code was not found: <a href=\"ai_agent.php\">install the AI agent</a> first.</p>";
 		}
+	else if($action == "deactivate") {
+		// 2026-12-01 Confirmation of DEACTIVATE
+		echo "<p>Deactivating the AI agent makes the buttons <b>🤖 Ask my AI agent</b> grey and inactive on every page. Nothing is uninstalled: to use the agent again, click the button <b>Reactivate</b> next to any of them, without installing it again.</p><p>While it is deactivated, a request sent to this page doesn't start Claude Code.</p>";
+		echo "<form method=\"post\" action=\"".$url_this_page."\" style=\"display:inline;\"><input type=\"hidden\" name=\"action\" value=\"deactivate_yes\"><input class=\"edit big\" type=\"submit\" value=\"Yes, deactivate\"></form> ";
+		echo "<button class=\"cancel big\" style=\"border-radius:0.5em;\" onclick=\"window.location.href='".$url_this_page."'; return false;\">CANCEL</button>";
+		}
+	else if(!ai_agent_active()) {
+		// 2026-12-01 Deactivated: just done, or Reactivate clicked (confirmation)
+		if($action == "deactivate_yes") {
+			ai_update_opener(FALSE);
+			echo "<p>✅ The AI agent is deactivated. The buttons <b>🤖 Ask my AI agent</b> are now grey; click <b>Reactivate</b> next to any of them to use the agent again.</p>";
+			echo "<p><button class=\"edit big\" onclick=\"window.close(); return false;\">CLOSE</button></p>";
+			}
+		else {
+			echo "<p>The AI agent is deactivated. Reactivating it makes the buttons <b>🤖 Ask my AI agent</b> active again on every page; nothing needs to be installed.</p>";
+			echo "<form method=\"post\" action=\"".$url_this_page."\" style=\"display:inline;\"><input type=\"hidden\" name=\"action\" value=\"reactivate_yes\"><input class=\"edit big\" type=\"submit\" value=\"Yes, reactivate\"></form> ";
+			echo "<button class=\"cancel big\" style=\"border-radius:0.5em;\" onclick=\"window.close(); return false;\">CANCEL</button>";
+			}
+		}
 	else if($action <> "ask") {
+		if($action == "reactivate_yes") ai_update_opener(TRUE); // 2026-12-01
 		echo "<form method=\"post\" action=\"".$url_this_page."\">";
 		echo "<input type=\"hidden\" name=\"action\" value=\"ask\">";
 		$name = basename($project);
@@ -60,12 +83,15 @@ if($project <> '' OR $no_project) {
 		else if(preg_match("/^-(cs|sc)\.|\.bpcs$/",$name)) $examples = "“Explain the instruments of this file”<br />“Which projects use these instruments?”<br />“Add a parameter for the brightness of the sound”";
 		else if(preg_match("/^-so\.|\.bpso$/",$name)) $examples = "“Explain these sound-object prototypes”<br />“Make this object shorter”<br />“Which projects use these objects?”";
 		else if(preg_match("/^-to\.|\.bpto$/",$name)) $examples = "“Explain the scales of this file”<br />“Add a scale of just intonation in D”<br />“Which projects use these scales?”";
+		else if(preg_match("/^-da\.|\.bpda$/",$name)) $examples = "“Explain how this data works”";
 		else $examples = "“Explain how this grammar works”<br />“Make the ending fade out”<br />“Add a flute part”<br />“Why does it play nothing?”";
 		if($project <> '') echo "<p>Type your request in your own words, then click START. For example:<br />".$examples."</p>";
 		else echo "<p>Type your request in your own words, then click START. For example:<br />“Compose a short piece for piano in the style of a minuet”<br />“Which examples show polymetric structures?”<br />“How do I import a MusicXML score?”<br />To change or explain a particular project, use the button 🤖 Ask my AI agent of its page instead.</p>";
 		echo "<textarea name=\"request\" rows=\"6\" style=\"width:95%;\" maxlength=\"".AI_AGENT_MAX_REQUEST."\" autofocus></textarea>";
-		echo "<p><input class=\"save big\" type=\"submit\" value=\"START\"></p>";
+		// 2026-12-01 DEACTIVATE at the right of START, in a form of its own (attribute 'form' of the button)
+		echo "<p><input class=\"save big\" type=\"submit\" value=\"START\"> <button class=\"edit big\" type=\"submit\" form=\"ai_deactivate\">DEACTIVATE this AI agent</button></p>";
 		echo "</form>";
+		echo "<form id=\"ai_deactivate\" method=\"post\" action=\"".$url_this_page."\"><input type=\"hidden\" name=\"action\" value=\"deactivate\"></form>";
 		echo "<p><small>The agent answers in a new window of the terminal, where you can go on talking with it. Before changing a file, it keeps its former version as ‘_bak’.</small></p>";
 		}
 	echo "</body></html>";
@@ -121,6 +147,10 @@ if($status['found'] OR $status['manual']) {
 	echo "<form method=\"post\" action=\"".$url_this_page."\" style=\"display:inline;\"><input type=\"hidden\" name=\"action\" value=\"check\"><input class=\"edit\" type=\"submit\" value=\"CHECK AGAIN\"></form>";
 	if($trusted === TRUE) echo "</details>";
 	echo "<h3>3. Use</h3>";
+	if($action == "reactivate_yes") echo "<p>✅ The AI agent is reactivated.</p>"; // 2026-12-01
+	else if(!ai_agent_active()) {
+		echo "<p>The AI agent is <b>deactivated</b>: the buttons 🤖 Ask my AI agent are grey. <form method=\"post\" action=\"".$url_this_page."\" style=\"display:inline;\"><input type=\"hidden\" name=\"action\" value=\"reactivate_yes\"><input class=\"edit big\" type=\"submit\" value=\"Reactivate\"></form></p>";
+		}
 	echo "<p>Click the button <b>🤖 Ask my AI agent</b> and type your request. To ask for a new piece, or a question about no project in particular, click the same button on the home page: the agent saves the projects it creates in the folder ‘ctests’, with names that don't replace existing files.</p>";
 	echo "<p><small>Changes of the program (PHP or C) asked of the agent are erased by the updates of the Bol Processor. The agent records them in ‘".AI_AGENT_FOLDER."/my_changes’: send your ideas to the author if they could be useful to everyone.</small></p>";
 	}

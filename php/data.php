@@ -24,6 +24,7 @@ if(isset($_POST['download_capture_file'])) {
 	}
 require_once("_basic_tasks.php");
 require_once("_musicxml.php");
+require_once("_midi_import.php");
 require_once("_tonal_analysis.php");
 set_time_limit(0);
 
@@ -138,6 +139,64 @@ $no_save_midiresources = FALSE;
 $error_mssg = '';
 
 echo "<form method=\"post\" action=\"".$url_this_page."\" enctype=\"multipart/form-data\">";
+if(isset($_FILES['import_file']) AND $_FILES['import_file']['tmp_name'] <> '') {
+	// 2026-12-01 A single file input for MIDI and MusicXML: the type is given by the extension
+	$import_extension = strtolower(pathinfo($_FILES['import_file']['name'],PATHINFO_EXTENSION));
+	if($import_extension == "mid" OR $import_extension == "midi") $_FILES['midi_import'] = $_FILES['import_file'];
+	else if($import_extension == "musicxml" OR $import_extension == "xml") $_FILES['music_xml_import'] = $_FILES['import_file'];
+	else echo "<h4><span class=\"red-text\">Import failed:</span> <span class=\"green-text\">".htmlspecialchars($_FILES['import_file']['name'])."</span> <span class=\"red-text\">is neither a MIDI file (.mid, .midi) nor a MusicXML file (.musicxml, .xml)!</span></h4>";
+	}
+unset($_FILES['import_file']);
+if(isset($_FILES['midi_import']) AND $_FILES['midi_import']['tmp_name'] <> '') {
+	// 2026-11-30 Import of a MIDI file: its transcription (_midi_import.php) is added on top of the data, as for MusicXML
+	$no_save_midiresources = TRUE;
+	$midi_upload_name = $_FILES['midi_import']['name'];
+	$table = explode('.',$midi_upload_name);
+	$midi_extension = strtolower(end($table));
+	echo "<h3><span class=\"red-text\">Importing MIDI file:</span> <span class=\"green-text\">".htmlspecialchars($midi_upload_name)."</span></h3>";
+	if($_FILES['midi_import']['size'] > MAXFILESIZE)
+		echo "<p><span class=\"red-text\">Uploading failed: this file is larger than ".MAXFILESIZE." bytes</span></p>";
+	else if($midi_extension <> "mid" AND $midi_extension <> "midi")
+		echo "<p><span class=\"red-text\">Uploading failed: this file does not have the extension of a MIDI file (.mid, .midi)</span></p>";
+	else {
+		$midi_import_file = $temp_dir.$temp_folder.SLASH."import.mid";
+		move_uploaded_file($_FILES['midi_import']['tmp_name'],$midi_import_file) or die('Problem uploading this MIDI file');
+		$midi_content = str_replace(chr(13).chr(10),chr(10),$_POST['thistext']);
+		$midi_content = str_replace(chr(13),chr(10),$midi_content);
+		// The files named on top of the project stay on top, above the new data
+		$midi_declarations = '';
+		foreach(array($objects_file,$grammar_file,$settings_file,$tonality_file,$timebase_file) as $declared) {
+			if($declared == '') continue;
+			$midi_declarations .= $declared."\n";
+			$midi_content = str_replace($declared,'',$midi_content);
+			}
+		$midi_performance = isset($_POST['midi_performance']);
+		$midi_report = '';
+		$midi_score = midi_import_transcribe($midi_import_file,midi_import_name($midi_upload_name),$midi_performance,$midi_report);
+		@unlink($midi_import_file);
+		// The report of the script, without the paths of its files
+		$midi_lines = array();
+		foreach(preg_split("/\R/",$midi_report) as $line) {
+			if(preg_match("/^(Score written in|Files of the test)/",$line)) continue;
+			$midi_lines[] = htmlspecialchars($line);
+			}
+		if($midi_score === FALSE) {
+			echo "<p><span class=\"red-text\">The transcription failed.</span></p>";
+			if($midi_report <> '') echo "<pre style=\"white-space:pre-wrap; background-color:white; padding:6px;\">".(preg_match("/^(Python 3 is needed|The transcription script)/",$midi_report) ? $midi_report : implode("<br />",$midi_lines))."</pre>";
+			}
+		else {
+			$midi_method = preg_match("/\((exact|performance) method/",$midi_report,$match) ? $match[1] : '';
+			$more_data = "\n// MIDI file ‘".$midi_upload_name."’ transcribed".($midi_method <> '' ? " (".$midi_method." method)" : '')." on ".date('Y-m-d')."\n".$midi_declarations."\n".$midi_score;
+			$_POST['thistext'] = $midi_content;
+			$need_to_save = TRUE;
+			echo "<div style=\"width:75%; padding:1em; box-shadow: -5px 5px 5px 0px gold;\">";
+			echo "The score is added on top of the data. Its tempos follow the MIDI file with a metronome of 60 beats per minute (_mm(60)).<br />";
+			echo "The console played it back; compared with the MIDI file:<br /><pre style=\"white-space:pre-wrap;\">".implode("\n",$midi_lines)."</pre>";
+			echo "</div>";
+			}
+		}
+	}
+unset($_FILES['midi_import']);
 if($reload_musicxml OR (isset($_FILES['music_xml_import']) AND $_FILES['music_xml_import']['tmp_name'] <> '')) {
 	$no_save_midiresources = TRUE;
 	if(!$reload_musicxml) $upload_filename = $_FILES['music_xml_import']['name'];
@@ -1470,7 +1529,7 @@ if($settings_file <> '' AND file_exists($dir.$settings_file)) {
 // if($quantization == 0) $quantize = FALSE;
 
 if(!isset($_POST['analyze_tonal'])) {
-	echo "<div style=\"padding:1em; width:690px;\" class=\"thinborder2\">";
+	echo "<div style=\"padding:1em; width:680px;\" class=\"thinborder2\">";
 	if($settings_file == '' OR !file_exists($dir.$settings_file)) {
 		$time_resolution = 10; //  10 milliseconds by default
 		$metronome =  60;
@@ -1776,8 +1835,19 @@ if(!isset($_POST['analyze_tonal'])) {
 	// echo "URL of this page = ".$url_this_page."<br />";
 	echo "<td style=\"background-color:transparent;\">";
 
-	echo "<div style=\"float:right; vertical-align:middle; background-color:transparent;\">Import MusicXML: <input   onclick=\"if(!checksaved()) return false;\" type=\"file\" name=\"music_xml_import\">&nbsp;<input type=\"submit\" onclick=\"if(!checksaved()) return false;\" class=\"save\" value=\"← IMPORT\"></div>";
-	echo "<div style=\"text-align:left; background-color:transparent;\"><input id=\"saveButton\" class=\"save big\" type=\"submit\" formaction=\"".$url_this_page."#topedit\" name=\"savethisfile\" value=\"SAVE ‘".begin_with(15,$filename)."’\"></div>";
+	echo "<div style=\"float:right; vertical-align:middle; background-color:transparent; text-align:right;\">";
+	// 2026-12-01 Import a MIDI file (_midi_import.php) or a MusicXML file: a single file input, the type given by the extension
+	echo "<div style=\"background-color:transparent; text-align:left;\">";
+	echo "<button type=\"button\" class=\"save\" onclick=\"if(checksaved()) document.getElementById('import_file').click();\">Import MIDI or MusicXML file</button>";
+	echo "<input id=\"import_file\" style=\"display:none;\" onchange=\"import_file_chosen(this);\" type=\"file\" name=\"import_file\" accept=\".mid,.midi,.musicxml,.xml\">";
+	echo "&nbsp;<span id=\"import_file_name\" class=\"green-text\"></span>";
+	echo "<span id=\"import_file_button\" style=\"display:none;\">&nbsp;<input type=\"submit\" onclick=\"if(!checksaved()) return false;\" class=\"save\" value=\"← IMPORT\"></span>";
+	echo "<div id=\"import_file_warning\" class=\"red-text\" style=\"display:none;\">This is neither a MIDI file (.mid, .midi) nor a MusicXML file (.musicxml, .xml)!</div>";
+	echo "<div id=\"import_midi_options\" style=\"display:none; font-size:small;\"><input type=\"checkbox\" name=\"midi_performance\"> played by a person (tempo following the performer)<br /><i>Transcribing may take a few minutes for a long piece</i></div>";
+	echo "</div>";
+	echo "<script>function import_file_chosen(input) { var name = input.files.length ? input.files[0].name : ''; var ext = name.split('.').pop().toLowerCase(); var midi = name != '' && (ext == 'mid' || ext == 'midi'); var xml = name != '' && (ext == 'musicxml' || ext == 'xml'); document.getElementById('import_file_name').textContent = name; document.getElementById('import_midi_options').style.display = midi ? 'block' : 'none'; document.getElementById('import_file_button').style.display = (midi || xml) ? 'inline' : 'none'; document.getElementById('import_file_warning').style.display = (name != '' && !midi && !xml) ? 'block' : 'none'; }</script>";
+	echo "</div>";
+	echo "<div style=\"text-align:left; background-color:transparent;\"><input id=\"saveButton\" class=\"save\" type=\"submit\" formaction=\"".$url_this_page."#topedit\" name=\"savethisfile\" value=\"SAVE ‘".begin_with(15,$filename)."’\"></div>";
 
 	$content = do_replace($content);
 	echo $the_warning; // If saving was impossible due to write permissions
@@ -1787,7 +1857,7 @@ if(!isset($_POST['analyze_tonal'])) {
 		$new_settings_file = "-se.".$new_settings_file;
 		echo "<p>&nbsp;</p><p style=\"width:90%\" class=\"warning\"><span class=\"red-text\">➡</span> <input class=\"save\" onclick=\"if(checksaved()) window.open('settings_list.php?dir=".urlencode($dir)."&thispage=".urlencode($url_this_page)."','settingsfiles','width=400,height=400,left=100'); return false;\" type=\"submit\" title=\"Display settings file\" value=\"CHOOSE\"> a settings file or <input class=\"edit\" type=\"submit\" onclick=\"if(!checksaved()) return false; this.form.target='_self'; return true;\" name=\"create_settings_file\" formaction=\"".$url_this_page."\" value=\"CREATE\"> a new file named <input type=\"text\" name=\"new_settings_file\" size=\"25\" value=\"".$new_settings_file."\"></p>";
 		}
-	echo "<br /><textarea id=\"textArea\" name=\"thistext\" onchange=\"tellsave()\" rows=\"40\" style=\"width:750px;\">".$content."</textarea><br /><br />";
+	echo "<br /><textarea id=\"textArea\" name=\"thistext\" onchange=\"tellsave()\" rows=\"40\" style=\"width:690px;\">".$content."</textarea><br /><br />";
 	echo "<div style=\"float:right; background-color:transparent;\"><input class=\"save big\" type=\"submit\" formaction=\"".$url_this_page."#textArea\" name=\"savethisfile\" value=\"SAVE ‘".begin_with(20,$filename)."’\"></div>";
 	display_more_buttons($error,$content,$url_this_page,$dir,$grammar_file,$objects_file,$csound_file,$tonality_file,$alphabet_file,$data_file,$weights_file,$settings_file,$orchestra_file,$interaction_file,$midisetup_file,$timebase_file,$keyboard_file,$glossary_file);
 	}

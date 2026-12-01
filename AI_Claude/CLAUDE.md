@@ -19,6 +19,7 @@ Users may also keep projects in other folders of the root, listed on the home pa
 ## How to work
 
 - For anything about Bol Processor projects (creating, improving, explaining or debugging a grammar or data project, its settings, alphabets, sound-objects, scales, instruments), use the skill **bp-compose**. It contains the syntax, the file formats, a catalogue of examples and the test procedure.
+- To turn a MIDI file or a recording of solo piano into a Bol Processor score, use the skill **bp-transcribe**. Its audio tools, once installed at the user's request, are in `.transcribe/` of this folder.
 - **Never play music in real time** and never send anything to MIDI devices, synthesisers, SuperCollider, Csound servers or robots: the user plays the result in the interface. Your tests write files only (see the skill).
 - New projects go in `../ctests`, without ever overwriting a file there: choose names not taken yet (see the skill). Before changing an existing project, say what you will change and keep a copy of the former version (see the skill).
 - When the request names a project (e.g. "[Project: ../ctests/-gr.Mozart]"), start by reading it and the files named on its first lines.

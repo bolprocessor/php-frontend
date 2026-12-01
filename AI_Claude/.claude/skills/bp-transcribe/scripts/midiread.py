@@ -1,0 +1,130 @@
+"""Minimal standard MIDI file reader: events in milliseconds."""
+import struct
+
+
+def _vlq(b, i):
+    v = 0
+    while True:
+        c = b[i]
+        i += 1
+        v = (v << 7) | (c & 0x7F)
+        if not c & 0x80:
+            return v, i
+
+
+def read_events(path):
+    """Return events [(ms, status, d1, d2)] sorted by time (stable)."""
+    b = open(path, 'rb').read()
+    if b[:4] != b'MThd':
+        raise ValueError('not a MIDI file')
+    hl = struct.unpack('>I', b[4:8])[0]
+    fmt, ntr, div = struct.unpack('>HHH', b[8:14])
+    i = 8 + hl
+    raw = []
+    order = 0
+    for _ in range(ntr):
+        if b[i:i + 4] != b'MTrk':
+            break
+        ln = struct.unpack('>I', b[i + 4:i + 8])[0]
+        j = i + 8
+        end = j + ln
+        tick = 0
+        run = None
+        while j < end:
+            dt, j = _vlq(b, j)
+            tick += dt
+            st = b[j]
+            if st == 0xFF:
+                typ = b[j + 1]
+                l, k = _vlq(b, j + 2)
+                data = b[k:k + l]
+                j = k + l
+                if typ == 0x51:
+                    raw.append((tick, order, 'tempo', int.from_bytes(data, 'big')))
+                    order += 1
+                continue
+            if st in (0xF0, 0xF7):
+                l, k = _vlq(b, j + 1)
+                j = k + l
+                continue
+            if st & 0x80:
+                run = st
+                j += 1
+            else:
+                st = run
+            n = 1 if (st & 0xF0) in (0xC0, 0xD0) else 2
+            d = b[j:j + n]
+            j += n
+            raw.append((tick, order, 'ev', (st, d[0], d[1] if n == 2 else 0)))
+            order += 1
+        i = end
+    raw.sort(key=lambda r: (r[0], r[1]))
+    tempo = 500000
+    last_tick = 0
+    ms = 0.0
+    out = []
+    for tick, _, kind, data in raw:
+        ms += (tick - last_tick) * tempo / div / 1000.0
+        last_tick = tick
+        if kind == 'tempo':
+            tempo = data
+        else:
+            out.append((ms, *data))
+    return out
+
+
+def notes_and_controls(events):
+    """Pair NoteOn/NoteOff. Return notes [(on_ms, off_ms, chan, key, vel)]
+    (chan 1-16) and controls [(ms, status, d1, d2)]."""
+    notes = []
+    ctrl = []
+    active = {}
+    for ms, st, d1, d2 in events:
+        typ = st & 0xF0
+        ch = (st & 0x0F) + 1
+        if typ == 0x90 and d2 > 0:
+            k = (ch, d1)
+            if k in active:
+                on, vel = active.pop(k)
+                notes.append((on, ms, ch, d1, vel))
+            active[k] = (ms, d2)
+        elif typ == 0x80 or (typ == 0x90 and d2 == 0):
+            k = (ch, d1)
+            if k in active:
+                on, vel = active.pop(k)
+                notes.append((on, ms, ch, d1, vel))
+        else:
+            ctrl.append((ms, st, d1, d2))
+    for (ch, key), (on, vel) in active.items():
+        notes.append((on, on, ch, key, vel))
+    notes.sort(key=lambda n: (n[0], n[3], n[2]))
+    return notes, ctrl
+
+
+def switches(ctrl):
+    """Switch events (controllers 64-95) that change state, ignoring the resets
+    sent by the console. Returns [(ms, chan, ctl, on)]."""
+    state = {}
+    out = []
+    for ms, st, d1, d2 in ctrl:
+        if st & 0xF0 == 0xB0 and 64 <= d1 <= 95:
+            ch = (st & 0x0F) + 1
+            on = d2 >= 64
+            if state.get((ch, d1), False) != on:
+                state[(ch, d1)] = on
+                out.append((ms, ch, d1, on))
+    return out
+
+
+def load(path):
+    n, c = notes_and_controls(read_events(path))
+    return n, switches(c)
+
+
+if __name__ == '__main__':
+    import sys
+    n, s = load(sys.argv[1])
+    for x in n:
+        print('N', round(x[0]), round(x[1]), x[2], x[3], x[4])
+    for x in s:
+        print('S', round(x[0]), x[1], x[2], x[3])

@@ -378,6 +378,38 @@ function ai_folder_has_projects() {
 	return FALSE;
 	}
 
+function ai_agent_active() {
+	// 2026-12-01 FALSE if the user deactivated the agent (DEACTIVATE on ai_agent.php). Kept in _settings.php, which updates don't replace
+	global $ai_agent_inactive;
+	return !(isset($ai_agent_inactive) AND $ai_agent_inactive == "1");
+	}
+
+function ai_agent_set_active($active) {
+	// 2026-12-01 Deactivate or reactivate the agent: only the buttons Ask my AI agent change, nothing is uninstalled
+	global $ai_agent_inactive;
+	$ai_agent_inactive = $active ? "0" : "1";
+	save_settings("ai_agent_inactive",$ai_agent_inactive);
+	return;
+	}
+
+function ai_button_html($link,$onclick_check,$title) {
+	// 2026-12-01 Ask my AI agent (active), or the same button in grey with Reactivate at its right (inactive). Both are written, one of them hidden,
+	// so that ai_update_opener() can switch them in the page that opened ai_agent.php
+	$active = ai_agent_active();
+	$html = "<div style=\"float:right; clear:right; padding:6px; background-color:transparent;\">";
+	$html .= "<span class=\"ai-agent-active\"".($active ? '' : " style=\"display:none;\"")."><button class=\"edit big\" title=\"".$title."\" onclick=\"".$onclick_check."window.open('".$link."','ai_agent','width=700,height=600,left=150'); return false;\">🤖 Ask my AI agent</button></span>";
+	$html .= "<span class=\"ai-agent-inactive\"".($active ? " style=\"display:none;\"" : '')."><button class=\"big\" disabled title=\"The AI agent is deactivated\" style=\"color:#888; background-color:#ccc; border-radius:0.5em; cursor:not-allowed;\">🤖 Ask my AI agent</button> ";
+	$html .= "<button class=\"edit big\" title=\"Reactivate the AI agent\" onclick=\"window.open('".$link."&reactivate=1','ai_agent','width=700,height=600,left=150'); return false;\">Reactivate</button></span>";
+	$html .= "</div>";
+	return $html;
+	}
+
+function ai_update_opener($active) {
+	// 2026-12-01 After a deactivation or reactivation, switch the buttons of the page that opened this window (no reload, which could lose unsaved changes)
+	echo "<script>try { if(window.opener && !window.opener.closed) { var d = window.opener.document; d.querySelectorAll('.ai-agent-active').forEach(function(e) { e.style.display = '".($active ? '' : "none")."'; }); d.querySelectorAll('.ai-agent-inactive').forEach(function(e) { e.style.display = '".($active ? "none" : '')."'; }); } } catch(e) {}</script>";
+	return;
+	}
+
 function ai_ask_button($file,$check_saved = TRUE,$item = '',$item_kind = "scale") {
 	// Ask my AI agent button of a grammar, data, time base, Csound or SuperCollider resource or sound-object prototype page ($file relative to the root, as in the URL of the page), shown once the agent is ready
 	if(!ai_agent_ready()) return;
@@ -385,7 +417,7 @@ function ai_ask_button($file,$check_saved = TRUE,$item = '',$item_kind = "scale"
 	if($project == '') return;
 	$link = "ai_agent.php?ask=".urlencode($project).($item <> '' ? "&".(in_array($item_kind,array("object","instrument")) ? $item_kind : "scale")."=".urlencode($item) : ''); // 2026-11-29 $item: the scale of page scale.php, or the object of prototype.php
 	// Called just before the title: floats at the right, below the box of the logo and PANIC! (clear), aligned with the box of Csound below
-	echo "<div style=\"float:right; clear:right; padding:6px; background-color:transparent;\"><button class=\"edit big\" title=\"Ask the AI agent (Claude Code) to change or explain this file\" onclick=\"".($check_saved ? "if(checksaved()) " : '')."window.open('".$link."','ai_agent','width=700,height=600,left=150'); return false;\">🤖 Ask my AI agent</button></div>";
+	echo ai_button_html($link,($check_saved ? "if(checksaved()) " : ''),"Ask the AI agent (Claude Code) to change or explain this file");
 	return;
 	}
 
@@ -393,7 +425,7 @@ function ai_home_button() {
 	// 2026-11-29 Ask my AI agent of the home page, for a request about no project in particular (e.g. a new piece), shown once the agent is ready.
 	// Called just after display_console_state(): floats at the right, below its box, as on grammar and data pages
 	if(!is_dir(ai_agent_folder()) OR !ai_agent_ready()) return;
-	echo "<div style=\"float:right; clear:right; padding:6px; background-color:transparent;\"><button class=\"edit big\" title=\"Ask the AI agent (Claude Code), e.g. to compose a new piece. To change or explain a project, use the same button on its page\" onclick=\"window.open('ai_agent.php?ask=none','ai_agent','width=700,height=600,left=150'); return false;\">🤖 Ask my AI agent</button></div>";
+	echo ai_button_html("ai_agent.php?ask=none",'',"Ask the AI agent (Claude Code), e.g. to compose a new piece. To change or explain a project, use the same button on its page");
 	return;
 	}
 
