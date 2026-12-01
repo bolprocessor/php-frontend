@@ -223,7 +223,7 @@ function ai_terminal_command($prompt) {
 	if(osc_server_windows()) {
 		$status = ai_agent_status();
 		$claude = ($status['found'] AND strpbrk($status['path'],"\\/") !== FALSE) ? "& '".str_replace("'","''",$status['path'])."'" : "claude";
-		$command = "cd \"".$folder."\"; ".$claude;
+		$command = "cd \"".$folder."\"; ".$claude." --settings '".str_replace("\"","\\\"",ai_locked_settings())."'";
 		if($prompt <> '') $command .= " -- '".str_replace("'","''",str_replace("\"","\\\"",$prompt))."'";
 		return $command;
 		}
@@ -232,9 +232,54 @@ function ai_terminal_command($prompt) {
 	$status = ai_agent_status();
 	if($status['found'] AND strpbrk($status['path'],"/") !== FALSE) $claude = ai_shell_quote($status['path']);
 	else $claude = "\"\$(command -v claude || echo \"\$HOME/.local/bin/claude\")\"";
-	$command = "cd ".ai_shell_quote($folder)." && ".$claude;
+	$command = "cd ".ai_shell_quote($folder)." && ".$claude." --settings ".ai_shell_quote(ai_locked_settings());
 	if($prompt <> '') $command .= " -- ".ai_shell_quote($prompt);
 	return $command;
+	}
+
+function ai_sandbox_missing() {
+	// 2026-12-01 Programs that Claude Code's sandbox needs on Linux (bubblewrap and socat) and that are not installed; none on MacOS (Seatbelt is part of the system)
+	if(!osc_server_linux()) return array();
+	$missing = array();
+	foreach(array("bwrap" => "bubblewrap","socat" => "socat") as $program => $package) {
+		$found = FALSE;
+		foreach(array("/usr/bin","/usr/local/bin","/bin") as $folder) if(is_file($folder."/".$program)) $found = TRUE;
+		if(!$found) $missing[] = $package;
+		}
+	return $missing;
+	}
+
+function ai_locked_settings() {
+	// 2026-12-01 Privacy settings given on the command line (--settings), which take precedence over the files of AI_Claude/.claude, which the agent may ask to change:
+	// no reading outside the working folders (AI_Claude and the bolprocessor folder), no connectors of the claude.ai account (mail, calendar, drive...),
+	// and on MacOS and Linux the sandbox of shell commands, without retry outside it. failIfUnavailable makes Claude Code quit rather than run without
+	// the sandbox, when the sandbox can work: always on MacOS, on Linux if bubblewrap and socat are installed. Native Windows has no sandbox.
+	// The bolprocessor folder is given by its absolute path: with the read block, the ".." of additionalDirectories in the package's settings.json
+	// is not counted as a working folder (the agent could read only AI_Claude; checked 2026-12-01)
+	$settings = array('disableClaudeAiConnectors' => TRUE,'permissions' => array('additionalDirectories' => array(ai_root()),'blockReadsOutsideWorkingDirectories' => TRUE));
+	if(!osc_server_windows()) {
+		$settings['sandbox'] = array('enabled' => TRUE,'allowUnsandboxedCommands' => FALSE);
+		if(count(ai_sandbox_missing()) == 0) $settings['sandbox']['failIfUnavailable'] = TRUE;
+		}
+	return json_encode($settings,JSON_UNESCAPED_SLASHES);
+	}
+
+function ai_privacy_html() {
+	// 2026-12-01 What the agent can read, and how to protect private data (section of ai_agent.php)
+	$html = "<p>The agent works in the folder ‘bolprocessor’. The Bol Processor starts it with settings that keep it there:</p><ul>";
+	$html .= "<li>it may not read files outside this folder: your mail, documents, contacts and the data of other programs stay out of its reach;</li>";
+	$html .= "<li>the connectors of your claude.ai account (Gmail, Google Calendar, Google Drive...) are not loaded;</li>";
+	if(osc_server_windows()) {
+		$html .= "</ul><p class=\"red-text\">⚠️ On Windows, Claude Code has no <b>sandbox</b>: these rules are checked by Claude Code itself, and a program run by the agent (Python, the console...) could still open other files of your account. If your computer holds data that must stay private, run the agent in a <b>separate Windows account</b> that has no access to your files, or in WSL2, where the sandbox works.</p>";
+		}
+	else {
+		$html .= "<li>the commands it runs (the console, Python, shell tools) are enclosed in a <b>sandbox</b> of the operating system: they can't read your private folders or send data to other sites than bolprocessor.org (and those of Python packages when you install the audio tools), even if the agent tried.</li></ul>";
+		$missing = ai_sandbox_missing();
+		if(count($missing) > 0) $html .= "<p class=\"red-text\">⚠️ The sandbox needs ".implode(" and ",$missing).", which ".(count($missing) > 1 ? "are" : "is")." not installed. Without ".(count($missing) > 1 ? "them" : "it").", commands run without the sandbox. Install ".(count($missing) > 1 ? "them" : "it")." with:<br />".oscrt_command_html("sudo apt install ".implode(" ",$missing))."<small>(Fedora: <span style=\"font-family:monospace;\">sudo dnf install ".implode(" ",$missing)."</span>)</small></p>";
+		}
+	$html .= "<p>If the agent asks for your permission to read a file outside the folder, <b>answer No</b> unless you want it to read that file. To give it a document, copy the document into the folder ‘bolprocessor’ (e.g. in ‘ctests’).</p>";
+	$html .= "<p><small>For complete isolation, run the Bol Processor and Claude Code in a separate user account of your computer, or in a virtual machine. See <a class=\"linkdotted\" target=\"_blank\" href=\"".AI_AGENT_PAGE."#privacy\">Privacy</a>.</small></p>";
+	return $html;
 	}
 
 function ai_cleanup() {
@@ -320,12 +365,14 @@ Write-Host ' - When you have finished, type /exit and press Enter, then reload t
 Write-Host ''
 $prompt = [System.IO.File]::ReadAllText(REQUEST,[System.Text.Encoding]::UTF8)
 $claude = CLAUDE
-if(($prompt -ne '') -and (($PSNativeCommandArgumentPassing -eq $null) -or ($PSNativeCommandArgumentPassing -eq 'Legacy') -or ($claude -like '*.cmd'))) {
+$settings = SETTINGS
+if(($PSNativeCommandArgumentPassing -eq $null) -or ($PSNativeCommandArgumentPassing -eq 'Legacy') -or ($claude -like '*.cmd')) {
 	$prompt = $prompt -replace '(\\*)"','$1$1\"'
+	$settings = $settings -replace '(\\*)"','$1$1\"'
 	}
-if($prompt -ne '') { & $claude -- $prompt } else { & $claude }
+if($prompt -ne '') { & $claude --settings $settings -- $prompt } else { & $claude --settings $settings }
 PS1;
-		$text = str_replace(array("FOLDER","REQUEST","CLAUDE","COLUMNS","ROWS"),array($q($folder),$q($request_file),$q($claude),AI_TERMINAL_COLUMNS,AI_TERMINAL_ROWS),$template);
+		$text = str_replace(array("FOLDER","REQUEST","CLAUDE","SETTINGS","COLUMNS","ROWS"),array($q($folder),$q($request_file),$q($claude),$q(ai_locked_settings()),AI_TERMINAL_COLUMNS,AI_TERMINAL_ROWS),$template);
 		// UTF-8 with a byte order mark, so that Windows PowerShell 5.1 reads paths with accents correctly
 		if(@file_put_contents($script,"\xEF\xBB\xBF".str_replace("\n","\r\n",$text)."\r\n") === FALSE) {
 			$message = "Could not write in ‘temp_bolprocessor’";
@@ -345,7 +392,8 @@ PS1;
 		$lines[] = "printf '\\033]0;Bol Processor - AI agent (Claude Code)\\007'";
 		$lines[] = "printf '\\n\\033[36m Bol Processor - AI agent (Claude Code)\\n - To answer a question of Claude Code: choose with the arrow keys (up, down), then press Return.\\n - The first time, it may ask whether you trust this folder: press the down arrow to choose \"Yes, I trust this folder\", then Return.\\n - When you have finished, type /exit and press Return, then reload the page of the project in the browser.\\033[0m\\n\\n'";
 		$lines[] = "prompt=$(cat ".ai_shell_quote($request_file).")";
-		$lines[] = "if [ -n \"\$prompt\" ]; then ".ai_shell_quote($claude)." -- \"\$prompt\"; else ".ai_shell_quote($claude)."; fi";
+		$claude_command = ai_shell_quote($claude)." --settings ".ai_shell_quote(ai_locked_settings());
+		$lines[] = "if [ -n \"\$prompt\" ]; then ".$claude_command." -- \"\$prompt\"; else ".$claude_command."; fi";
 		if(@file_put_contents($script,implode("\n",$lines)."\n") === FALSE) {
 			$message = "Could not write in ‘temp_bolprocessor’";
 			return FALSE;

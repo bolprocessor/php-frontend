@@ -153,6 +153,8 @@ if($status['found'] OR $status['manual']) {
 		}
 	echo "<p>Click the button <b>🤖 Ask my AI agent</b> and type your request. To ask for a new piece, or a question about no project in particular, click the same button on the home page: the agent saves the projects it creates in the folder ‘ctests’, with names that don't replace existing files.</p>";
 	echo "<p><small>Changes of the program (PHP or C) asked of the agent are erased by the updates of the Bol Processor. The agent records them in ‘".AI_AGENT_FOLDER."/my_changes’: send your ideas to the author if they could be useful to everyone.</small></p>";
+	echo "<h3 id=\"privacy\">4. Privacy</h3>"; // 2026-12-01
+	echo ai_privacy_html();
 	}
 echo "</body></html>";
 ?>

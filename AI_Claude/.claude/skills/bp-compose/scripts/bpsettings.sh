@@ -58,7 +58,9 @@ if [ -z "$MODEL" ]; then
 fi
 [ -f "$MODEL" ] || die "model not found: $MODEL"
 
-tmp=$(mktemp) || die "cannot create a temporary file"
+# Temporary file next to the target: the sandbox of the AI agent may refuse the system's temporary folder (2026-12-01)
+tmp="$FILE.tmp$$"
+: > "$tmp" || die "cannot create a temporary file next to $FILE"
 perl -e '
   use strict;
   my ($model, $name, @sets) = @ARGV;

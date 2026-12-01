@@ -1,13 +1,29 @@
 {
   "awaySummaryEnabled": false,
   "spinnerTipsEnabled": false,
+  "disableClaudeAiConnectors": true,
   "env": {
-    "CLAUDE_CODE_DISABLE_FAST_MODE": "1"
+    "CLAUDE_CODE_DISABLE_FAST_MODE": "1",
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowedDomains": [
+        "bolprocessor.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "download.pytorch.org",
+        "zenodo.org"
+      ]
+    }
   },
   "permissions": {
     "additionalDirectories": [
       ".."
     ],
+    "blockReadsOutsideWorkingDirectories": true,
     "allow": [
       "Edit(/**)",
       "Edit(../ctests/**)",
@@ -22,14 +38,6 @@
       "Bash(../bp *)",
       "Bash(../bp3 *)",
       "Bash(../bp.exe *)",
-      "Bash(python3 -m json.tool *)",
-      "Bash(ls *)",
-      "Bash(cat *)",
-      "Bash(grep *)",
-      "Bash(head *)",
-      "Bash(tail *)",
-      "Bash(wc *)",
-      "Bash(diff *)",
       "WebFetch(domain:bolprocessor.org)"
     ],
     "ask": [
@@ -45,7 +53,11 @@
       "Edit(../tonality_resources/**)",
       "Edit(../supercollider_resources/**)",
       "Edit(../osc_resources/**)",
-      "Bash(rm -rf *)"
+      "Bash(rm -rf *)",
+      "Bash(dangerouslyDisableSandbox:true)",
+      "mcp__claude_ai_Gmail",
+      "mcp__claude_ai_Google_Calendar",
+      "mcp__claude_ai_Google_Drive"
     ]
   }
 }
