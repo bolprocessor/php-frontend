@@ -277,7 +277,7 @@ function ai_privacy_html() {
 		$missing = ai_sandbox_missing();
 		if(count($missing) > 0) $html .= "<p class=\"red-text\">⚠️ The sandbox needs ".implode(" and ",$missing).", which ".(count($missing) > 1 ? "are" : "is")." not installed. Without ".(count($missing) > 1 ? "them" : "it").", commands run without the sandbox. Install ".(count($missing) > 1 ? "them" : "it")." with:<br />".oscrt_command_html("sudo apt install ".implode(" ",$missing))."<small>(Fedora: <span style=\"font-family:monospace;\">sudo dnf install ".implode(" ",$missing)."</span>)</small></p>";
 		}
-	$html .= "<p>If the agent asks for your permission to read a file outside the folder, <b>answer No</b> unless you want it to read that file. To give it a document, copy the document into the folder ‘bolprocessor’ (e.g. in ‘ctests’).</p>";
+	$html .= "<p>If the agent asks for your permission to read a file outside the folder, <b>answer No</b> unless you want it to read that file. Don't type <b>/add-dir</b> for your home folder or a folder holding private data, even if Claude Code suggests it: that folder would be open to the agent until the end of the session. To give it a document, copy the document into the folder ‘bolprocessor’ (e.g. in ‘ctests’).</p>";
 	$html .= "<p><small>For complete isolation, run the Bol Processor and Claude Code in a separate user account of your computer, or in a virtual machine. See <a class=\"linkdotted\" target=\"_blank\" href=\"".AI_AGENT_PAGE."#privacy\">Privacy</a>.</small></p>";
 	return $html;
 	}
