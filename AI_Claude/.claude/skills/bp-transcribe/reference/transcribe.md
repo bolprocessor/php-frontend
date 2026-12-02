@@ -6,6 +6,8 @@
 |---|---|
 | `bptranscribe.py` | the command to run: input → project, test, report; `--setup-audio`; `--compare A.mid B.mid` |
 | `midi2bp.py` | exact method (MIDI files made from scores) |
+| `nested.py` | nested structures of a single melodic line, tried with the exact method |
+| `phrases.py` | a piece of one channel as phrases of nested structures and rests, tried when `nested.py` finds nothing |
 | `perf2bp.py` | performance method (human playing), beat tracking from MIDI onsets |
 | `midiread.py` | reading MIDI files (notes, velocities, pedal and other switches) |
 | `audio2midi.py`, `beats.py` | audio → MIDI (model of Kong et al., ByteDance) and beats (librosa), run with the Python of `AI_Claude/.transcribe/venv` |
@@ -26,6 +28,12 @@ For MIDI files made from scores (by the Bol Processor, a notation program, a seq
 - `_vel()`, `_legato()`, `_chan()` where they change; pedal and other switches (`_switchon(64,1)`) in a line of their own.
 
 Results on the AI datasets of bolprocessor.org (3300 samples of 1 to 5 measures): 80 % with every note, onset, end and pedal change within 30 ms. Complete pieces (score → MIDI → new score → MIDI): Watch What Happens 96 % of onsets within 30 ms, Hungarian Rhapsody 90 %, La Campanella 69 %, Beethoven's fugue 35 % (see Limits).
+
+## Nested structures (`nested.py`)
+
+A single melodic line (one channel, onsets at least 30 ms apart, 3 to 200 notes) is also read as a nested structure such as Harm Visser's "Waves" (`-gr.Visser.Waves`): `{5, A B {3, A B {3, A B C D} C D} C D}`, each level playing its notes at a speed of its own. Runs of equal times between onsets give the speeds; a new speed opens an inner level, a speed of an open level closes the levels above it. Every inner level must last a whole number of units of its parent and have at least 2 notes of its own; `_legato()` is read from note ends. The result is played and compared like the others, and kept whenever it is as faithful as the best. On 493 examples of depth 1 to 3 with durations 2 to 5 (`ctests/-da.nestedPolymetry` has a selection), 476 structures were recovered (the outer duration may differ, compensated by the tempo: `_tempo(2) {5, ...}` = `_tempo(4/5) {2, ...}`); the others are lines in which two levels have the same speed, which can't be told apart. Polyphony (chords, several voices) is not read this way.
+
+A whole piece of one channel without pedal (e.g. all of "Waves") is read by `phrases.py`: the grid on which phrases and rests start is the period whose multiples hold the most onsets beyond chance (as `calculatePeriod()` of `php/capture_analysis.php`; inner notes fall on fractions such as 5/7 of the beat, so they score on no grid); the notes are cut at onsets of that grid into phrases, each read as a nested structure (inner levels may follow each other), separated by rests; notes struck together are written `{A,B}`. Used only when at least 80 % of the notes are in phrases read this way and at most 10 % of the events are chords. "Waves" (365 notes): `_tempo(4/5)`, 18 phrases, 24 lines instead of 230, every onset within 30 ms.
 
 ## Performance method (`perf2bp.py`)
 

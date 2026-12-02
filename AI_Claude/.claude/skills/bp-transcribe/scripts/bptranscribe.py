@@ -17,6 +17,10 @@ only the score in FILE, starting with _mm(60) since its tempos assume a metronom
 Two methods:
   exact        for MIDI files made from scores (e.g. by the Bol Processor, a notation
                program): one or a few tempos, notes on simple fractions of the beat.
+               A single melodic line is also read as a nested structure such as
+               {5, A B {3, A B {3, A B C D} C D} C D} (nested.py), and a piece of one
+               channel as phrases of that kind separated by rests (phrases.py), kept if
+               as faithful.
   performance  for human playing (keyboard, audio recording): the score follows the beats
                found in the music, a tempo every 2 beats.
 Without option, the exact method is tried first and the performance method if the exact one
@@ -283,6 +287,8 @@ def main():
         print(describe(compare(args[1], args[2])))
         return
     import midi2bp
+    import nested
+    import phrases
     import perf2bp
     from midiread import load
 
@@ -379,6 +385,14 @@ def main():
             method = 'performance'
     if method == 'exact':
         print('Exact method ...', flush=True)
+        # nested structures (nested.py, phrases.py) write no pedal: only without switches
+        nest = None if sw else nested.transcribe_nested(notes)
+        if nest:
+            attempt('nested structure', 'nested', nest)
+        elif not sw:
+            phr = phrases.transcribe_phrases(notes)
+            if phr:
+                attempt('phrases with nested structures', 'phrases', phr)
         attempt('exact', 'exact', midi2bp.transcribe(mid, 15.0))
     excellent = lambda: any(t[0]['onsets_30'] >= 95 and t[0]['unpaired'] == 0 for t in tries)  # noqa: E731
     good = lambda: tries and max(t[0]['onsets_30'] for t in tries) >= 90 and min(t[0]['unpaired'] for t in tries) == 0
@@ -403,6 +417,12 @@ def main():
         die('no transcription found', 1)
     best = max(tries, key=lambda t: (t[0]['onsets_30'] - 100.0 * t[0]['unpaired'] / max(1, t[0]['notes_in']),
                                      t[0]['ends_30']))
+    # a nested structure (a single line, nested.py, or phrases, phrases.py) is the musical form of the notes: kept
+    # whenever it is as faithful as the best
+    for t in tries:
+        if t[1] in ('nested', 'phrases') and t[0]['unpaired'] == 0 and t[0]['onsets_30'] >= best[0]['onsets_30'] \
+                and t[0]['ends_30'] >= best[0]['ends_30'] - 2:
+            best = t
     r, meth, da, rep = best
     if score_file is not None:
         lines = [l for l in open(da, encoding='utf-8').read().splitlines()
