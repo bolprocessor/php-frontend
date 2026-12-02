@@ -185,7 +185,7 @@ if(isset($_FILES['midi_import']) AND $_FILES['midi_import']['tmp_name'] <> '') {
 			if($midi_report <> '') echo "<pre style=\"white-space:pre-wrap; background-color:white; padding:6px;\">".(preg_match("/^(Python 3 is needed|The transcription script)/",$midi_report) ? $midi_report : implode("<br />",$midi_lines))."</pre>";
 			}
 		else {
-			$midi_method = preg_match("/\((exact|performance) method/",$midi_report,$match) ? $match[1] : '';
+			$midi_method = preg_match("/\((exact|performance|nested|phrases|speeds) method/",$midi_report,$match) ? $match[1] : '';
 			$more_data = "\n// MIDI file ‘".$midi_upload_name."’ transcribed".($midi_method <> '' ? " (".$midi_method." method)" : '')." on ".date('Y-m-d')."\n".$midi_declarations."\n".$midi_score;
 			$_POST['thistext'] = $midi_content;
 			$need_to_save = TRUE;

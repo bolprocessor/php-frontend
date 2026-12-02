@@ -244,7 +244,14 @@ def write_data(path, se_name, name, source, method, text):
             '// Settings: quantization 10 ms, metronome 60 (tempos are in the score).',
             '', se_name, '']
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('\n'.join(head + score_lines(text)) + '\n')
+        # items separated by a blank line (speeds.py) are played one after the other, each
+        # with its own resolution
+        body = []
+        for item in text.split('\n\n'):
+            if body:
+                body.append('')
+            body += score_lines(item)
+        f.write('\n'.join(head + body) + '\n')
 
 
 def play(root, bp, da, se, mid):
@@ -289,6 +296,7 @@ def main():
     import midi2bp
     import nested
     import phrases
+    import speeds
     import perf2bp
     from midiread import load
 
@@ -371,6 +379,11 @@ def main():
             return
         r = compare(mid, rep)
         print('  %s: onsets within 30 ms %.1f %%, %d notes not paired' % (label, r['onsets_30'], r['unpaired']), flush=True)
+        if meth == 'speeds' and r['ends_30'] < 80:
+            # runs with one articulation for all notes, while the notes of the input have
+            # various durations: a performance, which the other methods write better
+            print('  (not kept: note ends within 30 ms %.1f %%)' % r['ends_30'], flush=True)
+            return
         tries.append((r, meth, da, rep))
 
     if method == 'exact' and '--exact' not in args:
@@ -383,18 +396,28 @@ def main():
         if len(close) >= 10 and sum(d <= 2 for d in close) < 0.8 * len(close):
             print('Notes played together are spread in time: played by a person', flush=True)
             method = 'performance'
-    if method == 'exact':
-        print('Exact method ...', flush=True)
-        # nested structures (nested.py, phrases.py) write no pedal: only without switches
-        nest = None if sw else nested.transcribe_nested(notes)
+    if (method == 'exact' or ext not in AUDIO_EXT and '--performance' not in args) and not sw:
+        # musical structures (nested.py, phrases.py, speeds.py), which write no pedal: also
+        # when notes are spread in time, since several voices at different speeds (as in
+        # -gr.Visser.Shapes) give onsets a few ms apart too
+        print('Musical structures ...', flush=True)
+        nest = nested.transcribe_nested(notes)
         if nest:
             attempt('nested structure', 'nested', nest)
-        elif not sw:
+        else:
             phr = phrases.transcribe_phrases(notes)
             if phr:
                 attempt('phrases with nested structures', 'phrases', phr)
+            spd = speeds.transcribe_speeds(notes)
+            if spd:
+                attempt('runs at several speeds', 'speeds', spd)
+    if method == 'exact':
+        print('Exact method ...', flush=True)
         attempt('exact', 'exact', midi2bp.transcribe(mid, 15.0))
-    excellent = lambda: any(t[0]['onsets_30'] >= 95 and t[0]['unpaired'] == 0 for t in tries)  # noqa: E731
+    # a musical structure with one articulation for all notes may give poor note ends (a
+    # performance read as runs, speeds.py): it doesn't stop the search for a better version
+    excellent = lambda: any(t[0]['onsets_30'] >= 95 and t[0]['unpaired'] == 0  # noqa: E731
+                            and (t[1] not in ('nested', 'phrases', 'speeds') or t[0]['ends_30'] >= 90) for t in tries)
     good = lambda: tries and max(t[0]['onsets_30'] for t in tries) >= 90 and min(t[0]['unpaired'] for t in tries) == 0
     if (method == 'performance' or not good()) and '--exact' not in args:
         print('Performance method ...', flush=True)
@@ -420,19 +443,27 @@ def main():
     # a nested structure (a single line, nested.py, or phrases, phrases.py) is the musical form of the notes: kept
     # whenever it is as faithful as the best
     for t in tries:
-        if t[1] in ('nested', 'phrases') and t[0]['unpaired'] == 0 and t[0]['onsets_30'] >= best[0]['onsets_30'] \
+        if t[1] in ('nested', 'phrases', 'speeds') and t[0]['unpaired'] == 0 and t[0]['onsets_30'] >= best[0]['onsets_30'] \
                 and t[0]['ends_30'] >= best[0]['ends_30'] - 2:
             best = t
     r, meth, da, rep = best
     if score_file is not None:
         lines = [l for l in open(da, encoding='utf-8').read().splitlines()
-                 if l.strip() and not l.startswith('//') and not l.startswith('-')]
-        if lines:
-            lines[0] = '_mm(60) ' + lines[0]
+                 if not l.startswith('//') and not l.startswith('-')]
+        while lines and not lines[0].strip():
+            lines.pop(0)
+        while lines and not lines[-1].strip():
+            lines.pop()
+        # the first line of each item (items are separated by a blank line)
+        for i, l in enumerate(lines):
+            if l.strip() and (i == 0 or not lines[i - 1].strip()) and not l.startswith('_mm('):
+                lines[i] = '_mm(60) ' + l
         with open(score_file, 'w', encoding='utf-8') as f:
             f.write('\n'.join(lines) + '\n')
-        print('Score written in %s (%s method, %d lines, %d tempo marks)' % (
-            score_file, meth, len(lines), sum(l.count('_tempo(') for l in lines)))
+        items = sum(1 for i, l in enumerate(lines) if l.strip() and (i == 0 or not lines[i - 1].strip()))
+        print('Score written in %s (%s method, %d lines%s, %d tempo marks)' % (
+            score_file, meth, sum(1 for l in lines if l.strip()), '' if items < 2 else ' in %d items' % items,
+            sum(l.count('_tempo(') for l in lines)))
         print('Replay by the console compared with the input:')
         print(describe(r))
         return
