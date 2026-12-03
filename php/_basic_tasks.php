@@ -6739,7 +6739,11 @@ function display_midi_ports($filename) {
 	echo "<input type=\"hidden\" name=\"NumberMIDIinputs\" value=\"".$NumberMIDIinputs."\">";
 	echo "<input type=\"hidden\" name=\"NumberMIDIoutputs\" value=\"".$NumberMIDIoutputs."\">";
 	$text_over_number = "Port number";
-	if(linux_system()) $text_over_number = "Client number";
+	$number_size = 2;
+	if(linux_system()) { // 2026-12-03: client:port, since a client may have several ports
+		$text_over_number = "Client:port (e.g. 128:0), or client only for its first port";
+		$number_size = 4;
+		}
 	$text_over_name = "Name of device";
 	$text_over_comment = "Your comment";
 	for($i = 0; $i < $NumberMIDIoutputs; $i++) {
@@ -6747,7 +6751,7 @@ function display_midi_ports($filename) {
 		else $value = $MIDIoutput[$i];
 		if(!isset($MIDIoutputcomment[$i]) OR $MIDIoutputcomment[$i] == "void") $comment = '';
 		else $comment = $MIDIoutputcomment[$i];
-		echo "<span style=\"white-space:nowrap;\">MIDI output&nbsp;&nbsp;<input type=\"text\" title=\"".$text_over_number."\" onchange=\"tellsave()\" name=\"MIDIoutput_".$i."\" size=\"2\" value=\"".$value."\">";
+		echo "<span style=\"white-space:nowrap;\">MIDI output&nbsp;&nbsp;<input type=\"text\" title=\"".$text_over_number."\" onchange=\"tellsave()\" name=\"MIDIoutput_".$i."\" size=\"".$number_size."\" value=\"".$value."\">";
 		echo "&nbsp;<input type=\"text\" title=\"".$text_over_name."\" style=\"margin-bottom:6px;\" onchange=\"tellsave()\" name=\"MIDIoutputname_".$i."\" size=\"15\" value=\"".$MIDIoutputname[$i]."\">";
 		echo "&nbsp;<input type=\"text\" title=\"".$text_over_comment."\" name=\"MIDIoutputcomment_".$i."\" size=\"15\" value=\"".$comment."\">";
 		echo "&nbsp;<button type=\"button\" onclick=\"clearFields('MIDIoutput_".$i."','MIDIoutputname_".$i."','MIDIoutputcomment_".$i."')\">Delete</button>";
@@ -6763,7 +6767,7 @@ function display_midi_ports($filename) {
 		else $value = $MIDIinput[$i];
 		if(!isset($MIDIinputcomment[$i]) OR $MIDIinputcomment[$i] == "void") $comment = '';
 		else $comment = $MIDIinputcomment[$i];
-		echo "<span style=\"white-space:nowrap;\">MIDI input&nbsp;&nbsp;&nbsp;&nbsp;<input type=\"text\" title=\"".$text_over_number."\" onchange=\"tellsave()\" name=\"MIDIinput_".$i."\" size=\"2\" value=\"".$value."\">";
+		echo "<span style=\"white-space:nowrap;\">MIDI input&nbsp;&nbsp;&nbsp;&nbsp;<input type=\"text\" title=\"".$text_over_number."\" onchange=\"tellsave()\" name=\"MIDIinput_".$i."\" size=\"".$number_size."\" value=\"".$value."\">";
 		echo "&nbsp;<input type=\"text\" title=\"".$text_over_name."\" style=\"margin-bottom:6px;\" onchange=\"tellsave()\" name=\"MIDIinputname_".$i."\" size=\"15\" value=\"".$MIDIinputname[$i]."\">";
 		echo "&nbsp;<input type=\"text\" title=\"".$text_over_comment."\" name=\"MIDIinputcomment_".$i."\" size=\"15\" value=\"".$comment."\">";
 		echo "&nbsp;<button type=\"button\" onclick=\"clearFields('MIDIinput_".$i."', 'MIDIinputname_".$i."', 'MIDIinputcomment_".$i."')\">Delete</button>";

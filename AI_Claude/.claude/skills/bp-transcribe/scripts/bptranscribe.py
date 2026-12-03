@@ -28,8 +28,12 @@ fails or reproduces less than 90 % of the onsets within 30 ms. --performance or 
 The performance method tries several beat periods (and the beats of the recording for audio)
 and keeps the score whose replay is the most faithful.
 
+Controllers (pitch bend, pressure, modulation, volume, panoramic, program changes and the
+other controllers) are written with the tools of controls.py; the musical structures are
+read only when they change nothing after the first note (values before every line).
+
 The result is played by the console (MIDI file, 10 ms quantization) and compared with the
-input: notes paired by key, differences of onsets and ends, velocities, pedal.
+input: notes paired by key, differences of onsets and ends, velocities, pedal, controllers.
 Exit code 0 when a project was written, 1 when no transcription was found, 2 for usage
 errors, 3 when something must be installed (the message says what).
 Needs only Python 3; numpy, if installed, makes the search for tempos faster.
@@ -147,6 +151,19 @@ def aligned(path):
             [(t - t0, ch, c, o) for t, ch, c, o in s])
 
 
+def aligned_controls(path):
+    """Changes of controllers (controls.from_events()), times from the first note, and the
+    number of polyphonic pressure messages."""
+    from midiread import read_events, notes_and_controls
+    import controls
+    n, c = notes_and_controls(read_events(path))
+    if not n:
+        return [], 0
+    t0 = min(x[0] for x in n)
+    ev, poly = controls.from_events(c, n)
+    return [(t - t0, ch, k, v) for t, ch, k, v in ev], poly
+
+
 def compare(a_path, b_path):
     a, sa = aligned(a_path)
     b, sb = aligned(b_path)
@@ -175,6 +192,22 @@ def compare(a_path, b_path):
     r = {'notes_in': len(a), 'notes_out': len(b), 'unpaired': unpaired,
          'velocity_differs': sum(1 for x, y in pairs if x[4] != y[4]),
          'pedal_in': len(sa), 'pedal_out': len(sb)}
+    # controllers: each change of the input found in the replay (same channel, kind and
+    # value) within 30 ms
+    ca, r['poly'] = aligned_controls(a_path)
+    cb, _ = aligned_controls(b_path)
+    pool = collections.defaultdict(list)
+    for e in cb:
+        pool[e[1:]].append(e[0])
+    found = 0
+    for e in ca:
+        dates = pool[e[1:]]
+        j = min(range(len(dates)), key=lambda j: abs(dates[j] - e[0]), default=None)
+        if j is not None and abs(dates[j] - e[0]) <= 30:
+            found += 1
+            dates.pop(j)
+    r['controls_in'], r['controls_out'] = len(ca), len(cb)
+    r['controls_30'] = 100.0 * found / len(ca) if ca else 100.0
     for name, k in (('onsets', 0), ('ends', 1)):
         d = sorted(abs(x[k] - y[k]) for x, y in pairs)
         r[name + '_30'] = 100.0 * sum(v <= 30 for v in d) / len(d) if d else 0.0
@@ -183,12 +216,18 @@ def compare(a_path, b_path):
 
 
 def describe(r):
-    return ('notes: %d in the input, %d in the replay, %d not paired, %d with another velocity\n'
+    text = ('notes: %d in the input, %d in the replay, %d not paired, %d with another velocity\n'
             'onsets within 30 ms: %.1f %% (largest difference %.0f ms)\n'
             'note ends within 30 ms: %.1f %% (largest difference %.0f ms)\n'
             'pedal changes: %d in the input, %d in the replay' % (
                 r['notes_in'], r['notes_out'], r['unpaired'], r['velocity_differs'],
                 r['onsets_30'], r['onsets_max'], r['ends_30'], r['ends_max'], r['pedal_in'], r['pedal_out']))
+    if r.get('controls_in') or r.get('controls_out'):
+        text += '\ncontroller changes: %d in the input, %d in the replay, %.1f %% of the input within 30 ms' % (
+            r['controls_in'], r['controls_out'], r['controls_30'])
+    if r.get('poly'):
+        text += '\npolyphonic pressure: %d messages not imported (the Bol Processor has no tool for it)' % r['poly']
+    return text
 
 
 # ---------------------------------------------------------------- files
@@ -298,7 +337,8 @@ def main():
     import phrases
     import speeds
     import perf2bp
-    from midiread import load
+    import controls
+    from midiread import read_events, notes_and_controls, switches
 
     src = args[0]
     if not os.path.isfile(src):
@@ -354,11 +394,28 @@ def main():
     else:
         die('not a MIDI or audio file: ' + src)
 
-    notes, sw = load(mid)
+    notes, ctrl = notes_and_controls(read_events(mid))
+    sw = switches(ctrl)
     if not notes:
         die('no notes in ' + mid, 1)
-    print('Input: %d notes, %.0f s, %d pedal changes' % (
-        len(notes), (max(n[1] for n in notes) - min(n[0] for n in notes)) / 1000.0, len(sw)), flush=True)
+    cevents, poly = controls.from_events(ctrl, notes)
+    tl = controls.Timeline(cevents, notes, min(n[0] for n in notes))
+    midi2bp.use_controls(tl)
+    print('Input: %d notes, %.0f s, %d pedal changes%s' % (
+        len(notes), (max(n[1] for n in notes) - min(n[0] for n in notes)) / 1000.0, len(sw),
+        ', %d controller changes' % len(cevents) if cevents else ''), flush=True)
+
+    def with_controls(meth, text):
+        """Scripts before the score; for the single-line writers, the values of the
+        controllers before every line (they change nothing after the first note)."""
+        if tl.empty():
+            return text
+        if meth in ('nested', 'phrases', 'speeds'):
+            tools = tl.setup_tools(notes[0][2])
+            if tools:
+                text = '\n'.join(tools + ' ' + l if l.strip() else l for l in text.split('\n'))
+        head = tl.head()
+        return head + ' ' + text if head else text
 
     tries = []  # (result, method, text)
     failed = []  # the log of the first failure is shown once
@@ -367,6 +424,7 @@ def main():
         if not text:
             print('  %s: no transcription' % label, flush=True)
             return
+        text = with_controls(meth, text)
         k = len(tries)
         da = os.path.join(work, '%s.%d' % (da_name, k))
         write_data(da, se_name, da_name, source, meth, text)
@@ -396,8 +454,10 @@ def main():
         if len(close) >= 10 and sum(d <= 2 for d in close) < 0.8 * len(close):
             print('Notes played together are spread in time: played by a person', flush=True)
             method = 'performance'
-    if (method == 'exact' or ext not in AUDIO_EXT and '--performance' not in args) and not sw:
-        # musical structures (nested.py, phrases.py, speeds.py), which write no pedal: also
+    if (method == 'exact' or ext not in AUDIO_EXT and '--performance' not in args) and not sw \
+            and tl.only_setup():
+        # musical structures (nested.py, phrases.py, speeds.py), which write no pedal nor
+        # changes of controllers after the first note: also
         # when notes are spread in time, since several voices at different speeds (as in
         # -gr.Visser.Shapes) give onsets a few ms apart too
         print('Musical structures ...', flush=True)
@@ -440,8 +500,9 @@ def main():
         die('no transcription found', 1)
     best = max(tries, key=lambda t: (t[0]['onsets_30'] - 100.0 * t[0]['unpaired'] / max(1, t[0]['notes_in']),
                                      t[0]['ends_30']))
-    # a nested structure (a single line, nested.py, or phrases, phrases.py) is the musical form of the notes: kept
-    # whenever it is as faithful as the best
+    # a musical structure (a single nested line, nested.py; phrases of nested structures, phrases.py;
+    # runs at several speeds, speeds.py) is the musical form of the notes: kept whenever it is as
+    # faithful as the best
     for t in tries:
         if t[1] in ('nested', 'phrases', 'speeds') and t[0]['unpaired'] == 0 and t[0]['onsets_30'] >= best[0]['onsets_30'] \
                 and t[0]['ends_30'] >= best[0]['ends_30'] - 2:

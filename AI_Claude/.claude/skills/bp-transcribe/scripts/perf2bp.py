@@ -198,8 +198,9 @@ def transcribe_performance(notes, sw, beats_ms, group=2, tol=25.0):
     beats_ms: beat dates in ms on the same time scale."""
     t0 = min(n[0] for n in notes)
     notes = [(on - t0, off - t0, ch, k, v) for on, off, ch, k, v in notes]
-    sw = [(t - t0, ch, ctl, on) for t, ch, ctl, on in sw]
+    sw = [(t - t0, ch, ctl, on) for t, ch, ctl, on in sw] + m.control_events()
     chords = make_chords(notes)
+    m.attach_controls(chords)
     segs, _ = segments(chords, beats_ms, t0, group)
     # a coarser grid than for scores: durations close to the quantization (e.g. 1/48 of a
     # beat, 24 ms) made the console shift the following notes of their field

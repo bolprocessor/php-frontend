@@ -12,7 +12,9 @@ Steps:
     pitch), overlaps read as _legato(20);
  5. each voice written as a field of {D, field1, field2...}, runs of equal
     durations grouped as {total, a b c}, with _vel(), _legato(), _chan(),
-    _switchon()/_switchoff() where they change;
+    _switchon()/_switchoff() where they change, and the controllers of controls.py
+    (set by use_controls(): values before the notes, changes between onsets and
+    scripts in the field of the switches);
  6. among the candidate periods, the shortest text is kept.
 """
 import sys
@@ -28,6 +30,7 @@ except ImportError:
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from midiread import load  # noqa: E402
+from controls import tools_before  # noqa: E402
 
 NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 DENS = [1, 2, 4, 3, 8, 6, 16, 12, 5, 10, 24, 20, 32]
@@ -41,6 +44,27 @@ MAX_GAP = 12  # semitones: wider gaps split a chord (one hand each)
 
 class Unfit(Exception):
     pass
+
+
+CTL = None  # controls.Timeline of the file being transcribed, times from its first note
+
+
+def use_controls(timeline):
+    global CTL
+    CTL = timeline
+
+
+def attach_controls(chords):
+    """Values of the controllers of its channel at the onset of each chord (times from the
+    first note), written before it by write_field()."""
+    for c in chords:
+        c.cst = CTL.state_at(c.ch, c.on) if CTL is not None and CTL.kinds else None
+
+
+def control_events():
+    """Controls carried with the switches: (t, ch, 'tool', (script, values)), written in the
+    field of the switches (see controls.py)."""
+    return CTL.between() if CTL is not None else []
 
 
 def note_name(k):
@@ -78,6 +102,23 @@ def snap_any(t, T):
         a = round(p * b)
         e = abs(p - a / b) * T + DCOST[b] * 2
         if best is None or e < best[0]:
+            best = (e, F(a, b))
+    return best[1]
+
+
+def snap_control(t, T):
+    """Nearest point of a grid of the beat for a controller, whatever its simplicity: dense
+    changes (e.g. pitch bend every 20 ms) would otherwise fall on the same point. Steps of at
+    least 10 ms (the quantization), divisions of DENS only: finer ones (1/64...) raised the
+    resolution of the bar and made the console's dates of the notes drift."""
+    p = t / T
+    best = None
+    for b in sorted(DENS):
+        if T / b < 10.0:
+            continue
+        a = round(p * b)
+        e = abs(p - a / b) * T
+        if best is None or e < best[0] - 0.5:
             best = (e, F(a, b))
     return best[1]
 
@@ -238,6 +279,7 @@ class Chord:
         c.tie_in, c.tie_out = self.tie_in, self.tie_out
         if hasattr(self, 'vels'):
             c.vels = self.vels
+        c.cst = getattr(self, 'cst', None)
         return c
 
     def pitch(self):
@@ -570,8 +612,9 @@ def transcribe(path, tol=40.0, debug=False):
         return ''
     t0 = min(n[0] for n in notes)
     notes = [(on - t0, off - t0, ch, k, v) for on, off, ch, k, v in notes]
-    sw = [(t - t0, ch, ctl, on) for t, ch, ctl, on in sw]
+    sw = [(t - t0, ch, ctl, on) for t, ch, ctl, on in sw] + control_events()
     chords = make_chords(notes, 15.0)
+    attach_controls(chords)
     got = best_text(chords, sw, tol, debug=debug, want_beat=True)
     single, sres = got[0], got[1]
     if single is not None and sres <= MAX_RESID and max(c.on for c in chords) < 60000:
@@ -760,7 +803,7 @@ def write(chords, sw, tempo, T, tol, D=None, final=True):
 
     sws = []
     for t, ch, ctl, on in sw:
-        s = snap(t, T, tol)
+        s = (snap_control(t, T),) if ctl == 'tool' else snap(t, T, tol)
         if s is None:
             raise Unfit('switch %d' % t)
         if final and s[0] >= end and not on:
@@ -771,21 +814,27 @@ def write(chords, sw, tempo, T, tol, D=None, final=True):
     for ch in sorted(voices):
         vl = sorted(voices[ch], key=lambda v: -v[0].pitch())
         for k, v in enumerate(vl):
-            fields.append(write_field(v, ch, end, []))
-    # switches (pedal...) in a line of their own: rests and switches
+            fields.append(write_field(v, ch, end, [], T))
+    # switches (pedal...) and controls in a line of their own: rests, switches and controls
     for ch in sorted(set(x[1] for x in sws)):
-        fields.append(write_field([], ch, end, [x for x in sws if x[1] == ch]))
+        fields.append(write_field([], ch, end, [x for x in sws if x[1] == ch], T))
     return '_tempo(%s) {%s, %s}' % (frac(tempo), frac(end), ', '.join(fields))
 
 
-def write_field(v, ch, end, sws):
-    items = []  # [start, duration, text or None (rest), tools]
+def write_field(v, ch, end, sws, T=None):
+    """Text of a field: the chords of voice v, or the switches and controls sws. Every note
+    sends the values of the controllers of its field when it starts, so each gets the values
+    of its channel (all of them at the first note of the field). A rest sends only the values
+    written right before it: those of the controls of the field of the switches."""
+    # [start, duration, text or None (rest), tools, values of the controllers or None]
+    items = []
+
     pos = F(0)
     vel = 64
     leg = 0
     for c in v:
         if c.P > pos:
-            items.append([pos, c.P - pos, None, ''])
+            items.append([pos, c.P - pos, None, '', None])
         tools = ''
         if c.vel != vel:
             tools += '_vel(%d) ' % c.vel
@@ -800,25 +849,37 @@ def write_field(v, ch, end, sws):
             # its value (ZZVEL is written _vel after the scoping pass)
             names = [n if v == c.vel else 'ZZVEL(%d) %s' % (v, n) for n, v in zip(names, vels)]
         txt = names[0] if len(names) == 1 else '{' + ','.join(names) + '}'
-        items.append([c.P, c.slot, txt, tools])
+        # a tied continuation is not a new object: nothing to send
+        items.append([c.P, c.slot, txt, tools, None if c.tie_in else getattr(c, 'cst', None)])
         pos = c.P + c.slot
     if pos < end:
-        items.append([pos, end - pos, None, ''])
+        items.append([pos, end - pos, None, '', None])
     for t, swch, ctl, on in sorted(sws, key=lambda x: x[0]):  # stable: input order
-        tool = '_switch%s(%d,%d) ' % ('on' if on else 'off', ctl, swch)
+        cst = None
+        if ctl == 'tool':
+            script, cst = on
+            tool = script + ' ' if script else ''
+        else:
+            tool = '_switch%s(%d,%d) ' % ('on' if on else 'off', ctl, swch)
         for i, it in enumerate(items):
             if it[0] == t:
                 it[3] = it[3] + tool  # in date order: an off then an on at the same date
+                if cst:
+                    it[4] = cst
                 break
             if it[0] < t < it[0] + it[1] and it[2] is None:
-                items.insert(i + 1, [t, it[0] + it[1] - t, None, tool])
+                items.insert(i + 1, [t, it[0] + it[1] - t, None, tool, cst])
                 it[1] = t - it[0]
                 break
         else:
             if t >= end:
-                items.append([end, F(0), None, tool])
+                items.append([end, F(0), None, tool, cst])
             else:
                 raise Unfit('switch inside a note')
+    fstate = {}  # values of the controllers in the field
+    for it in items:
+        if it[4]:
+            it[3] = tools_before(it[4], fstate) + it[3]
     out = []
     i = 0
     n = len(items)
@@ -858,10 +919,10 @@ def write_field(v, ch, end, sws):
 
 def fix_scoping(text):
     """_vel() and _legato() inside {...} do not last after it: re-emit the
-    value they set, which the following notes expect."""
+    value they set, which the following notes expect. The same for controllers."""
     out = []
     depth = 0
-    cur = {'vel': '64', 'legato': '0'}
+    cur = {'vel': '64', 'legato': '0', 'volume': None, 'pan': None, 'pitchbend': None, 'press': None, 'mod': None}
     saved = None
     for tok in text.split(' '):
         if not tok:
@@ -869,7 +930,7 @@ def fix_scoping(text):
         if depth == 0 and '{' in tok:
             saved = dict(cur)
         out.append(tok)
-        for name in ('vel', 'legato'):
+        for name in cur:
             key = '_%s(' % name
             k = tok.find(key)
             while k >= 0:
@@ -877,7 +938,7 @@ def fix_scoping(text):
                 k = tok.find(key, k + 1)
         depth += tok.count('{') - tok.count('}')
         if depth == 0 and saved is not None:
-            for name in ('vel', 'legato'):
+            for name in cur:
                 if cur[name] != saved[name]:
                     out.append('_%s(%s)' % (name, cur[name]))
             saved = None
@@ -885,7 +946,7 @@ def fix_scoping(text):
     clean = []
     for tok in out:
         if clean and tok.startswith('_') and clean[-1].split('(')[0] == tok.split('(')[0] \
-                and tok.split('(')[0] in ('_vel', '_legato'):
+                and tok.split('(')[0] in ('_vel', '_legato', '_volume', '_pan', '_pitchbend', '_press', '_mod'):
             clean[-1] = tok
         else:
             clean.append(tok)

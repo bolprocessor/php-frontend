@@ -208,15 +208,16 @@ if($need_to_save OR isset($_POST['savethisfile']) OR isset($_POST['compilegramma
 	$content = preg_replace("/ +/u",' ',$content);
 	$the_warning = save($this_file,$filename,$top_header,$content);
 	if(isset($_POST['savethisfile'])) $the_warning .= timebase_declarations_warning($content); // 2026-11-26
-	$file_path = $temp_dir.$tracelive_folder.SLASH."_saved_grammar";
-	file_put_contents($file_path,$dir.$filename);
-	@chmod($file_path,$permissions);
+	// 2026-12-03 '_sync_grammar' is written before '_saved_grammar', otherwise the console could load a synchronised change at once
 	$file_path = $temp_dir.$tracelive_folder.SLASH."_sync_grammar";
 	if($sync_change) {
 		file_put_contents($file_path,$dir.$filename);
 		@chmod($file_path,$permissions);
 		}
 	else @unlink($file_path);
+	$file_path = $temp_dir.$tracelive_folder.SLASH."_saved_grammar";
+	file_put_contents($file_path,$dir.$filename);
+	@chmod($file_path,$permissions);
 	$file_path = $temp_dir.$tracelive_folder.SLASH."_saved_alphabet";
 	if(isset($_POST['alphabet_file']) AND $_POST['alphabet_file'] <> '') {
 		$alphabet_file = $_POST['alphabet_file'];

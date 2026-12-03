@@ -147,6 +147,8 @@ if(isset($_FILES['import_file']) AND $_FILES['import_file']['tmp_name'] <> '') {
 	else echo "<h4><span class=\"red-text\">Import failed:</span> <span class=\"green-text\">".htmlspecialchars($_FILES['import_file']['name'])."</span> <span class=\"red-text\">is neither a MIDI file (.mid, .midi) nor a MusicXML file (.musicxml, .xml)!</span></h4>";
 	}
 unset($_FILES['import_file']);
+$midi_import_file = $midi_source = $midi_import_label = '';
+$midi_from_capture = FALSE;
 if(isset($_FILES['midi_import']) AND $_FILES['midi_import']['tmp_name'] <> '') {
 	// 2026-11-30 Import of a MIDI file: its transcription (_midi_import.php) is added on top of the data, as for MusicXML
 	$no_save_midiresources = TRUE;
@@ -161,42 +163,66 @@ if(isset($_FILES['midi_import']) AND $_FILES['midi_import']['tmp_name'] <> '') {
 	else {
 		$midi_import_file = $temp_dir.$temp_folder.SLASH."import.mid";
 		move_uploaded_file($_FILES['midi_import']['tmp_name'],$midi_import_file) or die('Problem uploading this MIDI file');
-		$midi_content = str_replace(chr(13).chr(10),chr(10),$_POST['thistext']);
-		$midi_content = str_replace(chr(13),chr(10),$midi_content);
-		// The files named on top of the project stay on top, above the new data
-		$midi_declarations = '';
-		foreach(array($objects_file,$grammar_file,$settings_file,$tonality_file,$timebase_file) as $declared) {
-			if($declared == '') continue;
-			$midi_declarations .= $declared."\n";
-			$midi_content = str_replace($declared,'',$midi_content);
-			}
-		$midi_performance = isset($_POST['midi_performance']);
-		$midi_report = '';
-		$midi_score = midi_import_transcribe($midi_import_file,midi_import_name($midi_upload_name),$midi_performance,$midi_report);
-		@unlink($midi_import_file);
-		// The report of the script, without the paths of its files
-		$midi_lines = array();
-		foreach(preg_split("/\R/",$midi_report) as $line) {
-			if(preg_match("/^(Score written in|Files of the test)/",$line)) continue;
-			$midi_lines[] = htmlspecialchars($line);
-			}
-		if($midi_score === FALSE) {
-			echo "<p><span class=\"red-text\">The transcription failed.</span></p>";
-			if($midi_report <> '') echo "<pre style=\"white-space:pre-wrap; background-color:white; padding:6px;\">".(preg_match("/^(Python 3 is needed|The transcription script)/",$midi_report) ? $midi_report : implode("<br />",$midi_lines))."</pre>";
-			}
-		else {
-			$midi_method = preg_match("/\((exact|performance|nested|phrases|speeds) method/",$midi_report,$match) ? $match[1] : '';
-			$more_data = "\n// MIDI file ‘".$midi_upload_name."’ transcribed".($midi_method <> '' ? " (".$midi_method." method)" : '')." on ".date('Y-m-d')."\n".$midi_declarations."\n".$midi_score;
-			$_POST['thistext'] = $midi_content;
-			$need_to_save = TRUE;
-			echo "<div style=\"width:75%; padding:1em; box-shadow: -5px 5px 5px 0px gold;\">";
-			echo "The score is added on top of the data. Its tempos follow the MIDI file with a metronome of 60 beats per minute (_mm(60)).<br />";
-			echo "The console played it back; compared with the MIDI file:<br /><pre style=\"white-space:pre-wrap;\">".implode("\n",$midi_lines)."</pre>";
-			echo "</div>";
-			}
+		$midi_source = "MIDI file ‘".$midi_upload_name."’";
+		$midi_import_label = midi_import_name($midi_upload_name);
 		}
 	}
 unset($_FILES['midi_import']);
+if(isset($_POST['transcribe_capture']) AND isset($_POST['capture_file'])) {
+	// 2026-12-03 Captured MIDI data (_capture(), page https://bolprocessor.org/capture-midi-input/) converted to a MIDI file
+	// (capture_to_midi(), _midi_import.php) and transcribed as an imported MIDI file
+	$no_save_midiresources = TRUE;
+	echo "<h3><span class=\"red-text\">Transcribing captured MIDI data</span></h3>";
+	$capture_only_input = isset($_POST['capture_only_input']);
+	$capture_message = '';
+	$midi_import_file = $temp_dir.$temp_folder.SLASH."capture.mid";
+	$capture_notes = capture_to_midi($capture_file,$midi_import_file,$capture_only_input,$capture_message);
+	if($capture_notes == 0) {
+		echo "<p><span class=\"red-text\">".$capture_message."</span></p>";
+		@unlink($midi_import_file);
+		$midi_import_file = '';
+		}
+	else {
+		$midi_source = "Captured MIDI data".($capture_only_input ? " (input only)" : '');
+		$midi_import_label = "capture_".midi_import_name($filename);
+		$midi_from_capture = TRUE;
+		}
+	}
+if($midi_import_file <> '') {
+	$midi_content = str_replace(chr(13).chr(10),chr(10),$_POST['thistext']);
+	$midi_content = str_replace(chr(13),chr(10),$midi_content);
+	// The files named on top of the project stay on top, above the new data
+	$midi_declarations = '';
+	foreach(array($objects_file,$grammar_file,$settings_file,$tonality_file,$timebase_file) as $declared) {
+		if($declared == '') continue;
+		$midi_declarations .= $declared."\n";
+		$midi_content = str_replace($declared,'',$midi_content);
+		}
+	$midi_performance = isset($_POST[$midi_from_capture ? 'capture_performance' : 'midi_performance']);
+	$midi_report = '';
+	$midi_score = midi_import_transcribe($midi_import_file,$midi_import_label,$midi_performance,$midi_report);
+	@unlink($midi_import_file);
+	// The report of the script, without the paths of its files
+	$midi_lines = array();
+	foreach(preg_split("/\R/",$midi_report) as $line) {
+		if(preg_match("/^(Score written in|Files of the test)/",$line)) continue;
+		$midi_lines[] = htmlspecialchars($line);
+		}
+	if($midi_score === FALSE) {
+		echo "<p><span class=\"red-text\">The transcription failed.</span></p>";
+		if($midi_report <> '') echo "<pre style=\"white-space:pre-wrap; background-color:white; padding:6px;\">".(preg_match("/^(Python 3 is needed|The transcription script)/",$midi_report) ? $midi_report : implode("<br />",$midi_lines))."</pre>";
+		}
+	else {
+		$midi_method = preg_match("/\((exact|performance|nested|phrases|speeds) method/",$midi_report,$match) ? $match[1] : '';
+		$more_data = "\n// ".$midi_source." transcribed".($midi_method <> '' ? " (".$midi_method." method)" : '')." on ".date('Y-m-d')."\n".$midi_declarations."\n".$midi_score;
+		$_POST['thistext'] = $midi_content;
+		$need_to_save = TRUE;
+		echo "<div style=\"width:75%; padding:1em; box-shadow: -5px 5px 5px 0px gold;\">";
+		echo "The score is added on top of the data. Its tempos follow the ".($midi_from_capture ? "captured events" : "MIDI file")." with a metronome of 60 beats per minute (_mm(60)).<br />";
+		echo "The console played it back; compared with the ".($midi_from_capture ? "captured events" : "MIDI file").":<br /><pre style=\"white-space:pre-wrap;\">".implode("\n",$midi_lines)."</pre>";
+		echo "</div>";
+		}
+	}
 if($reload_musicxml OR (isset($_FILES['music_xml_import']) AND $_FILES['music_xml_import']['tmp_name'] <> '')) {
 	$no_save_midiresources = TRUE;
 	if(!$reload_musicxml) $upload_filename = $_FILES['music_xml_import']['name'];
@@ -1810,6 +1836,11 @@ if(!isset($_POST['analyze_tonal'])) {
 			echo "<input type=\"hidden\" name=\"capture_file_name\" value=\"".$capture_file_name."\">";
 			echo "&nbsp;<—&nbsp;<input type=\"submit\" name=\"download_capture_file\" value=\"DOWNLOAD\" class=\"save\">";
 			echo "&nbsp;<—&nbsp;<input type=\"submit\" name=\"delete_capture_file\" value=\"DELETE\" class=\"trash\">";
+			// 2026-12-03 The captured events transcribed as an imported MIDI file (capture_to_midi(), _midi_import.php) and added on top of the data
+			echo "<br /><input class=\"produce\" type=\"submit\" name=\"transcribe_capture\" onclick=\"if(!checksaved()) return false;\" value=\"TRANSCRIBE TO POLYMETRIC NOTATION\">";
+			echo "<span style=\"font-size:small;\">&nbsp;➡ added on top of the data";
+			echo "<br /><input type=\"checkbox\" name=\"capture_only_input\"> only the events received from the input (not those played by the Bol Processor)";
+			echo "<br /><input type=\"checkbox\" name=\"capture_performance\"> played by a person (tempo following the performer)</span>";
 			echo "<br />";
 			}
 		else {
@@ -3051,39 +3082,5 @@ function create_undetermined_rests($lines,$p_beats,$q_beats,$p_sounds,$q_sounds,
 	}
 
 
-// The following does not work yet. It is meant to handle "save" when typing command S
-// The code for capturing the key is in _header.php
-
-/* if($_SERVER['REQUEST_METHOD'] == 'POST') {
-	$data = json_decode(file_get_contents('php://input'), true);
-	save('".$this_file."', $data['filename'], $data['topHeader'], $data['content']);
-	}
-
-echo "<script>\n
-function save() {
-    const textAreaContent = document.getElementById('textArea').value;
-    const thisFile = '".$this_file."';  // Adjust this path
-    const filename = '".$filename."';  // Example filename
-    const topHeader = '".$top_header."';  // Example header
-    fetch(thisFile, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            content: textAreaContent,
-            filename: filename,
-            topHeader: topHeader
-        })
-    })
-    .then(response => response.text())
-    .then(data => {
-        console.log('Success:', data);
-    })
-    .catch((error) => {
-        console.error('Error:', error);
-    });
-}
-</script>"; */
 
 ?>

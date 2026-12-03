@@ -10,7 +10,8 @@
 | `phrases.py` | a piece of one channel as phrases of nested structures and rests, tried when `nested.py` finds nothing |
 | `speeds.py` | a piece of one channel as runs, each at a speed of its own (`_tempo(7) C4 D4 E4 F4 _tempo(6) ...`), voices separated where several sound, tried when `nested.py` finds nothing |
 | `perf2bp.py` | performance method (human playing), beat tracking from MIDI onsets |
-| `midiread.py` | reading MIDI files (notes, velocities, pedal and other switches) |
+| `midiread.py` | reading MIDI files (notes, velocities, pedals: switches 64 to 69) |
+| `controls.py` | the other controllers: pitch bend, pressure, modulation, volume, panoramic, program changes, other controllers |
 | `audio2midi.py`, `beats.py` | audio → MIDI (model of Kong et al., ByteDance) and beats (librosa), run with the Python of `AI_Claude/.transcribe/venv` |
 
 Python 3 only; numpy, if installed, makes the search for tempos faster. The interface's **Import MIDI file** (data page, `php/_midi_import.php`) runs `bptranscribe.py --score FILE`, which writes only the score, starting with `_mm(60)` since its tempos assume a metronome of 60, and adds it on top of the data. Without `--performance` or `--exact`, a MIDI file whose notes played together are spread in time (less than 80 % of notes less than 40 ms apart starting within 2 ms) is taken for a performance at once.
@@ -27,6 +28,7 @@ For MIDI files made from scores (by the Bol Processor, a notation program, a seq
 - Fields `{D, voice1, voice2...}` cut in bars of 2, 3, 4, 6, 8 or 12 beats, notes tied across bar lines (`C4&` ... `&C4`).
 - Tempo changes: segments of fixed tempo, each starting exactly on its first onset.
 - `_vel()`, `_legato()`, `_chan()` where they change; pedal and other switches (`_switchon(64,1)`) in a line of their own.
+- Controllers (`controls.py`): `_pitchbend()`, `_press()`, `_mod()`, `_volume()`, `_pan()`; program changes `_script(MIDI program P)` (preceded by `_script(MIDI set basic channel to C)` and followed by `_script(MIDI set basic channel to 1)` for another channel, since the script ignores `_chan()`); other controllers `_script(MIDI controller #N = V channel C)`. The console attaches the five values to every note and sends those of its field when it starts; the values of a field also reach the fields written after it, whatever their channel. So every note gets the values of its channel at its start, all of them at the first note of each field. A rest sends only the values written right before it (since 2026-12-03), so rests get none; changes between onsets go to the line of the switches, before its rests (positions on the grid of the bar, divisions up to 1/32: finer ones made the dates of the notes drift); scripts and values the same on all channels and never changed are written once before the score. Polyphonic pressure can't be written ("MIDI decimal send" stops the item in a MIDI file): only counted in the report. Events after the last note (the fade-out of the console) and repeated values are ignored. The musical structures (`nested.py`, `phrases.py`, `speeds.py`) are tried only if nothing changes after the first note.
 
 Results on the AI datasets of bolprocessor.org (3300 samples of 1 to 5 measures): 80 % with every note, onset, end and pedal change within 30 ms. Complete pieces (score → MIDI → new score → MIDI): Watch What Happens 96 % of onsets within 30 ms, Hungarian Rhapsody 90 %, La Campanella 69 %, Beethoven's fugue 35 % (see Limits).
 
@@ -56,10 +58,11 @@ Result for La Campanella played live (6 minutes, 5164 notes, 510 pedal changes):
 - **note ends**: less important than onsets; long differences come from notes cut by the next strike of the same key, or held by the pedal.
 - **velocity**: should be 0 differences.
 - **pedal changes**: should be equal or nearly.
+- **controller changes**: changes of the input found in the replay (same channel, kind and value) within 30 ms; changes closer than the grid of the bar are merged, keeping the last value.
 
 ## Limits
 
 - Long pieces with many tempos (e.g. Beethoven's fugue, 18 minutes, exact method): the console's dates drift by up to about 0.1 s at tempo changes, because of its rounding of durations in heavily compressed items; the notes are all right.
 - Recordings: the transcription model hears piano only; it may miss notes in fast or loud passages, add notes from resonance or noise, and its quality drops with reverberation, other instruments or voices. Its velocities and pedal are estimates.
-- Multi-channel MIDI files are kept on their channels (`_chan()`); program changes and other controllers are not transcribed.
+- Multi-channel MIDI files are kept on their channels (`_chan()`). Polyphonic pressure is not transcribed.
 - No measures, key or time signature are recovered from a performance; the bars of the exact method are chosen to cross as few notes as possible.

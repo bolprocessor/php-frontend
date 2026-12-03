@@ -146,12 +146,13 @@ def notes_and_controls(events):
 
 
 def switches(ctrl):
-    """Switch events (controllers 64-95) that change state, ignoring the resets
-    sent by the console. Returns [(ms, chan, ctl, on)]."""
+    """Switch events (controllers 64-69, the only ones the console accepts in _switchon()
+    and _switchoff()) that change state, ignoring the resets sent by the console.
+    Returns [(ms, chan, ctl, on)]. Controllers 70-95 are written by controls.py."""
     state = {}
     out = []
     for ms, st, d1, d2 in ctrl:
-        if st & 0xF0 == 0xB0 and 64 <= d1 <= 95:
+        if st & 0xF0 == 0xB0 and 64 <= d1 <= 69:
             ch = (st & 0x0F) + 1
             on = d2 >= 64
             if state.get((ch, d1), False) != on:

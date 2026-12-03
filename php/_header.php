@@ -51,17 +51,63 @@ echo "setTimeout(function() {
 echo "</script>\n";
 
 echo "<script>\n";
-// Capture Command S and call the save() function defined at the bottom of data.php
-// This doesn't work yet. It should be implemented to save grammars, alphabets, etc. as well.
-echo "document.addEventListener('keydown', function(event) {
-  // Check if Command (metaKey) and S are pressed
-    var key = String.fromCharCode(event.keyCode);
-    if (key.toLowerCase() === \"s\" && event.metaKey) {
-      alert(\"Soon this key will be programmed to save data...\");
-        event.preventDefault(true);  // Prevent the default action to avoid triggering browser's save dialog
-  //      save();  // Call the save function
-      }
-  });";
+// Command-S (MacOS) or Control-S (Windows, Linux) clicks the SAVE button of the page (grammar, data, alphabet, settings, tonality, etc.), as if the user had clicked it (2026-12-03)
+echo "function find_save_button() {
+	var names = ['savethisfile','savealldata','saveparameters','saveinstrument','saveparameter','savethisprototype'];
+	var candidates = [];
+	var first = document.getElementById('saveButton');
+	if(first) candidates.push(first);
+	document.querySelectorAll('input[type=submit]').forEach(function(b) {
+		if(names.indexOf(b.name) >= 0) candidates.push(b);
+		});
+	candidates = candidates.filter(function(b) {
+		var v = (b.value || '').trim();
+		return !b.disabled && v.indexOf('SAVE') == 0 && v != 'SAVE format';
+		});
+	for(var i = 0; i < candidates.length; i++)
+		if(candidates[i].offsetParent !== null) return candidates[i];
+	return candidates.length ? candidates[0] : null;
+	}
+document.addEventListener('keydown', function(event) {
+	if(!event.key || event.key.toLowerCase() !== 's' || event.altKey || event.shiftKey) return;
+	var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+	if(mac ? !(event.metaKey && !event.ctrlKey) : !(event.ctrlKey && !event.metaKey)) return;
+	var button = find_save_button();
+	if(!button) return; // No file to save on this page: leave the key to the browser
+	event.preventDefault(); // Don't open the browser's dialog to save the page
+	if(event.repeat) return;
+	remember_place();
+	button.click();
+	});
+// Keep the place of the page after saving with the key: the scroll position, and the text area being edited with its scroll position and cursor
+function remember_place() {
+	var place = {path: location.pathname, time: Date.now(), x: window.scrollX, y: window.scrollY};
+	var area = document.activeElement;
+	if(area && area.tagName == 'TEXTAREA' && area.name) {
+		place.area = area.name;
+		place.index = Array.prototype.indexOf.call(document.getElementsByName(area.name),area);
+		place.top = area.scrollTop;
+		place.start = area.selectionStart;
+		place.end = area.selectionEnd;
+		}
+	try { sessionStorage.setItem('bp_save_place',JSON.stringify(place)); } catch(e) {}
+	}
+function restore_place() {
+	var place = null;
+	try { place = JSON.parse(sessionStorage.getItem('bp_save_place')); sessionStorage.removeItem('bp_save_place'); } catch(e) { return; }
+	if(!place || place.path != location.pathname || Date.now() - place.time > 60000) return;
+	if(place.area) {
+		var area = document.getElementsByName(place.area)[place.index];
+		if(area) {
+			area.focus({preventScroll: true});
+			area.setSelectionRange(Math.min(place.start,area.value.length),Math.min(place.end,area.value.length));
+			area.scrollTop = place.top;
+			}
+		}
+	window.scrollTo(place.x,place.y);
+	requestAnimationFrame(function() { window.scrollTo(place.x,place.y); }); // After the jump to the anchor of the form's address
+	}
+window.addEventListener('load',restore_place);\n";
 echo "</script>\n";
 
 echo "<script>\n";
