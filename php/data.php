@@ -2493,6 +2493,7 @@ function create_parts($line,$i_item,$temp_dir,$temp_folder,$minchunk_size,$maxch
 			}
 		if(!$first OR $label <> "units") $line_chunked .= $c;
 		$linebreak = "\n";
+		if($label == "units") $linebreak = "\n\n"; // 2026-12-03 A blank line after each sample, otherwise the console joins consecutive lines into a single item (JoinItemLines())
 		if($c == '}') {
 			$level_bracket--;
 			if($level_bracket < 0) {
@@ -2695,15 +2696,15 @@ function minimise_whole_set($min_units_handle,$units_file) {
 	$done = FALSE;
 	$nbre = 0;
 	foreach($lines as $line) {
+		if(trim($line) == '') continue; // 2026-12-03 Samples are separated by blank lines, which are not counted
 		$minimise_item = minimise_item($line,$trace,$verbose,$nbre);
 		$j++;
 		if($minimise_item['skip']) continue;
-		if(trim($line) == '') continue;
 		$i++;
 		$nbre = $minimise_item['nbre'];
 		$errors .= $minimise_item['error'];
 		$line = $minimise_item['line'];
-		if($min_units_handle) fwrite($min_units_handle,"[".$j."] ".$line."\n");
+		if($min_units_handle) fwrite($min_units_handle,"[".$j."] ".$line."\n\n"); // 2026-12-03 Blank line separating samples
 		}
 	if($nbre > 0) $done = TRUE;
 	$result['done'] = $done;
