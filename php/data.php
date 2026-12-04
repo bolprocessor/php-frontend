@@ -1776,6 +1776,10 @@ if($timebase_file <> '') {
 		if(!play_ticks("data",$filename)) $link_options .= "&mute_ticks=1"; // 2026-11-25 "Play ticks" unchecked
 		}
 	}
+if($interaction_file <> '') { // 2026-12-04 Interaction file, used in real time with a MIDI input (produce.php)
+	if(!file_exists($dir.$interaction_file)) echo "<p>⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> was not found: MIDI interactions will be ignored</p>";
+	else $link_options .= "&interaction=".urlencode($dir.$interaction_file);
+	}
 if($keyboard_file <> '') {
 	if(!file_exists($dir.$keyboard_file)) {
 		$upload_mssg .= upload_related_form($dir,$keyboard_file,"keyboard");

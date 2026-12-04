@@ -99,6 +99,7 @@ else {
 	$timebase_path = urldecode($_GET['timebase'] ?? ''); // 2026-11-25 Time base: ticks superposed to the performance in MIDI files and real-time MIDI
 	if($timebase_path <> '' AND file_exists($timebase_path)) convert_timebase_to_json($timebase_path,$dir_trash_folder); // A file in the former line format is converted, as when it is opened (timebase.php)
 	$weights_path = $_GET['weights'] ?? '';
+	$interaction_path = urldecode($_GET['interaction'] ?? ''); // 2026-12-04 Interaction file ("-in"): tasks assigned to MIDI messages received in real time
 	$note_convention = $_GET['note_convention'] ?? '';
 	$alphabet_path = urldecode($_GET['alphabet'] ?? '');
 	if($instruction == "enter_notes") $file_format = "rtmidi";
@@ -263,6 +264,9 @@ else {
 				break;
 			}
 		}
+	// 2026-12-04 The interaction file only acts on the MIDI input, so it is given with real-time MIDI (also real-time Csound, SuperCollider and OSC with MIDI ports)
+	if($interaction_path <> '' AND file_exists($interaction_path) AND strpos($command," --rtmidi") !== FALSE)
+		$command .= " -in ".quote_if_spaces($interaction_path);
 	if($instruction == "produce-all" OR $instruction == "templates" OR ($plays_or_produces AND $file_format == "data"))
 		$command .= " -o ".quote_if_spaces($output);
 	$command .= " --traceout ".$tracefile;
