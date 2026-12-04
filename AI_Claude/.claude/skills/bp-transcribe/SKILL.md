@@ -18,7 +18,7 @@ The script `scripts/bptranscribe.py` turns a MIDI file, or a recording of solo p
    python3 .claude/skills/bp-transcribe/scripts/bptranscribe.py INPUT --name NAME
    ```
 
-   Options: `--performance` when the user says the MIDI file was played by a person (keyboard, recording), which saves the time of the exact method; `--exact` for a MIDI file made from a score; `--out DIR` to write elsewhere than `../ctests`.
+   Options: `--performance` when the user says the MIDI file was played by a person (keyboard, recording), which saves the time of the exact method; `--exact` for a MIDI file made from a score; `--out DIR` to write elsewhere than `../ctests`; `--vel-tol N` to average velocities over groups within ±N (default 8 for recordings, 0 for MIDI files; 0 keeps every velocity); `--no-structure` to keep the performance version without pedal-free ends and regular divisions.
    Only Python 3 is needed; numpy, if installed, makes the search for tempos faster.
    The data page of the interface does the same with **Import MIDI file** (above Import MusicXML): it adds the transcribed score on top of an existing data project. Mention it to users who prefer the interface.
 5. **Read the report** of the script (see [reference/transcribe.md](reference/transcribe.md) for what the figures mean). The project is written even when the figures are poor: say so to the user.
@@ -26,6 +26,7 @@ The script `scripts/bptranscribe.py` turns a MIDI file, or a recording of solo p
    - the project created and how to listen: "open the project `-da.NAME` from the home page of the interface (folder ctests) and click PLAY";
    - how faithful the score is (e.g. "all 5164 notes, 97 % of them within 30 milliseconds of the recording, all pedal changes but 4");
    - what the score looks like: the tempo follows the performer (a tempo mark every two beats) or the piece has a few tempos and bars;
+   - for a structured performance, what the line `Structure:` of the report says (whether onsets were put on regular divisions of the beat, whether velocities were averaged): don't describe it otherwise. The line `Written:` gives the number of `_vel()`, so there is no need to count them yourself;
    - for a recording: the notes are what the transcription model heard, which may miss or add notes on a noisy or reverberant recording; the user should listen and compare.
 
 ## Rules

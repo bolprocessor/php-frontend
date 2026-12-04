@@ -40,6 +40,9 @@ LEGATOS = [0, 20]
 MIN_STEP = 15.0  # ms: no grid finer than this
 MAX_RESID = 15.0  # ms: onsets farther than this from their position make a poor fit
 MAX_GAP = 12  # semitones: wider gaps split a chord (one hand each)
+VEL_TOL = 0  # > 0: velocities averaged over groups of notes of a voice (smooth_velocities())
+TOP_VEL = [64]  # with VEL_TOL: velocity written before the last expression, which its fields inherit
+EXACT_ONSETS = False  # True: write() keeps the division on which an onset falls exactly (snap())
 
 
 class Unfit(Exception):
@@ -78,10 +81,16 @@ def frac(x):
 
 # ---------------------------------------------------------------- grid
 
-def snap(t, T, tol):
+def snap(t, T, tol, exact=False):
     """Simplest fraction a/b of the beat T within the tolerance of t ms:
-    (Fraction, cost) or None. The tolerance is at most 27 % of the grid step."""
+    (Fraction, cost) or None. The tolerance is at most 27 % of the grid step.
+    With exact (onsets in write()), a division on which t falls exactly (0.5 ms) comes
+    first, so that onsets placed on a division (regular_onsets() of perf2bp.py,
+    quintuplets) keep it: 2/5 of a beat was written 5/12, its first fit within the tolerance."""
     p = t / T
+    for b in DENS if exact else ():
+        if T / b >= MIN_STEP and abs(p * b - round(p * b)) * T / b <= 0.5:
+            return F(round(p * b), b), DCOST[b]
     for b in DENS:
         step = T / b
         if step < MIN_STEP:
@@ -280,6 +289,8 @@ class Chord:
         if hasattr(self, 'vels'):
             c.vels = self.vels
         c.cst = getattr(self, 'cst', None)
+        if hasattr(self, 'raw'):
+            c.raw = self.raw
         return c
 
     def pitch(self):
@@ -412,10 +423,13 @@ def split_at(chords, sw, bounds, tol):
 def write_bars(chords, sw, tempo, T, tol, debug=False, D=None, final=True):
     """The same transcription cut in bars of L beats (1.2 to 5 s), L crossing
     the fewest notes, then starting most bars on an onset."""
+    top = TOP_VEL[0]
     try:
         write(chords, sw, tempo, T, tol, D, final)  # sets P and slot of every chord
     except Unfit:
         return None
+    finally:
+        TOP_VEL[0] = top  # this text is not kept
     end = D if D is not None else max(c.P + c.slot for c in chords)
     best = None
     for L in range(1, 33):
@@ -455,8 +469,9 @@ def write_bars(chords, sw, tempo, T, tol, debug=False, D=None, final=True):
         except Unfit as e:
             if debug:
                 print('# bar %d: %s' % (k + 1, e), file=sys.stderr)
+            TOP_VEL[0] = top
             return None
-        texts.append(t if k == 0 else t[t.index('{'):])  # tempo only before the first bar
+        texts.append(t if k == 0 else t[t.index(' ') + 1:])  # tempo only before the first bar
     return ' '.join(x for x in texts if x)
 
 
@@ -735,7 +750,7 @@ def assign_voices(chords, T, tol):
 
 def write(chords, sw, tempo, T, tol, D=None, final=True):
     for c in chords:
-        s = snap(c.on, T, tol)
+        s = snap(c.on, T, tol, EXACT_ONSETS)
         if s is None:
             raise Unfit('onset %d' % c.on)
         c.P = s[0]
@@ -801,6 +816,10 @@ def write(chords, sw, tempo, T, tol, D=None, final=True):
                             c.slot = D - c.P
         end = D
 
+    top = None
+    if VEL_TOL:
+        top = shared_velocity([v for vl in voices.values() for v in vl], VEL_TOL)
+
     sws = []
     for t, ch, ctl, on in sw:
         s = (snap_control(t, T),) if ctl == 'tool' else snap(t, T, tol)
@@ -814,14 +833,87 @@ def write(chords, sw, tempo, T, tol, D=None, final=True):
     for ch in sorted(voices):
         vl = sorted(voices[ch], key=lambda v: -v[0].pitch())
         for k, v in enumerate(vl):
-            fields.append(write_field(v, ch, end, [], T))
+            fields.append(write_field(v, ch, end, [], T, top or 64))
     # switches (pedal...) and controls in a line of their own: rests, switches and controls
     for ch in sorted(set(x[1] for x in sws)):
-        fields.append(write_field([], ch, end, [x for x in sws if x[1] == ch], T))
-    return '_tempo(%s) {%s, %s}' % (frac(tempo), frac(end), ', '.join(fields))
+        fields.append(write_field([], ch, end, [x for x in sws if x[1] == ch], T, top or 64))
+    head = '_tempo(%s) ' % frac(tempo)
+    if top is not None and top != TOP_VEL[0]:
+        head += '_vel(%d) ' % top
+        TOP_VEL[0] = top
+    return '%s{%s, %s}' % (head, frac(end), ', '.join(fields))
 
 
-def write_field(v, ch, end, sws, T=None):
+def shared_velocity(voices, tol):
+    """Velocities of the voices of an expression averaged over groups (smooth_velocities()),
+    and the velocity written before the expression, which its fields inherit: the one that
+    the most first groups of its voices can take (within +/- tol of all their values), the
+    velocity already in force preferred. Those groups take it, so their field needs no
+    _vel() at its start."""
+    firsts = [smooth_velocities(v, tol) for v in voices]
+    firsts = [g for g in firsts if g and g[1]]
+    if not firsts:
+        return TOP_VEL[0]
+
+    def fits(V, g):
+        return all(abs(x - V) <= tol for x in g[1])
+
+    cands = [TOP_VEL[0]] + sorted(set(int(round(sum(g[1]) / len(g[1]))) for g in firsts))
+    V = max(cands, key=lambda V: (sum(fits(V, g) for g in firsts), V == TOP_VEL[0]))
+    for cs, vals in firsts:
+        if fits(V, (cs, vals)):
+            for c in cs:
+                c.vel = V
+                if getattr(c, 'vels', None):
+                    c.vels = [V] * len(c.vels)
+    return V
+
+
+def smooth_velocities(v, tol):
+    """Velocities of a voice (chords in order) averaged over groups: consecutive chords whose
+    velocities all lie within +/- tol of their mean get the mean, so a single _vel() is
+    written for the group. The velocities of a recording are estimates (of the transcription
+    model), and patterns played evenly come out with small random differences. A tied
+    continuation sends no NoteOn: it takes the value of its group, whatever it is."""
+    groups = []
+    cur, vals = [], []
+    for c in v:
+        if not hasattr(c, 'raw'):
+            c.raw = (c.vel, list(getattr(c, 'vels', None) or []))
+        c.vel, vs = c.raw[0], c.raw[1]
+        if vs:
+            c.vels = list(vs)
+        mine = [] if c.tie_in else list(vs or [c.vel])
+        if mine and max(mine) - min(mine) > 2 * tol:
+            # a chord whose notes differ more (e.g. a melody note louder than its
+            # accompaniment) keeps its velocities
+            if cur:
+                groups.append((cur, vals))
+            groups.append(([c], []))
+            cur, vals = [], []
+            continue
+        if cur and mine and max(vals + mine) - min(vals + mine) > 2 * tol:
+            groups.append((cur, vals))
+            cur, vals = [], []
+        cur.append(c)
+        vals += mine
+    if cur:
+        groups.append((cur, vals))
+    for cs, vals in groups:
+        if not vals:
+            if not cs[0].tie_in:
+                continue  # a chord keeping its velocities
+            vals = [c.vel for c in cs]
+        mean = int(round(sum(vals) / len(vals)))
+        for c in cs:
+            c.vel = mean
+            if getattr(c, 'vels', None):
+                c.vels = [mean] * len(c.vels)
+    # the first group sending NoteOns (not only tied continuations)
+    return next((g for g in groups if g[1]), None)
+
+
+def write_field(v, ch, end, sws, T=None, vel0=64):
     """Text of a field: the chords of voice v, or the switches and controls sws. Every note
     sends the values of the controllers of its field when it starts, so each gets the values
     of its channel (all of them at the first note of the field). A rest sends only the values
@@ -830,13 +922,13 @@ def write_field(v, ch, end, sws, T=None):
     items = []
 
     pos = F(0)
-    vel = 64
+    vel = vel0
     leg = 0
     for c in v:
         if c.P > pos:
             items.append([pos, c.P - pos, None, '', None])
         tools = ''
-        if c.vel != vel:
+        if c.vel != vel and not (VEL_TOL and c.tie_in):  # a tied continuation sends no NoteOn
             tools += '_vel(%d) ' % c.vel
             vel = c.vel
         if c.legato is not None and c.legato != leg:
@@ -914,15 +1006,16 @@ def write_field(v, ch, end, sws, T=None):
             out.append('%s{%s,%s}' % (run[0][3], frac(d * len(run)), body))
         i = j
     head = '_chan(%d) ' % ch if ch != 1 else ''
-    return fix_scoping(head + ' '.join(out)).replace('ZZVEL(', '_vel(')
+    return fix_scoping(head + ' '.join(out), vel0).replace('ZZVEL(', '_vel(')
 
 
-def fix_scoping(text):
+def fix_scoping(text, vel0=64):
     """_vel() and _legato() inside {...} do not last after it: re-emit the
     value they set, which the following notes expect. The same for controllers."""
     out = []
+    restored = set()  # indices of the values written again after an expression
     depth = 0
-    cur = {'vel': '64', 'legato': '0', 'volume': None, 'pan': None, 'pitchbend': None, 'press': None, 'mod': None}
+    cur = {'vel': str(vel0), 'legato': '0', 'volume': None, 'pan': None, 'pitchbend': None, 'press': None, 'mod': None}
     saved = None
     for tok in text.split(' '):
         if not tok:
@@ -940,8 +1033,13 @@ def fix_scoping(text):
         if depth == 0 and saved is not None:
             for name in cur:
                 if cur[name] != saved[name]:
+                    restored.add(len(out))
                     out.append('_%s(%s)' % (name, cur[name]))
             saved = None
+    # at the end of the field, nothing follows them
+    while out and len(out) - 1 in restored:
+        restored.discard(len(out) - 1)
+        out.pop()
     # '_legato(20) _legato(0)': only the last of consecutive tools of a kind counts
     clean = []
     for tok in out:

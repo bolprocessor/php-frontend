@@ -161,6 +161,45 @@ def switches(ctrl):
     return out
 
 
+def pedal_intervals(sw):
+    """Intervals [(down, up)] of the sustain pedal (controller 64) of each channel:
+    {chan: [...]}. A pedal not released has up = infinity."""
+    out = {}
+    down = {}
+    for t, ch, ctl, on in sorted(sw, key=lambda x: x[0]):
+        if ctl != 64:
+            continue
+        if on and ch not in down:
+            down[ch] = t
+        elif not on and ch in down:
+            out.setdefault(ch, []).append((down.pop(ch), t))
+    for ch, t in down.items():
+        out.setdefault(ch, []).append((t, float('inf')))
+    return out
+
+
+def pedal_at(intervals, t):
+    """The interval of the sustain pedal held at date t, or None."""
+    for a, b in intervals:
+        if a <= t <= b:
+            return a, b
+        if a > t:
+            break
+    return None
+
+
+def sounding_ends(notes, sw):
+    """Ends of the sound of notes: a note released while the sustain pedal is held sounds
+    until the pedal is released (the end of the last note if it never is)."""
+    iv = pedal_intervals(sw)
+    last = max(n[1] for n in notes) if notes else 0.0
+    out = []
+    for on, off, ch, key, vel in notes:
+        p = pedal_at(iv.get(ch, []), off)
+        out.append(off if p is None else min(p[1], max(last, off)))
+    return out
+
+
 def load(path):
     n, c = notes_and_controls(read_events(path))
     return n, switches(c)

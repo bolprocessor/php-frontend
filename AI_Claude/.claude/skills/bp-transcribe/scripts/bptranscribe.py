@@ -23,6 +23,11 @@ Two methods:
                as faithful.
   performance  for human playing (keyboard, audio recording): the score follows the beats
                found in the music, a tempo every 2 beats.
+               The best beats are tried again with more structure: notes released
+               under the sustain pedal end at the next onset (the sound is the same),
+               onsets on a regular division of each beat, and for recordings velocities
+               averaged over groups of notes (--vel-tol N: within +/- N, default 8 for
+               audio, 0 otherwise); kept when as faithful. --no-structure skips it.
 Without option, the exact method is tried first and the performance method if the exact one
 fails or reproduces less than 90 % of the onsets within 30 ms. --performance or --exact force one.
 The performance method tries several beat periods (and the beats of the recording for audio)
@@ -56,6 +61,9 @@ AUDIO_EXT = ('.wav', '.mp3', '.ogg', '.flac', '.m4a', '.aiff', '.aif')
 MODEL_URL = 'https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1'
 MODEL_MD5 = '22b961b77c1878239fec963362097045'
 MODEL_SIZE = 171966578
+
+
+STRUCTURED = 'performance (structured)'
 
 
 def die(msg, code=2):
@@ -212,6 +220,15 @@ def compare(a_path, b_path):
         d = sorted(abs(x[k] - y[k]) for x, y in pairs)
         r[name + '_30'] = 100.0 * sum(v <= 30 for v in d) / len(d) if d else 0.0
         r[name + '_max'] = d[-1] if d else 0.0
+    # ends of the sound: a note released under the sustain pedal sounds until the pedal is
+    # released, so its NoteOff may move freely while the pedal is held
+    if sa or sb:
+        from midiread import sounding_ends
+        ea = dict(zip(a, sounding_ends(a, sa)))
+        eb = dict(zip(b, sounding_ends(b, sb)))
+        d = [abs(ea[x] - eb[y]) for x, y in pairs]
+        r['sound_30'] = 100.0 * sum(v <= 30 for v in d) / len(d) if d else 0.0
+    r['vel_mae'] = sum(abs(x[4] - y[4]) for x, y in pairs) / len(pairs) if pairs else 0.0
     return r
 
 
@@ -222,6 +239,10 @@ def describe(r):
             'pedal changes: %d in the input, %d in the replay' % (
                 r['notes_in'], r['notes_out'], r['unpaired'], r['velocity_differs'],
                 r['onsets_30'], r['onsets_max'], r['ends_30'], r['ends_max'], r['pedal_in'], r['pedal_out']))
+    if 'sound_30' in r:
+        text += '\nends of the sound (notes held by the sustain pedal) within 30 ms: %.1f %%' % r['sound_30']
+    if r['velocity_differs']:
+        text += '\nvelocities: mean difference %.1f' % r['vel_mae']
     if r.get('controls_in') or r.get('controls_out'):
         text += '\ncontroller changes: %d in the input, %d in the replay, %.1f %% of the input within 30 ms' % (
             r['controls_in'], r['controls_out'], r['controls_30'])
@@ -255,13 +276,13 @@ def write_settings(root, path, name):
 
 
 def score_lines(text):
-    """One line per top-level expression, a _tempo() staying with the expression after it."""
+    """One line per top-level expression, the tools before it (_tempo(), _vel()) staying with it."""
     lines = []
     cur = ''
     depth = 0
     closed = False
     for i, c in enumerate(text):
-        if depth == 0 and closed and (c == '{' or text.startswith('_tempo(', i)):
+        if depth == 0 and closed and c in '{_':  # an expression, or the tools before it
             lines.append(cur.strip())
             cur = ''
             closed = False
@@ -279,7 +300,8 @@ def score_lines(text):
 def write_data(path, se_name, name, source, method, text):
     head = ['// Bol Processor BP3',
             '// Data saved as "%s". Date: %s' % (name, time.strftime('%Y-%m-%d %H:%M:%S')),
-            '// Transcribed from %s by the AI agent (skill bp-transcribe), %s method.' % (source, method),
+            '// Transcribed from %s by the AI agent (skill bp-transcribe), %s method%s.' % (
+                source, method.split(': ')[0], ': ' + method.split(': ', 1)[1] if ': ' in method else ''),
             '// Settings: quantization 10 ms, metronome 60 (tempos are in the score).',
             '', se_name, '']
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -418,16 +440,25 @@ def main():
         return head + ' ' + text if head else text
 
     tries = []  # (result, method, text)
+    perf_beats = {}  # index of a try of the performance method: its beats
+    # velocities averaged over groups within +/- vtol: by default for recordings, whose
+    # velocities are estimates of the transcription model
+    vtol = 8 if ext in AUDIO_EXT else 0
+    if '--vel-tol' in args:
+        vtol = int(args[args.index('--vel-tol') + 1])
     failed = []  # the log of the first failure is shown once
 
-    def attempt(label, meth, text):
+    details = {}  # data file of a try: what its method did (structured versions)
+
+    def attempt(label, meth, text, detail=''):
         if not text:
             print('  %s: no transcription' % label, flush=True)
             return
         text = with_controls(meth, text)
         k = len(tries)
         da = os.path.join(work, '%s.%d' % (da_name, k))
-        write_data(da, se_name, da_name, source, meth, text)
+        write_data(da, se_name, da_name, source, meth + (': ' + detail if detail else ''), text)
+        details[da] = detail
         rep = os.path.join(work, 'replay.%d.mid' % k)
         if not play(root, bp, da, se_work, rep):
             print('  %s: the console produced nothing (see %s.log)' % (label, rep), flush=True)
@@ -482,7 +513,10 @@ def main():
     if (method == 'performance' or not good()) and '--exact' not in args:
         print('Performance method ...', flush=True)
         if audio_beats:
+            k = len(tries)
             attempt('beats of the recording', 'performance', perf2bp.transcribe_performance(notes, sw, audio_beats))
+            if len(tries) > k:
+                perf_beats[k] = audio_beats
         # the result depends much on the exact period: each candidate and its neighbours
         periods = []
         for P in perf2bp.candidate_beat_periods(notes):
@@ -494,12 +528,39 @@ def main():
             if excellent():
                 break
             b = perf2bp.beats_from_onsets(notes, P)
+            k = len(tries)
             attempt('beats of about %.0f ms' % P, 'performance',
                     perf2bp.transcribe_performance(notes, sw, b))
+            if len(tries) > k:
+                perf_beats[k] = b
+        perf = list(perf_beats)
+        if perf and '--no-structure' not in args:
+            # the best beats again, written with more structure: notes released under the
+            # sustain pedal end at the next onset (the sound is the same), onsets on a regular
+            # division of their beat, velocities averaged over groups (recordings)
+            # (the best beats and those of the recording). Regular divisions sometimes make the
+            # console's dates drift by 20 to 30 ms over a long piece: then tried without them.
+            best_k = max(perf, key=lambda k: tries[k][0]['onsets_30'])
+            for k in [best_k] + [k for k in perf if perf_beats[k] is audio_beats and k != best_k]:
+                for regular in (1, 0):
+                    attempt('beats %s, with more structure%s' % (
+                        'of the recording' if perf_beats[k] is audio_beats else 'of try %d' % k,
+                        '' if regular else ' (onsets not regularised)'),
+                        STRUCTURED, perf2bp.transcribe_performance(notes, sw, perf_beats[k], free=1,
+                                                                   regular=regular, vtol=vtol),
+                        'notes released under the sustain pedal end at the next onset; '
+                        + ('onsets on a regular division of each beat' if regular else
+                           'onsets where they were played (regular divisions of the beat were less faithful)')
+                        + ('; velocities averaged over groups within +/- %d' % vtol if vtol else
+                           '; every velocity kept'))
+                    if tries and tries[-1][1] == STRUCTURED and tries[-1][0]['onsets_30'] >= tries[k][0]['onsets_30'] - 1:
+                        break
     if not tries:
         die('no transcription found', 1)
-    best = max(tries, key=lambda t: (t[0]['onsets_30'] - 100.0 * t[0]['unpaired'] / max(1, t[0]['notes_in']),
-                                     t[0]['ends_30']))
+    # note ends: those of the sound when the sustain pedal is used
+    best = max((t for t in tries if t[1] != STRUCTURED) or tries,
+               key=lambda t: (t[0]['onsets_30'] - 100.0 * t[0]['unpaired'] / max(1, t[0]['notes_in']),
+                              t[0].get('sound_30', t[0]['ends_30'])))
     # a musical structure (a single nested line, nested.py; phrases of nested structures, phrases.py;
     # runs at several speeds, speeds.py) is the musical form of the notes: kept whenever it is as
     # faithful as the best
@@ -507,6 +568,15 @@ def main():
         if t[1] in ('nested', 'phrases', 'speeds') and t[0]['unpaired'] == 0 and t[0]['onsets_30'] >= best[0]['onsets_30'] \
                 and t[0]['ends_30'] >= best[0]['ends_30'] - 2:
             best = t
+    # the structured version of a performance (pedal-free ends, regular divisions, velocities by
+    # groups): kept when as faithful (onsets within 1 %, sound ends within 2 %); among several, the
+    # best onsets and sound ends together
+    ref = best
+    snd = lambda t: t[0].get('sound_30', t[0]['ends_30'])  # noqa: E731
+    ok = [t for t in tries if t[1] == STRUCTURED and t[0]['unpaired'] <= ref[0]['unpaired']
+          and t[0]['onsets_30'] >= ref[0]['onsets_30'] - 1 and snd(t) >= snd(ref) - 2]
+    if ok:
+        best = max(ok, key=lambda t: t[0]['onsets_30'] + snd(t))
     r, meth, da, rep = best
     if score_file is not None:
         lines = [l for l in open(da, encoding='utf-8').read().splitlines()
@@ -522,9 +592,11 @@ def main():
         with open(score_file, 'w', encoding='utf-8') as f:
             f.write('\n'.join(lines) + '\n')
         items = sum(1 for i, l in enumerate(lines) if l.strip() and (i == 0 or not lines[i - 1].strip()))
-        print('Score written in %s (%s method, %d lines%s, %d tempo marks)' % (
+        print('Score written in %s (%s method, %d lines%s, %d tempo marks, %d _vel())' % (
             score_file, meth, sum(1 for l in lines if l.strip()), '' if items < 2 else ' in %d items' % items,
-            sum(l.count('_tempo(') for l in lines)))
+            sum(l.count('_tempo(') for l in lines), sum(l.count('_vel(') for l in lines)))
+        if details.get(da):
+            print('Structure: ' + details[da])
         print('Replay by the console compared with the input:')
         print(describe(r))
         return
@@ -533,8 +605,10 @@ def main():
     with open(os.path.join(out, da_name), 'w', encoding='utf-8') as f:
         f.write(text)
     nlines = sum(1 for l in text.splitlines() if l and not l.startswith('//') and not l.startswith('-'))
-    print('\nWritten: %s and %s in %s (%s method, %d lines of score, %d tempo marks)' % (
-        da_name, se_name, out, meth, nlines, text.count('_tempo(')))
+    print('\nWritten: %s and %s in %s (%s method, %d lines of score, %d tempo marks, %d _vel())' % (
+        da_name, se_name, out, meth, nlines, text.count('_tempo('), text.count('_vel(')))
+    if details.get(da):
+        print('Structure: ' + details[da])
     print('Replay by the console compared with the input:')
     print(describe(r))
     print('Files of the test: %s' % work)
