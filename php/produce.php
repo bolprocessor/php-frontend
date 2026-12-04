@@ -384,6 +384,8 @@ if($instruction <> "help") {
 		echo "<span id=\"spaceWait\" style=\"display:none;\"><br /><br /><big><b>👉 Waiting for the space bar</b></big>&nbsp;<button id=\"spaceBtn\" type=\"button\" class=\"produce\" onclick=\"pressSpace();\">SPACE</button></span>";
 		// Other waits (a note, MIDI Start, Continue or Stop, forever): the console writes their description to the "_wait" file (see ShowWait() in ConsoleMain.c) (2026-11-28)
 		echo "<span id=\"otherWait\" style=\"display:none;\"><br /><br /><big><b>👉 Waiting for <span id=\"otherWaitText\"></span></b></big></span>";
+		// Messages received from the MIDI input and performed (interaction files): the console writes the latest one to the "_received" file at most once every 2 seconds (see ShowInteractionReceived() in ConsoleMain.c) (2026-12-04)
+		echo "<span id=\"received\" style=\"display:none;\"><br /><br /><big>📩 Received: <b><span id=\"receivedText\" style=\"transition:background-color 1.5s;\"></span></b></big></span>";
 		echo "<script>
 		function pressSpace() {
 			createFile(".json_encode($spacefile).");
@@ -404,6 +406,7 @@ if($instruction <> "help") {
 			const url = 'time_poll.php?file=' + encodeURIComponent(".json_encode($timefile).");
 			const display = document.getElementById('perfTime');
 			const displayEnd = document.getElementById('perfEnd');
+			let lastReceived = 0;
 			function format(ms) {
 				const tenths = Math.floor(ms / 100);
 				const minutes = Math.floor(tenths / 600);
@@ -427,6 +430,20 @@ if($instruction <> "help") {
 							const text = (typeof result.wait === 'string') ? result.wait : '';
 							document.getElementById('otherWaitText').textContent = text;
 							otherWait.style.display = (text !== '') ? 'inline' : 'none';
+							}
+						const received = document.getElementById('received');
+						if(received && typeof result.received_n === 'number' && result.received_n !== lastReceived && result.received !== '') {
+							// A new message: displayed until the next one, highlighted for a moment
+							lastReceived = result.received_n;
+							const receivedText = document.getElementById('receivedText');
+							receivedText.textContent = result.received;
+							received.style.display = 'inline';
+							receivedText.style.transition = 'none';
+							receivedText.style.backgroundColor = 'orange';
+							window.setTimeout(function() {
+								receivedText.style.transition = 'background-color 1.5s';
+								receivedText.style.backgroundColor = 'transparent';
+								}, 300);
 							}
 						}
 					}

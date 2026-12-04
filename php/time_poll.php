@@ -3,6 +3,7 @@
 // The console writes them to "../temp_bolprocessor/trace_<session>_<project>_time" (see WriteTimeFile() in ConsoleMain.c)
 // "end" is 0 or -1 when the end is unknown.
 // "space" is true while the console waits for the space bar (_script(Wait for Space)): it then creates the "_waitspace" file (see CheckSpaceBar() in ConsoleMain.c)
+// "received" is the latest message received from the MIDI input and performed (interaction files), written by the console to the "_received" file as "NUMBER<tab>TEXT" at most once every 2 seconds, otherwise "" (see ShowInteractionReceived() in ConsoleMain.c); "received_n" is NUMBER, which changes with each message (2026-12-04)
 // "wait" is the description of the other waits (a note, MIDI Start, Continue or Stop, forever) written by the console to the "_wait" file, otherwise "" (see ShowWait() in ConsoleMain.c) (2026-11-28)
 session_write_close();
 
@@ -12,7 +13,7 @@ header("Cache-Control: no-store");
 $file = $_GET['file'] ?? '';
 // Only accept a plain file name created by the console in the temp folder
 if($file === '' OR !preg_match('/^trace_[A-Za-z0-9():_.,-]+_time$/',$file) OR strpos($file,'..') !== FALSE) {
-	echo json_encode(["ms" => null, "end" => null, "space" => false, "wait" => ""]);
+	echo json_encode(["ms" => null, "end" => null, "space" => false, "wait" => "", "received" => "", "received_n" => 0]);
 	exit;
 	}
 $path = "../temp_bolprocessor/".$file;
@@ -31,4 +32,15 @@ $waitfile = "../temp_bolprocessor/".preg_replace('/_time$/','_wait',$file);
 clearstatcache(true,$waitfile);
 $wait = "";
 if(is_file($waitfile)) $wait = trim((string)@file_get_contents($waitfile));
-echo json_encode(["ms" => $ms, "end" => $end, "space" => is_file($waitspace), "wait" => $wait],JSON_INVALID_UTF8_SUBSTITUTE);
+$receivedfile = "../temp_bolprocessor/".preg_replace('/_time$/','_received',$file);
+clearstatcache(true,$receivedfile);
+$received = "";
+$received_n = 0;
+if(is_file($receivedfile)) {
+	$line = trim((string)@file_get_contents($receivedfile));
+	if(preg_match('/^([0-9]+)\t(.*)$/s',$line,$match)) {
+		$received_n = (int)$match[1];
+		$received = $match[2];
+		}
+	}
+echo json_encode(["ms" => $ms, "end" => $end, "space" => is_file($waitspace), "wait" => $wait, "received" => $received, "received_n" => $received_n],JSON_INVALID_UTF8_SUBSTITUTE);
