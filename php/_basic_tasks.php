@@ -4370,7 +4370,7 @@ function mamp_session_message($file_format) {
 	$message = "<p class=\"thinborder\" style=\"font-size:small; background-color:white; color:black; padding:4px 4px 8px 4px; border-radius:6px; border: 2px solid red; text-align:left;\">⚠️ ";
 	if($file_format == "rtmidi") $message .= "<b>Real-time MIDI won't work</b>";
 	else $message .= "<b>MIDI input and output won't work</b> (interaction, ticks of the time base)";
-	$message .= ": Apache was started outside your session, probably by the <b>Start</b> button of MAMP, so the Bol Processor console can't reach the MIDI server of MacOS.<br />";
+	$message .= ": Apache was started outside your session, probably by the <b>Start</b> button of MAMP, so the Bol Processor console can't reach the MIDI server of MacOS, and it could not be started in your session either.<br />";
 	$message .= "To restart Apache from your session, open the <b>Terminal</b> and type:<br />";
 	$message .= "<span class=\"red-text\" style=\"font-family:monospace; user-select:all;\">".htmlspecialchars($command)."</span><br />";
 	if($sudo <> '') $message .= "(Your password will be required to stop Apache, which belongs to root.)<br />";
@@ -4381,17 +4381,144 @@ function mamp_session_message($file_format) {
 function mamp_session_notice($file_format) {
 	// 2026-11-29 Displayed in the boxes of check_csound() on project pages in the formats using MIDI in real time
 	if(!in_array($file_format,["rtmidi","csoundrt","scrt","osc"])) return;
-	if(!mamp_outside_session()) return;
+	if(!mamp_midi_blocked()) return;
 	echo mamp_session_message($file_format);
 	return;
 	}
 
 function mamp_session_link() {
 	// 2026-11-29 Home page: a short warning whose link shows the message of mamp_session_message()
-	if(!mamp_outside_session()) return;
+	if(!mamp_midi_blocked()) return;
 	echo "<p style=\"font-size:small; text-align:right;\">⚠️ <a href=\"\" class=\"linkdotted\" style=\"color:red;\" onclick=\"var el = document.getElementById('mampsession'); el.style.display = (el.style.display == 'none') ? 'block' : 'none'; return false;\">Real-time MIDI won't work: how to fix it</a></p>";
 	echo "<div id=\"mampsession\" style=\"display:none;\">".mamp_session_message("rtmidi")."</div>";
 	return;
+	}
+
+// 2026-12-05 MacOS: when Apache runs outside the user's session (mamp_outside_session()), a console using real-time MIDI is started
+// as a launchd job of the user's session (gui/UID), where it reaches the MIDI server. A process of the system domain running as the user
+// (MAMP's Apache workers, "User" of httpd.conf) may do so without root: checked 2026-12-05 with a system daemon running as the user, whose
+// MIDIClientCreate() failed (-10833) while the job it bootstrapped in gui/UID got the MIDI destinations. The console and the page
+// communicate through files, so only its standard output, read by exec() otherwise, goes through a file.
+
+function mac_session_uid() {
+	$uid = function_exists("posix_geteuid") ? posix_geteuid() : intval(trim((string)@exec("id -u")));
+	return $uid;
+	}
+
+function mac_session_plist($label,$program_arguments,$dir,$out,$err) {
+	$x = function($text) {return htmlspecialchars($text,ENT_XML1);};
+	$content = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n";
+	$content .= "\t<key>Label</key>\n\t<string>".$x($label)."</string>\n";
+	$content .= "\t<key>ProgramArguments</key>\n\t<array>\n";
+	foreach($program_arguments as $argument) $content .= "\t\t<string>".$x($argument)."</string>\n";
+	$content .= "\t</array>\n";
+	$content .= "\t<key>WorkingDirectory</key>\n\t<string>".$x($dir)."</string>\n";
+	$path = getenv("PATH");
+	if($path <> '') $content .= "\t<key>EnvironmentVariables</key>\n\t<dict>\n\t\t<key>PATH</key>\n\t\t<string>".$x($path)."</string>\n\t</dict>\n";
+	$content .= "\t<key>StandardOutPath</key>\n\t<string>".$x($out)."</string>\n\t<key>StandardErrorPath</key>\n\t<string>".$x($err)."</string>\n";
+	$content .= "\t<key>RunAtLoad</key>\n\t<true/>\n\t<key>KeepAlive</key>\n\t<false/>\n\t<key>AbandonProcessGroup</key>\n\t<true/>\n</dict>\n</plist>\n";
+	return $content;
+	}
+
+function mac_session_cleanup() {
+	// Remove the jobs of consoles whose request ended before they did (they stay loaded, not running, until logout)
+	$uid = mac_session_uid();
+	$output = array();
+	// "launchctl list" would list the domain of Apache: the services of gui/UID are lines "pid status label" (pid 0 if not running)
+	exec("/bin/launchctl print ".escapeshellarg("gui/".$uid)." 2>/dev/null",$output);
+	foreach($output as $line) {
+		$table = preg_split("/\s+/",trim($line));
+		if(count($table) == 3 AND $table[0] === "0" AND str_starts_with($table[2],"org.bolprocessor.console."))
+			exec("/bin/launchctl bootout ".escapeshellarg("gui/".$uid."/".$table[2])." 2>/dev/null");
+		}
+	}
+
+function mac_session_job_running($service) {
+	$output = array();
+	exec("/bin/launchctl print ".escapeshellarg($service)." 2>/dev/null",$output,$status);
+	if($status <> 0) return FALSE; // No longer loaded
+	foreach($output as $line) if(preg_match("/^\s*pid\s*=\s*[0-9]+/",$line)) return TRUE;
+	return FALSE;
+	}
+
+function mac_session_run($command,&$ok) {
+	// Run $command (a shell command line, as for exec()) in the user's session and return the lines of its standard output.
+	// $ok is FALSE if it could not be started this way.
+	global $temp_dir;
+	$ok = FALSE;
+	$uid = mac_session_uid();
+	if($uid <= 0) return array(); // Root has no session with a desktop
+	mac_session_cleanup();
+	$label = "org.bolprocessor.console.".getmypid().".".mt_rand(100000,999999);
+	$dir = realpath($temp_dir);
+	if($dir === FALSE) return array();
+	$base = $dir.DIRECTORY_SEPARATOR."session_".substr($label,strlen("org.bolprocessor.console."));
+	$out = $base."_out.txt"; $err = $base."_err.txt"; $exit = $base."_exit.txt"; $plist = $base.".plist";
+	@unlink($exit);
+	// The exit file tells that the console has ended; the job stays loaded after its end
+	$script = $command."\necho $? > ".escapeshellarg($exit)."\n";
+	if(@file_put_contents($plist,mac_session_plist($label,["/bin/sh","-c",$script],getcwd(),$out,$err)) === FALSE) return array();
+	$service = "gui/".$uid."/".$label;
+	$result = array();
+	exec("/bin/launchctl bootstrap ".escapeshellarg("gui/".$uid)." ".escapeshellarg($plist)." 2>&1",$result,$status);
+	if($status <> 0) {
+		@unlink($plist);
+		return array();
+		}
+	$ok = TRUE;
+	$checked = microtime(TRUE);
+	$missing = 0;
+	while(!file_exists($exit)) {
+		usleep(100000);
+		if(microtime(TRUE) - $checked < 2.) continue;
+		$checked = microtime(TRUE);
+		// The job may have been killed before writing the exit file
+		if(mac_session_job_running($service)) $missing = 0;
+		else if(++$missing > 1) break;
+		}
+	exec("/bin/launchctl bootout ".escapeshellarg($service)." 2>/dev/null");
+	$lines = @file($out,FILE_IGNORE_NEW_LINES);
+	if($lines === FALSE) $lines = array();
+	$lines = array_map("rtrim",$lines); // As exec() does
+	foreach([$out,$err,$exit,$plist] as $file) @unlink($file);
+	return $lines;
+	}
+
+function mac_session_launch_ok() {
+	// TRUE if a launchd job can be started in the user's session. Tested once per run of Apache (pid of httpd.pid), result kept in temp_bolprocessor.
+	global $temp_dir;
+	static $ok = NULL;
+	if($ok !== NULL) return $ok;
+	$ok = FALSE;
+	$uid = mac_session_uid();
+	if($uid <= 0) return $ok;
+	$apache = trim((string)@file_get_contents("/Applications/MAMP/Library/logs/httpd.pid"));
+	$cache = $temp_dir."session_launch.json";
+	$saved = @json_decode((string)@file_get_contents($cache),TRUE);
+	if(is_array($saved) AND isset($saved['apache'],$saved['ok']) AND $saved['apache'] === $apache) return $ok = (bool)$saved['ok'];
+	$label = "org.bolprocessor.console.test";
+	$plist = $temp_dir."session_launch_test.plist";
+	$dir = realpath($temp_dir);
+	if($dir !== FALSE AND @file_put_contents($plist,mac_session_plist($label,["/usr/bin/true"],$dir,"/dev/null","/dev/null")) !== FALSE) {
+		exec("/bin/launchctl bootout ".escapeshellarg("gui/".$uid."/".$label)." 2>/dev/null");
+		$result = array();
+		exec("/bin/launchctl bootstrap ".escapeshellarg("gui/".$uid)." ".escapeshellarg(realpath($plist))." 2>&1",$result,$status);
+		$ok = ($status == 0);
+		exec("/bin/launchctl bootout ".escapeshellarg("gui/".$uid."/".$label)." 2>/dev/null");
+		@unlink($plist);
+		}
+	@file_put_contents($cache,json_encode(["apache" => $apache,"ok" => $ok]));
+	return $ok;
+	}
+
+function mamp_midi_blocked() {
+	// 2026-12-05 TRUE if real-time MIDI can't work: Apache outside the user's session, and no job can be started there
+	return mamp_outside_session() AND !mac_session_launch_ok();
+	}
+
+function mamp_session_console() {
+	// 2026-12-05 TRUE if the console must be started in the user's session (see mac_session_run())
+	return mamp_outside_session() AND mac_session_launch_ok();
 	}
 
 

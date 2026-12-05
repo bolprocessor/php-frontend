@@ -203,7 +203,8 @@ else {
 		if($timebase_path <> '') $csoundrt_midi = TRUE;
 		}
 	// 2026-11-29 MacOS: Apache started outside the user's session (e.g. by MAMP's helper) can't reach the MIDI server
-	if(mamp_outside_session()) {
+	// 2026-12-05 Unless the console can be started in the user's session (mamp_session_console(), see send_to_console() below)
+	if(mamp_midi_blocked()) {
 		if($file_format == "rtmidi") die_with_close_link(mamp_session_message($file_format));
 		if($csoundrt_midi) echo mamp_session_message($file_format); // The console plays without MIDI input and output
 		}
@@ -567,7 +568,18 @@ if($file_format == "scrt" AND $instruction <> "help") {
 	flush();
 	}
 // $command = "ASAN_OPTIONS=detect_leaks=0 ".$command; // This is for debugging
-$o = send_to_console($command);
+$o = NULL;
+if(strpos($command," --rtmidi") !== FALSE AND mamp_session_console()) {
+	// 2026-12-05 MacOS: Apache outside the user's session (e.g. started by MAMP's helper): the console runs as a launchd job of the session,
+	// where it reaches the MIDI server (mac_session_run(), _basic_tasks.php)
+	$o = mac_session_run($command,$session_ok);
+	if(!$session_ok) {
+		if($file_format == "rtmidi") die_with_close_link(mamp_session_message($file_format));
+		echo mamp_session_message($file_format); // The console plays without MIDI input and output
+		$o = NULL;
+		}
+	}
+if($o === NULL) $o = send_to_console($command);
 if($file_format == "scrt") {
 	scrt_end_performance(); // A server started by the Bol Processor will quit if it is not used for a while
 	usleep(300000);
