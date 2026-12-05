@@ -36,6 +36,10 @@ if(isset($_POST['savethisfile'])) {
 		}
 	}
 
+// 2026-12-05 DOWNLOAD / UPLOAD as on grammar pages: the uploaded file must be an interaction file (-in), the former one is kept as "_bak" for UNDO THIS REPLACEMENT - by Claude
+$upload_message = upload_project("interaction");
+$undo_upload_project_message = undo_upload_project();
+
 try_create_new_file($this_file,$filename);
 $content = @file_get_contents($this_file);
 if($content === FALSE) ask_create_new_file($url_this_page,$filename);
@@ -45,11 +49,16 @@ $extract_data = extract_data(FALSE,TRUE,$content);
 echo "<p class=\"green-text\">".$extract_data['headers']."</p>";
 $content = $extract_data['content'];
 echo "<form method=\"post\" action=\"".$url_this_page."\" enctype=\"multipart/form-data\">";
+echo "<p id=\"downloadupload\"><button class=\"edit\" onclick=\"togglesearch(); return false;\">SEARCH & REPLACE</button>&nbsp;&nbsp;<button class=\"save\" onclick=\"toggledownload(); return false;\">DOWNLOAD / UPLOAD</button></p>";
+download_upload_project_form($dir,$filename,"interaction",'');
+find_replace_form("thistext");
+echo $upload_message; echo $undo_upload_project_message;
 
 echo "<p style=\"text-align:left;\"><input class=\"save\" type=\"submit\" onclick=\"clearsave();\" name=\"savethisfile\" value=\"SAVE ‘".$filename."’\"></p>";
-echo "<textarea name=\"thistext\" onchange=\"tellsave()\" rows=\"40\" style=\"width:700px;\">".$content."</textarea>";
+echo "<textarea id=\"thistext\" name=\"thistext\" oninput=\"tellsave()\" onchange=\"tellsave()\" rows=\"40\" style=\"width:700px;\">".$content."</textarea>";
 $data_file = $weights_file = '';
 
 display_more_buttons(FALSE,$content,$url_this_page,$dir,$grammar_file,$objects_file,$csound_file,$tonality_file,$alphabet_file,$data_file,$weights_file,$settings_file,$orchestra_file,'',$midisetup_file,$timebase_file,$keyboard_file,$glossary_file);
 echo "</form>";
+echo "<script>\nwindow.onload = function() { settogglesearch(); settoggledownload(); };\n</script>\n";
 ?>

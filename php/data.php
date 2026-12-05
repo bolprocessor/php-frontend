@@ -1884,7 +1884,6 @@ if(!isset($_POST['analyze_tonal'])) {
 	echo "</div>";
 	echo "<div style=\"text-align:left; background-color:transparent;\"><input id=\"saveButton\" class=\"save\" type=\"submit\" formaction=\"".$url_this_page."#topedit\" name=\"savethisfile\" value=\"SAVE ‘".begin_with(15,$filename)."’\"></div>";
 
-	$content = do_replace($content);
 	echo $the_warning; // If saving was impossible due to write permissions
 	if($settings_file == '') {
 		$new_settings_file = str_replace("-da.",'',$filename);

@@ -488,6 +488,21 @@ h1 {
 	visibility: visible;
 	}
 
+/* 2026-12-05 Find/replace box of find_replace_form() (SEARCH & REPLACE): floats at the top of the window while shown, so that it stays visible when scrolling the text - by Claude */
+#search.unhidden {
+	position: fixed;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1000;
+	max-width: 95%;
+	padding: 0 1em;
+	border: 2px solid DarkCyan;
+	border-top: none;
+	border-radius: 0 0 8px 8px;
+	box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+	}
+
 body.light-mode .night {
 	display: none;
 	}

@@ -921,7 +921,6 @@ else {
 	echo '<span id="reason" style="display:none;">'.$reason_not_true.'</span>';
 	echo "</p>";
 	}
-$content = do_replace($content);
 
 $table = explode(chr(10),$content);
 $imax = count($table);

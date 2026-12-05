@@ -132,7 +132,7 @@ echo "<form method=\"post\" action=\"".$url_this_page."\" enctype=\"multipart/fo
 echo "<p><button class=\"edit big\" onclick=\"togglesearch(); return false;\">SEARCH & REPLACE</button></p>";
 echo "<table border=\"0\"><tr>";
 echo "<td>";
-find_replace_form();
+find_replace_form("thistext");
 
 echo "<table><tr>";
 echo "<td>";
@@ -144,8 +144,7 @@ echo "<p style=\"text-align:left;\"><input class=\"save big\" type=\"submit\" on
 echo "<input class=\"save big\" type=\"submit\" name=\"checkscript\" onmouseover=\"checksaved();\" value=\"CHECK THIS SCRIPT\">&nbsp;";
 echo "<input class=\"produce big\" onclick=\"if(checksaved()) {window.open('".$link."','".$window_name."','width=800,height=800,left=150,toolbar=yes'); return false;}\" type=\"submit\" name=\"running\" value=\"RUN THIS SCRIPT\"></p>";
 
-$content = do_replace($content);
-echo "<textarea name=\"thistext\" onchange=\"tellsave()\" rows=\"30\" style=\"width:700px;\">".$content."</textarea>";
+echo "<textarea id=\"thistext\" name=\"thistext\" onchange=\"tellsave()\" rows=\"30\" style=\"width:700px;\">".$content."</textarea>";
 echo "<p style=\"text-align:left;\"><input class=\"edit\" type=\"submit\" name=\"listinstructions\" value=\"LIST ALL SCRIPT INSTRUCTIONS\"> ➡ including obsolete ones</p>";
 echo "</form>";
 echo "</td>";

@@ -766,8 +766,8 @@ if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"t
 		echo "</th>";
 		if($path <> '') {
 			echo "<th>";
-			$n3 = display_directory(TRUE,$dir,"script");
-			echo "<h4>Script project(s)</h4>";
+			$n3 = display_directory(TRUE,$dir,"interaction"); // 2026-12-05 Interaction files (-in) here, scripts (+sc) in "More" - by Claude
+			echo "<h4>Interactions</h4>";
 			echo "</th>";
 			}
 		echo"</tr>";
@@ -781,7 +781,7 @@ if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"t
 		if($n2 > 0) display_directory(FALSE,$dir,"data");
 		echo "</td>";
 		echo "<td style=\"padding-bottom:6px;\">";
-		if($n3 > 0) display_directory(FALSE,$dir,"script");
+		if($n3 > 0) display_directory(FALSE,$dir,"interaction");
 		echo "</td>";
 		echo"</tr>";
 		echo "<tr>";

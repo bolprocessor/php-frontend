@@ -1120,6 +1120,102 @@ function workspace_button($directory,$check_saved = TRUE,$refresh = FALSE) {
 	return $button;
 	}
 
+function find_replace_box($textarea_id,$close_button = FALSE) {
+	// 2026-12-05 Find and replace in a textarea, done in the browser so that unsaved changes are kept; a replacement calls tellsave(). Literal text or (checkbox) a JavaScript regular expression, whose replacement may use $1, $& and $$. $close_button: CLOSE hides the box (id "search", see togglesearch()) - by Claude
+	static $script_written = FALSE;
+	$id = $textarea_id;
+	$html = '';
+	if(!$script_written) {
+		$script_written = TRUE;
+		$html .= <<<'JS'
+<script>
+function frGet(id) {
+	var r = document.getElementById(id + '_regex');
+	return { ta: document.getElementById(id), find: document.getElementById(id + '_find').value, repl: document.getElementById(id + '_repl').value, cs: document.getElementById(id + '_case').checked, regex: (r != null && r.checked), msg: document.getElementById(id + '_msg') };
+	}
+function frRegex(f) {
+	// Returns a global RegExp, or null after showing the error of an invalid regular expression
+	var flags = f.cs ? 'g' : 'gi';
+	if(!f.regex) return new RegExp(f.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
+	try { return new RegExp(f.find, flags + 'm'); }
+	catch(e) { f.msg.innerHTML = '<span class="red-text">' + e.message.replace(/</g, '&lt;') + '</span>'; return null; }
+	}
+function frExec(re, text, from) {
+	// Next match starting at 'from' or later, ignoring empty matches
+	re.lastIndex = from;
+	var m;
+	while((m = re.exec(text)) !== null) {
+		if(m[0].length > 0) return m;
+		re.lastIndex++;
+		}
+	return null;
+	}
+function frCount(re, text) { var n = 0, m, from = 0; while((m = frExec(re, text, from)) !== null) { n++; from = m.index + m[0].length; } return n; }
+function frExpand(f, m) {
+	if(!f.regex) return f.repl;
+	return f.repl.replace(/\$(\$|&|\d{1,2})/g, function(x, k) { if(k == '$') return '$'; if(k == '&') return m[0]; if(k.length == 2 && (+k >= m.length || +k == 0)) { if(+k[0] > 0 && +k[0] < m.length) return (m[+k[0]] || '') + k[1]; return x; } return (+k > 0 && +k < m.length) ? (m[+k] || '') : x; });
+	}
+function frShow(ta, start, end) {
+	ta.focus(); ta.setSelectionRange(start, end);
+	var lines = ta.value.substring(0, start).split('\n').length - 1;
+	var lh = parseFloat(getComputedStyle(ta).lineHeight) || 16;
+	ta.scrollTop = Math.max(0, lines * lh - ta.clientHeight / 2);
+	}
+function frStart(f) { if(f.find == '') { f.msg.textContent = 'Type the text to find'; return null; } f.msg.textContent = ''; return frRegex(f); }
+function frNext(id, quiet) {
+	var f = frGet(id), re = frStart(f); if(re === null) return false;
+	var text = f.ta.value, n = frCount(re, text);
+	if(n == 0) { f.msg.textContent = 'Not found'; return false; }
+	var m = frExec(re, text, f.ta.selectionEnd);
+	if(m === null) m = frExec(re, text, 0);
+	frShow(f.ta, m.index, m.index + m[0].length);
+	if(!quiet) f.msg.textContent = n + ' found';
+	return true;
+	}
+function frReplace(id) {
+	var f = frGet(id), re = frStart(f); if(re === null) return false;
+	var start = f.ta.selectionStart, end = f.ta.selectionEnd;
+	var m = (end > start) ? frExec(re, f.ta.value, start) : null;
+	if(m === null || m.index != start || m[0].length != end - start) { frNext(id, false); return false; }
+	var repl = frExpand(f, m);
+	f.ta.setRangeText(repl, start, end, 'end');
+	if(typeof tellsave === 'function') tellsave();
+	var n = frCount(re, f.ta.value);
+	if(n > 0) frNext(id, true); else frShow(f.ta, start, start + repl.length);
+	f.msg.textContent = 'Replaced, ' + n + ' left';
+	return false;
+	}
+function frReplaceAll(id) {
+	var f = frGet(id), re = frStart(f); if(re === null) return false;
+	var text = f.ta.value, out = '', from = 0, n = 0, m;
+	while((m = frExec(re, text, from)) !== null) { out += text.substring(from, m.index) + frExpand(f, m); from = m.index + m[0].length; n++; }
+	if(n == 0) { f.msg.textContent = 'Not found'; return false; }
+	f.ta.value = out + text.substring(from);
+	if(typeof tellsave === 'function') tellsave();
+	f.msg.textContent = n + ' replaced (not saved yet)';
+	return false;
+	}
+function frKey(event, id) { if(event.key == 'Enter') { event.preventDefault(); frNext(id, false); } }
+</script>
+
+JS;
+		}
+	$clear = "document.getElementById('".$id."_msg').textContent='';";
+	$html .= "<p style=\"text-align:left;\">";
+	$html .= "Find <input type=\"text\" id=\"".$id."_find\" size=\"20\" onkeydown=\"frKey(event,'".$id."');\" oninput=\"".$clear."\">";
+	$html .= " Replace with <input type=\"text\" id=\"".$id."_repl\" size=\"20\" onkeydown=\"if(event.key == 'Enter') { event.preventDefault(); frReplace('".$id."'); }\">";
+	$html .= "<br /><label style=\"white-space:nowrap;\"><input type=\"checkbox\" id=\"".$id."_regex\" onchange=\"".$clear."\"> Check for regular expression</label>";
+	$html .= " <label style=\"white-space:nowrap;\"><input type=\"checkbox\" id=\"".$id."_case\" onchange=\"".$clear."\"> Match case</label>";
+	$html .= "<br /><span style=\"display:inline-block; margin-top:6px;\"><input class=\"edit\" type=\"button\" onclick=\"frNext('".$id."',false);\" value=\"FIND NEXT\">";
+	$html .= " <input class=\"edit\" type=\"button\" onclick=\"frReplace('".$id."');\" value=\"REPLACE\">";
+	$html .= " <input class=\"edit\" type=\"button\" onclick=\"frReplaceAll('".$id."');\" value=\"REPLACE ALL\">";
+	if($close_button) $html .= " <input class=\"edit\" type=\"button\" onclick=\"togglesearch();\" value=\"CLOSE\">";
+	$html .= "</span>";
+	$html .= " <span id=\"".$id."_msg\" class=\"green-text\"></span>";
+	$html .= "</p>";
+	return $html;
+	}
+
 function refresh_button($url = '',$parent_url = '',$check_saved = FALSE) {
 	// 2026-11-29 REFRESH THIS PAGE, e.g. after the AI agent changed a file. Reloads $url (the address of the page if ''), never sending a form again.
 	// $parent_url: page loaded first in the background, which rebuilds from the file the temporary copy shown by this page (tonality.php for scale.php, objects.php for prototype.php)
@@ -5802,18 +5898,10 @@ function deleteDirectory($dir,$level) {
 	return;
 	}
 
-function find_replace_form() {
-	global $url_this_page;
+function find_replace_form($textarea_id = "textArea") {
+	// 2026-12-05 Hidden box (id "search", shown by the SEARCH & REPLACE button, see togglesearch()) with the find/replace bar of find_replace_box(), working in the browser. It replaced a form sending the text to the server for a replacement - by Claude
 	echo "<div id=\"search\">";
-	echo "<label for=\"find\">Search for: </label>";
-	echo "<input type=\"text\" name=\"find\" id=\"find\">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-	echo "<label for=\"regex\">Check for regular expression:</label>";
-	echo "<input type=\"checkbox\" name=\"regex\" id=\"regex\">";
-	echo "</p>";
-	echo "<p>";
-	echo "<label for=\"replace\">and replace it with: </label>";
-	echo "<input type=\"text\" name=\"replace\" id=\"replace\">&nbsp;&nbsp;&nbsp;<button class=\"produce\" type=\"submit\" formaction=\"".$url_this_page."#saveButton\" name=\"action\" value=\"replace\" onclick=\"clearsave()\">Search and Replace (all)</button>";
-	echo "&nbsp;<input class=\"edit\" type=\"submit\" name=\"cancel\" value=\"CANCEL\">";
+	echo find_replace_box($textarea_id,TRUE);
 	echo "</div>";
 	return;
 	}
@@ -6116,28 +6204,6 @@ function undo_upload_project() {
 		else $undo_message = "<p>👉 The previous version has been restored&nbsp;😀</p>";
 		}
 	return $undo_message;
-	}
-
-function do_replace($content) {
-	if(isset($_POST['replace'])) {
-		$text = $_POST['thistext'] ?? '';
-		$find = $_POST['find'] ?? '';
-		$replace = $_POST['replace'] ?? '';
-		$useRegex = isset($_POST['regex']);
-		if($find == '') return $content;;
-		if(!$useRegex) {
-			// Standard replace (case-sensitive)
-			$content = str_replace($find,$replace,$text);
-			echo "<p>Text = “<span class=\"green-text\">".$find."</span>” replaced by “<span class=\"green-text\">".$replace."</span>”&nbsp;<span class=\"red-text\"> ➡ Don't forget to save!</span></p>";
-			}
-		else {
-			// Replace using regex
-			$pattern = '/'.$find.'/';
-			$content = preg_replace($pattern,$replace,$text);
-			echo "<p>Pattern = <span class=\"green-text\">".$pattern."</span> should be replaced by <span class=\"green-text\">".$replace."</span><span class=\"red-text\"> ➡ Don't forget to save!</span></p>";
-			}
-		}
-	return $content;
 	}
 
 function set_output_folder($output_folder) {
