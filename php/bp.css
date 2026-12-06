@@ -587,3 +587,15 @@ body.light-mode .myswitch {
 #refresh {
     animation: flash 2s infinite; /* Animation name, duration, and repeat */
     }
+/* 2026-12-06 Alerts of saved_alert() ("Saved ... file…"): fixed at the top right of the window, so that they are seen even when the page was scrolled down before Command-S - by Claude */
+.saved-alert {
+	position: fixed;
+	top: 10px;
+	right: 20px;
+	z-index: 1001;
+	color: red;
+	background-color: white;
+	padding: 6px 10px;
+	border-radius: 6px;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+	}

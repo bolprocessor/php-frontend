@@ -26,7 +26,7 @@ save_settings("last_name",$filename);
 if(isset($_POST['savethisfile'])) {
 	$content = $_POST['thistext'];
 	if(trim($content) <> '') {
-		echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;Saved “".$this_file."” file…</span>";
+		echo saved_file_alert($this_file);
 		$handle = fopen($this_file,"w");
 		$file_header = $top_header."\n// MIDI interaction file saved as \"".$filename."\". Date: ".gmdate('Y-m-d H:i:s')." GMT";
 		fwrite($handle,$file_header."\n");

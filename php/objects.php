@@ -191,7 +191,7 @@ if(isset($_POST['savethisfile']) OR isset($_POST['create_object']) OR isset($_PO
 			}
 		}			
 	if(!$bad) {
-		echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;Saved “".$filename."” file…</span>";
+		echo saved_file_alert($filename);
 		$result = SaveObjectPrototypes(FALSE,$dir,$filename,$temp_folder,TRUE);
 		if($result === "error") echo "<p class=\"red-text\">➡ CANNOT SAVE: the data of a prototype could not be converted (see the PHP error log). The file was not changed.</p>";
 		}

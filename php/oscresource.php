@@ -44,7 +44,7 @@ if(isset($_POST['savethisfile']) AND $is_text AND isset($_POST['thistext'])) {
 	if(file_put_contents($this_file,$content) === FALSE) echo "<p><span class=\"red-text\">➡ ‘".htmlspecialchars($filename)."’ could not be saved</span></p>";
 	else {
 		@chmod($this_file,$permissions);
-		echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">Saved “".htmlspecialchars($filename)."” file…</span>";
+		echo saved_file_alert(htmlspecialchars($filename));
 		}
 	}
 

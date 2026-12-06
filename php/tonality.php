@@ -360,7 +360,7 @@ if($need_to_save OR isset($_POST['savealldata']) OR file_exists($dir_scales."_ch
 		else $warn_not_empty = SaveTonality(FALSE,$dir,$filename,$temp_folder,TRUE);
 		}
 	else {
-		echo "<p id=\"timespan\"><span class=\"red-text\">Saving file:</span> <span class=\"green-text\">".$filename."</span></p>";
+		echo saved_alert("Saving file: <span class=\"green-text\">".$filename."</span>");
 		$warn_not_empty = SaveTonality(FALSE,$dir,$filename,$temp_folder,TRUE);
 	//	sleep(1);
 		}

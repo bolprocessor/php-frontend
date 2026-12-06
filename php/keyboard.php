@@ -33,7 +33,7 @@ if(isset($_POST["copy_from_file"])AND isset($_POST["kbfile"])AND is_file($_POST[
 	}
 
 if(isset($_POST['savethisfile']) AND isset($_POST['mapping'])) {
-	echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;Saved “".$this_file."” file…</span>";
+	echo saved_file_alert($this_file);
     if(isset($_POST['add_space'])) $add_space = TRUE;
     $mapping = $_POST['mapping'];
     foreach($mapping AS $key => $thisword) {

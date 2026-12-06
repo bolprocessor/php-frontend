@@ -61,7 +61,7 @@ if(isset($_POST['addinstruction'])) {
 	
 if($need_to_save OR isset($_POST['savethisfile']) OR isset($_POST['checkscript']) OR isset($_POST['addinstruction'])) {
 	if(isset($_POST['savethisfile']))
-		echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;Saved “".$this_file."” file…</span>";
+		echo saved_file_alert($this_file);
 	$content = $_POST['thistext'];
 
 	$content = recode_entities($content);

@@ -45,7 +45,7 @@ if(isset($_POST['savethisfile'])) {
 	fwrite($handle,$content);
 	fclose($handle);
 	chmod($this_file,$permissions);
-	echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">Saved “".$this_file."” file…</span>";
+	echo saved_file_alert($this_file);
 	}
 
 try_create_new_file($this_file,$filename);

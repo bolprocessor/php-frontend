@@ -1415,12 +1415,12 @@ if(isset($_POST['set_python_file']) AND isset($_POST['new_python_file'])) {
 $refresh_file = $temp_dir."trace_".my_session_id()."_".$filename."_midiport_refresh";
 if(isset($_POST['savemidiport'])) {
 	save_midiressources($filename,TRUE);
-	$save_warning = "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;…&nbsp;Saved “".$filename."_midiport” file…</span>";
+	$save_warning = saved_file_alert($filename."_midiport");
 	@unlink($refresh_file);
 	}
 
 if($need_to_save OR isset($_POST['savethisfile'])) {
-	$save_warning = "<p id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">Saved ‘".$filename."’file…</p>";
+	$save_warning = saved_file_alert($filename);
 	if(isset($_POST['thistext'])) $content = $_POST['thistext'];
 	$file_format = $default_output_format;
 	if(isset($data_file_format[$filename])) $file_format = $data_file_format[$filename];

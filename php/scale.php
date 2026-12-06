@@ -832,7 +832,7 @@ if(isset($_POST['interpolate'])) {
 
 $message = '';
 if(isset($_POST['savethisfile']) OR isset($_POST['fixkeynumbers']) OR isset($_POST['interpolate']) OR isset($_POST['modifynote']) OR isset($_POST['alignscale'])  OR isset($_POST['adjustscale']) OR isset($_POST['create_meantone']) OR isset($_POST['equalize']) OR isset($_POST['add_fifths_up']) OR isset($_POST['add_fifths_down']) OR isset($_POST['modifynames']) OR isset($_POST['use_convention']) OR isset($_POST['resetbase'])) {
-	$message = "<br /><span id=\"timespan\"><span class=\"red-text\">... Saving this scale ...</span></span>";
+	$message = saved_alert("Saving this scale…");
 	if(isset($_POST['syntonic_comma'])) $syntonic_comma = $_POST['syntonic_comma'];
 	if(isset($_POST['convention'])) $convention = $_POST['convention'];
 	if(isset($_POST['new_convention'])) $new_convention = $_POST['new_convention'];

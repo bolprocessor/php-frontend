@@ -34,7 +34,7 @@ $file_header = $top_header."\n// Weights file saved from ‘".$grammar_file."’
 if(isset($_POST['savethisfile'])) {
 	$content = file_get_contents($temp_weights_file);
 	if(trim($content) <> '') {
-		echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;Saved “".$this_file."” file…</span>";
+		echo saved_file_alert($this_file);
 		$handle = @fopen($this_file,"w");
 		if($handle) {
 			fwrite($handle,$file_header."\n");
@@ -50,7 +50,7 @@ if(isset($_POST['savethisfile'])) {
 	}
 
 if(isset($_POST['resetthisfile_127']) OR isset($_POST['resetthisfile_0'])) {
-	echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;Resetted “".$this_file."” file…</span>";
+	echo saved_alert("Resetted “".$this_file."” file…");
 	$json = $_POST['apply_these_weights'];
 	$weight_table = json_decode($json,true);
 	if(isset($_POST['resetthisfile_127'])) $new_weight = "127";
@@ -105,7 +105,7 @@ if($content <> '' AND isset($_POST['save_these_weights'])) {
 	$new_name = str_replace("-wg.",'',$new_name);
 	$new_name = good_name("wg",$new_name,"prefix");
 	if($new_name <> '') {
-		echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;Saving to “".$new_name."” file…</span>";
+		echo saved_alert("Saving to “".$new_name."” file…");
 		$file_path = $dir.$new_name;
 		$new_content = $file_header."\n";
 		$new_content .= $content;

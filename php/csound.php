@@ -282,7 +282,7 @@ if(isset($_POST['copy_this_instrument'])) {
 
 $lock2 = $dir.$filename."_lock2";
 if($need_to_save OR isset($_POST['savealldata']) OR isset($_POST['delete_instrument']) OR isset($_POST['restore']) OR isset($_POST['create_instrument'])) {
-		echo "<p id=\"timespan\"><span class=\"red-text\">Saving file:</span> <span class=\"green-text\">".$filename."</span></p>";
+		echo saved_alert("Saving file: <span class=\"green-text\">".$filename."</span>");
 		$warn_not_empty = SaveCsoundInstruments(FALSE,$dir,$filename,$temp_folder,TRUE);
 		if($warn_not_empty === "error") echo "<p class=\"red-text\">➡ The data of this page could not be converted. The file was not changed.</p>";
 		if(!is_bool($warn_not_empty)) $warn_not_empty = FALSE; // "locked", "missing"

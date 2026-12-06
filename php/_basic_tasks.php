@@ -5,15 +5,6 @@
 ini_set('serialize_precision','-1');
 ini_set('precision','14');
 
-/* if(strtoupper(substr(PHP_OS,0,3)) === 'WIN' && isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] === 'localhost') {
-	// This avoids slowing down access on Windows machines
-    header(
-        'Location: http://127.0.0.1' . $_SERVER['REQUEST_URI'],
-        true,
-        302
-    	);
-    exit;	
-	} */
 // 2026-11-22 The session is started before "<!DOCTYPE html>" is sent, otherwise session_start() fails when output_buffering is off, as in the standalone application (PHP Desktop) - by Claude
 session_start();
 echo "<!DOCTYPE html>\n";
@@ -1214,6 +1205,15 @@ JS;
 	$html .= " <span id=\"".$id."_msg\" class=\"green-text\"></span>";
 	$html .= "</p>";
 	return $html;
+	}
+
+// 2026-12-06 Floating alert such as “Saved “-gr.NAME” file…”, fixed at the top right of the window (class saved-alert in bp.css), so that it is seen even when the page was scrolled down before Command-S. Id "timespan" makes it fade out after 3 seconds (_header.php). $text is HTML - by Claude
+function saved_alert($text) {
+	return "<span id=\"timespan\" class=\"saved-alert\">".$text."</span>";
+	}
+
+function saved_file_alert($file) {
+	return saved_alert("Saved “".$file."” file…");
 	}
 
 function refresh_button($url = '',$parent_url = '',$check_saved = FALSE) {

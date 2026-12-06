@@ -54,7 +54,7 @@ echo "<p>This parameter belongs to <big>_ins(".$instrument_index.") “<span cla
 
 if(isset($_POST['saveparameter'])) {
 //	echo "parameter_name = ".$parameter_name."<br />";
-	echo "<p id=\"timespan\"><span class=\"red-text\">Saving this parameter…</span>";
+	echo saved_alert("Saving this parameter…");
 	$parameter_file = $folder_this_instrument.SLASH.$parameter_name.".txt";
 	$handle = fopen($parameter_file,"w");
 //	$handle = fopen("essai.txt","w");

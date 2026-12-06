@@ -23,7 +23,7 @@ echo "<h2>Glossary “".$filename."”</h2>";
 save_settings("last_name",$filename);
 
 if(isset($_POST['savethisfile'])) {
-	echo "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;Saved “".$this_file."” file…</span>";
+	echo saved_file_alert($this_file);
 	$content = $_POST['thistext'];
 	$handle = fopen($this_file,"w");
 	$file_header = $top_header."\n// Glossary file saved as \"".$filename."\". Date: ".gmdate('Y-m-d H:i:s')." GMT";

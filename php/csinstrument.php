@@ -162,8 +162,7 @@ if(isset($_POST['restore'])) {
 
 if(isset($_POST['saveinstrument'])) {
 	$csfilename = $_POST['csfilename'];
-	echo "<p id=\"timespan\"><span class=\"red-text\">Saving this instrument…</span>";
-	echo $instrument_file."<br />";
+	echo saved_alert("Saving this instrument…");
 	$handle = fopen($instrument_file,"w");
 	$file_header = $top_header."\n// Csound instrument saved as \"".$instrument_name."\". Date: ".gmdate('Y-m-d H:i:s');
 	fwrite($handle,$file_header."\n");

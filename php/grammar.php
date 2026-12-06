@@ -177,7 +177,7 @@ if(isset($_GET['newsettings']) AND $_GET['newsettings'] <> '') {
 $refresh_file = $temp_dir."trace_".my_session_id()."_".$filename."_midiport_refresh";
 if(isset($_POST['savemidiport'])) {
 	save_midiressources($filename,TRUE);
-	$save_warning = "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;…&nbsp;Saved “".$filename."_midiport” file…</span>";
+	$save_warning = saved_file_alert($filename."_midiport");
 	@unlink($refresh_file);
 	}
 
@@ -188,7 +188,7 @@ if(isset($_POST['new_file_format'])) {
 	}
 save_settings2("grammar_file_format",$filename,$file_format); // To _settings.php
 if($need_to_save OR isset($_POST['savethisfile']) OR isset($_POST['compilegrammar'])) {
-	if(isset($_POST['savethisfile'])) $save_warning = "<span id=\"timespan\" style=\"color:red; float:right; background-color:white; padding:6px; border-radius:6px;\">&nbsp;…&nbsp;Saved “".$filename."” file…</span>";
+	if(isset($_POST['savethisfile'])) $save_warning = saved_file_alert($filename);
 	$content = $_POST['thistext'];
 	if(isset($_POST['alphabet_file'])) $alphabet_file = $_POST['alphabet_file'];
 	else $alphabet_file = '';
@@ -1033,7 +1033,7 @@ $recoded_expression = '';
 if(isset($_POST['saveexpression'])) {
 	$expression = recode_entities($expression);
 	$recoded_expression = recode_tags($expression);
-	if($expression <> '') echo "<p id=\"timespan\"><span class=\"red-text\">➡ Saving:</span> <span class=\"green-text\"><big>".$recoded_expression."</big></span></p>";
+	if($expression <> '') echo saved_alert("Saving: <span class=\"green-text\"><big>".$recoded_expression."</big></span>");
 	$handle = fopen($data_expression,"w");
 	fwrite($handle,$recoded_expression."\n");
 	fclose($handle);

@@ -99,7 +99,7 @@ if(isset($_POST['changestatus'])) {
 	if(isset($_POST['addtrack'])) $timebase_data['tracks'][] = tb_new_track();
 	$file_header = $top_header."\n// Time base file saved as \"".$filename."\". Date: ".gmdate('Y-m-d H:i:s')." GMT";
 	file_put_contents($this_file,tb_data_to_json($file_header,$timebase_data));
-	if(isset($_POST['savealldata'])) echo "<p id=\"timespan\"><span class=\"red-text\">Saving file:</span> <span class=\"green-text\">".$filename."</span></p>"; // 2026-11-26 As on csound.php - by Claude
+	if(isset($_POST['savealldata'])) echo saved_alert("Saving file: <span class=\"green-text\">".$filename."</span>"); // 2026-11-26 As on csound.php - by Claude
 	}
 try_create_new_file($this_file,$filename);
 // A file in the former line format is converted when it is opened (the original is copied to the trash as NAME_old_format)

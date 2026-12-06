@@ -136,7 +136,7 @@ if(isset($_POST['savecsound'])) {
 
 if(isset($_POST['savethisprototype']) OR isset($_POST['suppress_pressure']) OR isset($_POST['suppress_pitchbend']) OR isset($_POST['suppress_polyphonic_pressure']) OR isset($_POST['suppress_volume']) OR isset($_POST['suppress_modulation']) OR isset($_POST['suppress_panoramic']) OR isset($_POST['suppress_program']) OR isset($_POST['adjust_duration']) OR isset($_POST['adjust_beats']) OR isset($_POST['adjust_duration']) OR isset($_POST['silence_before']) OR isset($_POST['silence_after']) OR isset($_POST['add_allnotes_off']) OR isset($_POST['suppress_allnotes_off']) OR isset($_POST['quantize_NoteOn']) OR isset($_POST['delete_midi']) OR isset($_POST['cancel'])) {
 	// if($test) echo "<br />object_file = ".$object_file."<br />";
-	echo "<span id=\"timespan\">&nbsp;&nbsp;<span class=\"red-text\">➡ Saving this file...</span></span>";
+	echo saved_alert("Saving this file…");
 	$prototype_file = $object_file;
 	$handle = fopen($prototype_file,"w");
 	$source_file = $_POST['source_file'];

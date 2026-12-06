@@ -35,8 +35,7 @@ if(isset($_POST['saveparameters'])) {
 	$file_path = $temp_dir.$tracelive_folder.SLASH."_saved_settings";
 	file_put_contents($file_path,$dir.$filename);
 	@chmod($file_path,$permissions);
-	$saved_warning_top = "<p id=\"timespan2\"><span class=\"red-text\">➡</span> Saved parameters… <span class=\"red-text\">Don't forget to save again related grammar or data!</span></p>";
-	$saved_warning_bottom = "<p id=\"timespan3\"><span class=\"red-text\">➡</span> Saved parameters… <span class=\"red-text\">Don't forget to save again related grammar or data!</span></p>";
+	$saved_warning_top = saved_alert("Saved parameters… Don't forget to save again related grammar or data!");
 	echo $saved_warning_top;
 	$settings = array();
 	$file_header = $top_header."\n// Settings file saved as \"".$filename."\". Date: ".gmdate('Y-m-d H:i:s'." GMT");
