@@ -99,6 +99,8 @@ else {
 	$timebase_path = urldecode($_GET['timebase'] ?? ''); // 2026-11-25 Time base: ticks superposed to the performance in MIDI files and real-time MIDI
 	if($timebase_path <> '' AND file_exists($timebase_path)) convert_timebase_to_json($timebase_path,$dir_trash_folder); // A file in the former line format is converted, as when it is opened (timebase.php)
 	$weights_path = $_GET['weights'] ?? '';
+	$glossary_path = urldecode($_GET['glossary'] ?? ''); // 2026-12-06 Glossary ("-gl"): definitions of variables replaced when items are played (Glossary.c)
+	if($glossary_path <> '' AND !file_exists($glossary_path)) $glossary_path = '';
 	$interaction_path = urldecode($_GET['interaction'] ?? ''); // 2026-12-04 Interaction file ("-in"): tasks assigned to MIDI messages received in real time
 	$note_convention = $_GET['note_convention'] ?? '';
 	$alphabet_path = urldecode($_GET['alphabet'] ?? '');
@@ -215,7 +217,7 @@ else {
 	if($output <> '') @unlink($output);
 
 	$command = $application_path.$console." ".$instruction;
-	$input_files = ["-se" => $settings_path, "-da" => $data_path, "-gr" => $grammar_path, "-al" => $alphabet_path, "-wg" => $weights_path, "-so" => $objects_path, "-tb" => $timebase_path];
+	$input_files = ["-se" => $settings_path, "-da" => $data_path, "-gr" => $grammar_path, "-al" => $alphabet_path, "-wg" => $weights_path, "-so" => $objects_path, "-tb" => $timebase_path, "-gl" => $glossary_path];
 	foreach($input_files as $option => $path)
 		if($path <> '') $command .= " ".$option." ".quote_if_spaces($path);
 	if($note_convention <> '') $command .= " --".$note_convention;

@@ -589,6 +589,10 @@ if($timebase_file <> '') {
 		if(!play_ticks("grammar",$filename)) $link_produce .= "&mute_ticks=1"; // 2026-11-25 "Play ticks" unchecked
 		}
 	}
+if($glossary_file <> '') { // 2026-12-06 Glossary: definitions of variables, replaced when items are played (produce.php)
+	if(!file_exists($dir.$glossary_file)) echo "<p>⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$glossary_file."’</span> was not found: the variables it defines will not be played</p>";
+	else $link_produce .= "&glossary=".urlencode($dir.$glossary_file);
+	}
 if($interaction_file <> '') { // 2026-12-04 Interaction file, used in real time with a MIDI input (produce.php)
 	if(!file_exists($dir.$interaction_file)) echo "<p>⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> was not found: MIDI interactions will be ignored</p>";
 	else $link_produce .= "&interaction=".urlencode($dir.$interaction_file);
@@ -999,6 +1003,7 @@ if($timebase_file <> '' AND file_exists(timebase_dir($dir).$timebase_file)) {
 	if(!play_ticks("grammar",$filename)) $link_produce .= "&mute_ticks=1"; // "Play ticks" unchecked
 	}
 if($interaction_file <> '' AND file_exists($dir.$interaction_file)) $link_produce .= "&interaction=".urlencode($dir.$interaction_file); // 2026-12-04 Interaction file
+if($glossary_file <> '' AND file_exists($dir.$glossary_file)) $link_produce .= "&glossary=".urlencode($dir.$glossary_file); // 2026-12-06 Glossary
 if($csound_file <> '') $link_produce .= "&csound_file=".urlencode($csound_file);
 if($csound_file <> '' AND $file_format == "osc" AND !oscrt_csound_wanted("grammar",$filename)) $link_produce .= "&osc_csound=0"; // 2026-11-29 "Sounds with real-time Csound" unchecked
 if($sc_file <> '' AND file_exists(resource_path("supercollider",$sc_file))) $link_produce .= "&sc_file=".urlencode($sc_file);

@@ -1776,6 +1776,10 @@ if($timebase_file <> '') {
 		if(!play_ticks("data",$filename)) $link_options .= "&mute_ticks=1"; // 2026-11-25 "Play ticks" unchecked
 		}
 	}
+if($glossary_file <> '') { // 2026-12-06 Glossary: definitions of variables, replaced when items are played (produce.php)
+	if(!file_exists($dir.$glossary_file)) echo "<p>⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$glossary_file."’</span> was not found: the variables it defines will not be played</p>";
+	else $link_options .= "&glossary=".urlencode($dir.$glossary_file);
+	}
 if($interaction_file <> '') { // 2026-12-04 Interaction file, used in real time with a MIDI input (produce.php)
 	if(!file_exists($dir.$interaction_file)) echo "<p>⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> was not found: MIDI interactions will be ignored</p>";
 	else $link_options .= "&interaction=".urlencode($dir.$interaction_file);
