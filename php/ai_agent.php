@@ -83,6 +83,7 @@ if($project <> '' OR $no_project) {
 		else if(preg_match("/^-(cs|sc)\.|\.bpcs$/",$name)) $examples = "“Explain the instruments of this file”<br />“Which projects use these instruments?”<br />“Add a parameter for the brightness of the sound”";
 		else if(preg_match("/^-so\.|\.bpso$/",$name)) $examples = "“Explain these sound-object prototypes”<br />“Make this object shorter”<br />“Which projects use these objects?”";
 		else if(preg_match("/^-to\.|\.bpto$/",$name)) $examples = "“Explain the scales of this file”<br />“Add a scale of just intonation in D”<br />“Which projects use these scales?”";
+		else if(preg_match("/^-gl\.|\.bpgl$/",$name)) $examples = "“Explain this glossary”<br />“Add names for the sounds of my drum machine”<br />“Which projects use this glossary?”"; // 2026-12-06
 		else if(preg_match("/^-da\.|\.bpda$/",$name)) $examples = "“Explain how this data works”";
 		else $examples = "“Explain how this grammar works”<br />“Make the ending fade out”<br />“Add a flute part”<br />“Why does it play nothing?”";
 		if($project <> '') echo "<p>Type your request in your own words, then click START. For example:<br />".$examples."</p>";

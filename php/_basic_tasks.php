@@ -8708,7 +8708,8 @@ function save($this_file,$filename,$top_header,$save_content) {
 			}
 		$handle = @fopen($this_file,"w");
 		if($handle) {
-			$file_header = $top_header."\n// Data saved as \"".$filename."\". Date: ".gmdate('Y-m-d H:i:s');
+			$kind_saved = (str_starts_with($filename,"-gr.") OR str_ends_with($filename,".bpgr")) ? "Grammar" : "Data"; // 2026-12-06 Grammars were saved as "Data"
+			$file_header = $top_header."\n// ".$kind_saved." saved as \"".$filename."\". Date: ".gmdate('Y-m-d H:i:s');
 			fwrite($handle, $file_header."\n");
 			$save_content = cut_linefeeds_in_remarks($save_content); // 2026-04-23
 			$save_content = add_linefeeds_after_remarks($save_content); // 2026-04-23
