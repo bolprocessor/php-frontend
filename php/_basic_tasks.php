@@ -4919,6 +4919,8 @@ function display_console_state() {
 		}
 	 else {
 		echo "Bol Processor is not yet installed or not responding&nbsp;😣<br />";
+		// 2026-12-06 Windows: an antivirus may have removed "bp.exe" or "libcurl-x64.dll" - by Claude
+		if(windows_system()) echo windows_console_problem();
 		if(check_installation()) {
 //			$link = "compile.php";
 			$link = "compile.php?keepalive=1";
@@ -4926,6 +4928,8 @@ function display_console_state() {
 			if(!check_gcc())
 				if(windows_system()) echo "👉&nbsp;&nbsp;However, ‘gcc’ is not responding.<br />You first need to <a class=\"linkdotted\" target=\"_blank\" href=\"https://bolprocessor.org/install-mingw/\">install and set up MinGW</a>.";
 				else echo "👉&nbsp;&nbsp;However, ‘gcc’ is not responding. You will get it with <a class=\"linkdotted\" target=\"_blanl\" href=\"https://apps.apple.com/us/app/xcode/id497799835\">Xcode</a>.";
+			else if(windows_system() AND !windows_curl_ready())
+				echo "👉&nbsp;&nbsp;However, curl is not installed in ‘<span class=\"green-text\">".WINDOWS_CURL_DIR."</span>’.<br />You first need to <a class=\"linkdotted\" target=\"_blank\" href=\"".WINDOWS_INSTALL_PAGE."#curl\">install curl</a>.";
 			else echo "👉&nbsp;&nbsp;<a onclick=\"window.open('".nice_url($link)."','trace','width=800,height=800'); return false;\"  href=\"".nice_url($link)."\">Click to run the compiler</a>, then <a href=\"".$url_this_page."\">reload this page</a>.";
 			}
 		else
@@ -5006,6 +5010,41 @@ function check_gcc() {
 	exec($command,$table,$status);
 	if($status == 0) return TRUE;
 	else return FALSE;
+	}
+
+// 2026-12-06 Windows: the Makefile compiles "bp.exe" with the curl of WINDOWS_CURL_DIR (headers in "include", library in "lib"),
+// and "bp.exe" needs "libcurl-x64.dll" to start, placed next to it by the installer - by Claude
+define('WINDOWS_CURL_DIR',"C:\\curl");
+define('WINDOWS_CURL_DLL',"libcurl-x64.dll");
+define('WINDOWS_INSTALL_PAGE',"https://bolprocessor.org/quick-install-windows/");
+
+function windows_curl_ready() {
+	// TRUE if the Makefile will find curl to compile "bp.exe"
+	$dir = WINDOWS_CURL_DIR;
+	if(!file_exists($dir."\\include\\curl\\curl.h")) return FALSE;
+	return file_exists($dir."\\lib\\".WINDOWS_CURL_DLL) OR file_exists($dir."\\lib\\libcurl.dll.a");
+	}
+
+function windows_curl_dll_found() {
+	// TRUE if Windows can find "libcurl-x64.dll" when starting "bp.exe": in its folder, or in a folder of the PATH
+	global $bp_application_path;
+	if(file_exists($bp_application_path.WINDOWS_CURL_DLL)) return TRUE;
+	foreach(explode(PATH_SEPARATOR,(string)getenv("PATH")) as $folder) {
+		$folder = trim($folder," \"");
+		if($folder <> '' AND file_exists(rtrim($folder,"\\/")."\\".WINDOWS_CURL_DLL)) return TRUE;
+		}
+	return FALSE;
+	}
+
+function windows_console_problem() {
+	// Windows: explains why "bp.exe" is not responding when the reason can be guessed. Returns HTML.
+	global $bp_application_path, $console;
+	$page = WINDOWS_INSTALL_PAGE."#antivirus";
+	if(!file_exists($bp_application_path.$console))
+		return "👉&nbsp;&nbsp;‘<span class=\"green-text\">".$console."</span>’ is missing. If your antivirus (e.g. <i>Windows Defender</i>) removed it,<br />restore it from the <i>Protection history</i> of <i>Windows Security</i>: <a class=\"linkdotted\" target=\"_blank\" href=\"".$page."\">see how</a>,<br />or run the installer again.<br />";
+	if(!windows_curl_dll_found())
+		return "👉&nbsp;&nbsp;‘<span class=\"green-text\">".WINDOWS_CURL_DLL."</span>’, which ‘".$console."’ needs, is missing.<br />Run the installer again, or restore it if your antivirus removed it: <a class=\"linkdotted\" target=\"_blank\" href=\"".$page."\">see how</a>.<br />";
+	return "👉&nbsp;&nbsp;If your antivirus (e.g. <i>Windows Defender</i>) blocks ‘<span class=\"green-text\">".$console."</span>’: <a class=\"linkdotted\" target=\"_blank\" href=\"".$page."\">see what to do</a>.<br />";
 	}
 
 function link_to_tonality() {

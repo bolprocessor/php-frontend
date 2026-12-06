@@ -20,7 +20,13 @@ echo "<p style=\"text-align:center; width:90%;\">System = ".$user_os."</p>";
 if(!file_exists($bp_application_path."source")) {
 	echo "<p>The ‘source’ folder is missing or misplaced. Follow instructions on page bolprocessor.org/check-bp3/ and check your installation!</p>";
 	echo "<p><a href=\"index.php\">Return to Bol Processor home page</a></p>";
-	die(); 
+	die();
+	}
+// 2026-12-06 Windows: without curl in C:\curl the compilation can only fail, and "bp.exe" would be deleted for nothing - by Claude
+if(windows_system() AND !windows_curl_ready()) {
+	echo "<p style=\"text-align:center; width:90%;\">Curl is not installed in ‘<span class=\"green-text\">".WINDOWS_CURL_DIR."</span>’, so ‘".$console."’ can't be compiled.<br />👉&nbsp;&nbsp;Install it following the instructions on <a target=\"_blank\" class=\"linkdotted\" href=\"".WINDOWS_INSTALL_PAGE."#curl\">this page</a>.</p>";
+	echo "<p style=\"text-align:center; width:90%;\"><a href=\"#\" onclick=\"window.close(); return false;\">Click to close this page</a></p>";
+	die();
 	}
 echo "<p style=\"text-align:center; width:90%;\">Wait before closing this page…</p>";
 if(file_exists($bp_application_path.$console)) @unlink($bp_application_path.$console);
@@ -80,6 +86,18 @@ if($return_var <> 0) {
 	}
 else {
 	echo "<p style=\"text-align:center;  width:90%;\"><big>😀&nbsp;&nbsp;Compilation of ‘<span class=\"green-text\">".$console."</span>’ worked!&nbsp;&nbsp;😀</big></p>";
+	// 2026-12-06 Windows: "bp.exe" needs "libcurl-x64.dll" to start; take it from curl if Windows can't find it - by Claude
+	if(windows_system()) {
+		chdir($old_dir);
+		if(!windows_curl_dll_found()) {
+			$dll_source = WINDOWS_CURL_DIR."\\bin\\".WINDOWS_CURL_DLL;
+			if(!file_exists($dll_source)) $dll_source = WINDOWS_CURL_DIR."\\lib\\".WINDOWS_CURL_DLL;
+			if(file_exists($dll_source) AND @copy($dll_source,$bp_application_path.WINDOWS_CURL_DLL))
+				echo "<p style=\"text-align:center; width:90%;\">‘".WINDOWS_CURL_DLL."’ was copied next to ‘".$console."’.</p>";
+			else
+				echo "<p style=\"text-align:center; width:90%; color:red;\">‘".$console."’ needs ‘".WINDOWS_CURL_DLL."’, which was not found. Run the installer again, or copy it from the ‘bin’ folder of curl to the ‘bolprocessor’ folder.</p>";
+			}
+		}
 	}
 echo "<script>";
 echo "var element = document.getElementById('refresh');
