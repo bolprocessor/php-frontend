@@ -18,7 +18,7 @@ TIMEPATTERNS:
 t1=1/1 t2=3/2 t3=4/3 t4=1/2
 ```
 
-- The first lines name the files the grammar needs, one per line: settings `-se.NAME`, alphabet `-al.NAME`, prototypes `-so.NAME`, tonality `-to.NAME`, instruments `-cs.NAME` or `-sc.NAME`, time base `-tb.NAME`, Python program for real-time OSC `-py.NAME` (files.md).
+- The first lines name the files the grammar needs, one per line: settings `-se.NAME`, alphabet `-al.NAME`, prototypes `-so.NAME`, tonality `-to.NAME`, instruments `-cs.NAME` or `-sc.NAME`, time base `-tb.NAME`, glossary `-gl.NAME` (Glossaries below), Python program for real-time OSC `-py.NAME` (files.md).
 - The grammar is divided into **subgrammars**, separated by a line of dashes (`-----`). They are applied in order: when no rule of a subgrammar applies any more, the next one starts.
 - Each subgrammar starts with its **mode** (`RND`, `ORD`...; `RND` if none), possibly followed by procedures such as `_mm(120)` or `_smooth`.
 - Each rule is labelled `gram#i[j]`: rule j of subgrammar i. Write the labels (the console accepts rules without them, but every example has them, and errors are reported with them).
@@ -158,6 +158,25 @@ See https://bolprocessor.org/grammar-control/.
 `TIMEPATTERNS:` defines durations as ratios, used in smooth time: `t1=1/1 t2=3/2 t3=4/3 t4=1/2`, placed in the first field of a polymetric expression (`{10, t1 t2, Part1 Part2}`). See https://bolprocessor.org/time-patterns-smooth-time/.
 
 `TEMPLATES:` lists the structures of the items a grammar can produce. It is created by the "Produce templates" action and used to analyse items.
+
+## Glossaries
+
+A glossary (`-gl` file, in the folder of the project) names instructions or notes that depend on the sound system. A grammar or data with a line `-gl.NAME` on top may write these names as variables; each is replaced by its definition when the item is played. `../ctests/-gl.GeneralMIDI` names the instruments of General MIDI (`Violin --> _script(MIDI program 41)`, `Flute`, `AcousticGrandPiano`...) and its drum sounds (`BassDrum1 --> key#36`, `AcousticSnare --> key#38`, `ClosedHiHat --> key#42`...); read it for the exact names. Example (`-da.checkControls` uses it):
+
+```
+-gl.GeneralMIDI
+
+Violin -- C4 D4 E4 Flute F4 G4 A4
+
+_chan(10) {BassDrum1 - AcousticSnare -, ClosedHiHat ClosedHiHat ClosedHiHat ClosedHiHat}
+```
+
+- One definition per line: `X --> definition` or `Define X definition`, X being a single variable (uppercase first letter), optionally preceded by a label `[41]`. A definition is written like an item, and may use other variables of the glossary, but not itself, even through others.
+- `Note convention = English|French|Indian|key numbers` applies to the definitions after it only; `//` lines are comments.
+- A variable takes the duration of its definition: `Violin` (a `_script()`) takes no time, so `Violin -- C4` starts C4 after two beats of silence; `BassDrum1` takes one beat, like a note. General MIDI drums sound on channel 10 (`_chan(10)`).
+- The glossary is applied after the grammar, to the variables left in the item; the output text keeps their names, so check the MIDI file (`bptest.sh --notes`) to hear the result.
+- Errors (a variable defined twice, a left argument that is not a single variable, an empty definition, a definition referring to itself) are reported with `=>`, and nothing is played until they are fixed.
+- A new glossary: write it in the folder of the project under a name that overwrites no file, e.g. `-gl.MySounds`, and name it on top of the project. Program changes are sent on the current channel (`_chan()`), default 1.
 
 ## Items produced
 

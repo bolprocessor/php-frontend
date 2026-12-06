@@ -22,7 +22,7 @@
 #   BASE.scrt   (--scrt) the same for SuperCollider
 # then prints a report. Exit code: 0 if everything compiled and produced notes, 1 otherwise.
 #
-# The resource files named in the header of the project (-se, -al, -so, -to, -cs, -sc, -tb) are looked
+# The resource files named in the header of the project (-se, -al, -so, -to, -cs, -sc, -tb, -gl) are looked
 # for in the folder of the project, the top folder of its workspace, then the resource folders (the
 # user's "_private" folder first). A line -py.NAME (Python program for real-time OSC) is ignored.
 #
@@ -94,7 +94,7 @@ find_resource() {
   done
 }
 
-ARGS=(); CSFILE=""; SCFILE=""; MISSING=()
+ARGS=(); CSFILE=""; SCFILE=""; GLFILE=""; MISSING=()
 while IFS= read -r line; do
   line=${line%"${line##*[![:space:]]}"}
   path=$(find_resource "$line")
@@ -102,9 +102,10 @@ while IFS= read -r line; do
   case ${line:0:3} in
     -cs) CSFILE=$path ;;
     -sc) SCFILE=$path ;;
+    -gl) GLFILE=$path; ARGS+=(-gl "$path") ;;
     *)   ARGS+=("${line:0:3}" "$path") ;;
   esac
-done < <(tr -d '\r' < "$PROJECT" | grep -E -- '^(-(se|al|so|to|cs|sc)\.:?[A-Za-z0-9_.+-]+|-tb\.:?[A-Za-z0-9_.+ -]*[A-Za-z0-9_.+-])[[:space:]]*$' | sort -u)
+done < <(tr -d '\r' < "$PROJECT" | grep -E -- '^(-(se|al|so|to|cs|sc|gl)\.:?[A-Za-z0-9_.+-]+|-tb\.:?[A-Za-z0-9_.+ -]*[A-Za-z0-9_.+-])[[:space:]]*$' | sort -u)
 
 OUT=$ROOT/temp_bolprocessor/AI_tests/${NAME#-}
 mkdir -p "$OUT" || die "cannot create $OUT"
@@ -261,6 +262,11 @@ if [ $KIND = grammar ]; then
     head -c 600 "$BASE.txt"; echo
     # Variables left in the items: words starting with an uppercase letter that are not English note names
     left=$(tr -s ' {},' '\n' < "$BASE.txt" | grep -E '^[A-Z][A-Za-z0-9_]*$' | grep -vE '^[A-G](#|b)?(00|[0-9]+)$' | sort -u | head -20 | tr '\n' ' ')
+    if [ -n "$left" ] && [ -n "$GLFILE" ]; then
+      # Variables defined in the glossary are replaced when the item is played: not undefined
+      defined=$(tr -d '\r' < "$GLFILE" | sed -nE 's/^[[:space:]]*(\[[^]]*\][[:space:]]*)?([A-Z][A-Za-z0-9_]*)[[:space:]]*-->.*/\2/p; s/^[[:space:]]*Define[[:space:]]+([A-Z][A-Za-z0-9_]*).*/\1/p')
+      left=$(for v in $left; do grep -qx -- "$v" <<< "$defined" || printf '%s ' "$v"; done)
+    fi
     [ -n "$left" ] && echo "Possibly undefined variables left in the items (no rule rewrote them): $left"
   else
     echo "EMPTY: nothing was produced"; FAILED=1

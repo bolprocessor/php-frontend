@@ -1,6 +1,6 @@
 # Project files and their formats
 
-BP identifies files by prefix: `-gr` grammar, `-da` data, `-se` settings, `-al` alphabet, `-so` sound-object prototypes, `-to` tonality (scales), `-cs` Csound instruments, `-sc` SuperCollider instruments, `-tb` time base, `-wg` rule weights, `+sc` script. Older files may use suffixes instead (`NAME.bpgr`, `NAME.bpda`, `NAME.bpse`...).
+BP identifies files by prefix: `-gr` grammar, `-da` data, `-se` settings, `-al` alphabet, `-so` sound-object prototypes, `-to` tonality (scales), `-cs` Csound instruments, `-sc` SuperCollider instruments, `-tb` time base, `-gl` glossary (grammars.md), `-in` interaction, `-wg` rule weights, `+sc` script. Older files may use suffixes instead (`NAME.bpgr`, `NAME.bpda`, `NAME.bpse`...).
 
 ## Header lines of a project
 
@@ -21,7 +21,7 @@ Where the interface finds them:
 
 | Line | File looked for in |
 |---|---|
-| `-se.NAME`, `-al.NAME`, `-so.NAME` | the folder of the project |
+| `-se.NAME`, `-al.NAME`, `-so.NAME`, `-gl.NAME` | the folder of the project |
 | `-tb.NAME` | the top folder of the workspace (e.g. `ctests/`), even for a project in a subfolder |
 | `-to.NAME` | `../tonality_resources_private/`, then `../tonality_resources/` |
 | `-cs.NAME` | `../csound_resources_private/`, then `../csound_resources/` |
