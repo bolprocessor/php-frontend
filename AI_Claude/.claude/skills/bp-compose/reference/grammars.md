@@ -76,6 +76,29 @@ gram#2[2] <1> Figure --> Clap
 
 Weights can be learnt from examples: https://bolprocessor.org/learning-rule-weights/. With `<100-10>` style weights, the setting "Reset rule weights" decides whether they start again at each item.
 
+## INIT: section
+
+Script instructions on top of a grammar, after the file names, run before production starts. A line `INIT:` alone starts the section, one instruction per line; it ends at the first line of the grammar itself (mode line such as `RND`, a line starting with `_`, `-` or `gram#`, or a rule). `INIT: instruction` on a single line also works.
+
+```
+-se.myproject
+
+INIT:
+Set parameter K1 = 0
+Set parameter K2 = 50
+MIDI program 10
+
+RND
+gram#1[1] S --> X X X X X X X X
+gram#1[2] <K1=20> X --> C4
+gram#1[3] <K2> X --> D4
+```
+
+- `Set parameter Kx = v` (v ≥ 0) sets the initial value of Kx, replacing `<Kx=y>` of the rules (here only D4 is produced). Use it to try other weights without editing rules.
+- `Control parameter K2 = #7 channel 1` or `Velocity parameter K2 = C8 channel 1` links Kx to MIDI input; the initial value stays until a value is received.
+- MIDI messages (`MIDI program`, `MIDI controller`…) are sent at the start of the first item, so they reach MIDI files too.
+- In an item, `_script(Set parameter K1 = 100)` changes K1 when played; weights follow from the next item produced.
+
 ## Flags
 
 Numeric variables between slashes. On the left of a rule they are conditions; on the right they change values:
