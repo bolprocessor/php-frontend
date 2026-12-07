@@ -765,7 +765,7 @@ if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"t
 		echo "</th>";
 		if($path <> '') {
 			echo "<th>";
-			$n3 = display_directory(TRUE,$dir,"interaction"); // 2026-12-05 Interaction files (-in) here, scripts (+sc) in "More" - by Claude
+			$n3 = display_directory(TRUE,$dir,"interaction"); // 2026-12-05 Interaction files (-in) here, scripts (+sc) in "Script(s)" (formerly "More") - by Claude
 			echo "<h4>Interactions</h4>";
 			echo "</th>";
 			}
@@ -833,32 +833,35 @@ if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"t
 			}
 		echo "<tr>";
 		echo "<th>";
-		$n1 = display_directory(TRUE,$dir,"settings");
-		echo "<h4>Settings</h4>";
+		$n1 = display_directory(TRUE,$dir,"glossary"); // 2026-12-07 Glossaries (-gl) instead of Settings (-se), which are listed only in the trash - by Claude
+		echo "<h4>Glossaries</h4>";
 		echo "</th>";
 		echo "<th>";
 		$n2 = display_directory(TRUE,$dir,"alphabet");
 		echo "<h4>Alphabet(s)</h4>";
 		echo "</th>";
 		echo "<th>";
-		echo "<h4>More</h4>";
+		echo "<h4>Script(s)</h4>"; // 2026-12-07 Formerly "More" - by Claude
 		echo "</th>";
 		echo "</tr>";
 		}
 	}
 if($path <> '') {
-	$n3 = display_directory(TRUE,$dir,'');
+	// 2026-12-07 In a workspace, the last column lists only scripts (+sc, .bpsc); resource folders and the trash still list there all the files not shown in another column - by Claude
+	$workspace = (!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"tonality_resources")) AND !is_integer(strpos($path,"supercollider_resources")) AND !is_integer(strpos($path,"osc_resources")));
+	$last_filter = ($workspace AND $path <> $trash_folder) ? "script" : ''; // The trash lists there all the files of other kinds
+	$n3 = display_directory(TRUE,$dir,$last_filter);
 	echo "<tr>";
 	if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"tonality_resources")) AND !is_integer(strpos($path,"supercollider_resources")) AND !is_integer(strpos($path,"osc_resources"))) {
 		echo "<td style=\"padding-bottom:6px;\">";
-		if($n1 > 0) display_directory(FALSE,$dir,"settings");
+		if($n1 > 0) display_directory(FALSE,$dir,"glossary");
 		echo "</td>";
 		echo "<td style=\"padding-bottom:6px;\">";
 		if($n2 > 0) display_directory(FALSE,$dir,"alphabet");
 		echo "</td>";
 		}
 	echo "<td style=\"padding-bottom:6px;\">";
-	if($n3 > 0) display_directory(FALSE,$dir,'');
+	if($n3 > 0) display_directory(FALSE,$dir,$last_filter);
 	echo "</td>";
 	echo"</tr>";
 	}
@@ -1024,6 +1027,7 @@ function display_directory($test,$dir,$filter) {
 			$extension = $type_of_file['extension'];
 			if($extension == "mid" OR  $extension == "txt" OR $extension == "mp3" OR $extension == "zip" OR $extension == "aif" OR $extension == "pdf" OR $extension == "php") continue;
 			}
+		if($type == "settings" AND $path <> $trash_folder) continue; // 2026-12-07 Settings files (-se) are not listed, except in the trash - by Claude
 		if($resource_folder AND $type == "directory") continue; // 2026-11-19 Folders of "csound_resources" (samples...) and "tonality_resources" (scale_images) are not listed
 		$is_csound_type = ($type == "csound" OR $type == "csorchestra");
 		if(isset($done[$thisfile]) OR ($filter <> '' AND $filter <> $type AND !($filter == "csresources" AND $is_csound_type))) {
