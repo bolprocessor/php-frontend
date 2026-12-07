@@ -200,9 +200,10 @@ function ai_project_path($project) {
 	// Path of a grammar or data project relative to the root ("ctests/-gr.Mozart"), checked, or ''
 	// 2026-11-29 Also a time base, Csound or SuperCollider resource, sound-object prototype or tonality file (pages timebase.php, csound.php, supercollider.php, objects.php, tonality.php)
 	// 2026-12-06 and a glossary (glossary.php)
+	// 2026-12-07 and a script (script.php: +sc., .bpsc) or an interaction file (interaction.php: -in., .bpin)
 	$project = str_replace("\\","/",trim((string)$project));
 	if($project == '' OR strpos($project,"..") !== FALSE OR $project[0] == "/") return '';
-	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.|-to\.|-gl\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb|bpto|bpgl)$/",$project)) return '';
+	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.|-to\.|-gl\.|\+sc\.|-in\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb|bpto|bpgl|bpsc|bpin)$/",$project)) return '';
 	if(!is_file(ai_root().DIRECTORY_SEPARATOR.str_replace("/",DIRECTORY_SEPARATOR,$project))) return '';
 	return $project;
 	}
@@ -471,7 +472,7 @@ function ai_update_opener($active) {
 	}
 
 function ai_ask_button($file,$check_saved = TRUE,$item = '',$item_kind = "scale") {
-	// Ask my AI agent button of a grammar, data, time base, Csound or SuperCollider resource, sound-object prototype or glossary page ($file relative to the root, as in the URL of the page), shown once the agent is ready
+	// Ask my AI agent button of a grammar, data, time base, Csound or SuperCollider resource, sound-object prototype, glossary, script or interaction page ($file relative to the root, as in the URL of the page), shown once the agent is ready
 	if(!ai_agent_ready()) return;
 	$project = ai_project_path(str_replace(SLASH,"/",$file));
 	if($project == '') return;

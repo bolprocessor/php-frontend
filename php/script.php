@@ -19,7 +19,7 @@ require_once("_header.php");
 display_console_state();
 
 echo "<p>";
-echo "&nbsp;".workspace_button($current_directory);
+echo "&nbsp;".workspace_button($current_directory,TRUE,TRUE); // 2026-12-07 with REFRESH THIS PAGE, as on glossary and interaction pages - by Claude
 
 echo link_to_help();
 
@@ -36,6 +36,7 @@ if(!file_exists($dirPath)) {
 create_variables($script_variables);
 require_once($script_variables);
 
+ai_ask_button($file); // 2026-12-07 AI agent; checksaved() since this page tracks unsaved changes (tellsave()) - by Claude
 echo "<h2>Script <big>“<span class=\"turquoise-text\">".$filename."</span>”</big></h2>";
 save_settings("last_name",$filename); 
 
@@ -114,6 +115,10 @@ if(isset($_POST['checkscript'])) {
 		}
 	}
 
+// 2026-12-07 DOWNLOAD / UPLOAD as on grammar, data and glossary pages: the uploaded file must be a script (+sc, .bpsc), the former one is kept as "_bak" for UNDO THIS REPLACEMENT - by Claude
+$upload_message = upload_project("script");
+$undo_upload_project_message = undo_upload_project();
+
 if(!isset($_POST['running'])) {
 	try_create_new_file($this_file,$filename);
 	$content = @file_get_contents($this_file);
@@ -129,7 +134,9 @@ else {
 	}
 
 echo "<form method=\"post\" action=\"".$url_this_page."\" enctype=\"multipart/form-data\">";
-echo "<p><button class=\"edit big\" onclick=\"togglesearch(); return false;\">SEARCH & REPLACE</button></p>";
+echo "<p id=\"downloadupload\"><button class=\"edit\" onclick=\"togglesearch(); return false;\">SEARCH & REPLACE</button>&nbsp;&nbsp;<button class=\"save\" onclick=\"toggledownload(); return false;\">DOWNLOAD / UPLOAD</button></p>";
+download_upload_project_form($dir,$filename,"script",'');
+echo $upload_message; echo $undo_upload_project_message;
 echo "<table border=\"0\"><tr>";
 echo "<td>";
 find_replace_form("thistext");

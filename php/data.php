@@ -1862,7 +1862,7 @@ if(!isset($_POST['analyze_tonal'])) {
 		echo "</div>";
 		echo "<script>(function() { var t = document.getElementById('topedit'), d = document.getElementById('capture_box'); if(t && d) d.style.minWidth = t.offsetWidth + 'px'; })();</script>";
 		}
-	echo "<p id=\"downloadupload\"><button class=\"save\"\" onclick=\"toggledownload(); return false;\">DOWNLOAD / UPLOAD</button>&nbsp;<button class=\"edit\"\" onclick=\"togglesearch(); return false;\">SEARCH & REPLACE</button>";
+	echo "<p id=\"downloadupload\"><button class=\"edit\" onclick=\"togglesearch(); return false;\">SEARCH & REPLACE</button>&nbsp;&nbsp;<button class=\"save\" onclick=\"toggledownload(); return false;\">DOWNLOAD / UPLOAD</button>";
 	enter_notes_button($filename,$NumberMIDIinputs,$dir,$settings_file);
 	echo "</p>";
 

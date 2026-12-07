@@ -20,6 +20,7 @@ echo "<p>";
 echo "&nbsp;".workspace_button($current_directory,TRUE,TRUE);
 echo link_to_help();
 
+ai_ask_button($file); // 2026-12-07 AI agent; checksaved() since this page tracks unsaved changes (tellsave()) - by Claude
 echo "<h2>Interaction file “".$filename."”</h2>";
 save_settings("last_name",$filename);
 

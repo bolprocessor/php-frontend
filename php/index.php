@@ -765,8 +765,8 @@ if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"t
 		echo "</th>";
 		if($path <> '') {
 			echo "<th>";
-			$n3 = display_directory(TRUE,$dir,"interaction"); // 2026-12-05 Interaction files (-in) here, scripts (+sc) in "Script(s)" (formerly "More") - by Claude
-			echo "<h4>Interactions</h4>";
+			$n3 = display_directory(TRUE,$dir,"alphabet"); // 2026-12-07 Alphabets here, interaction files (-in) next to the glossaries - by Claude
+			echo "<h4>Alphabet(s)</h4>";
 			echo "</th>";
 			}
 		echo"</tr>";
@@ -780,7 +780,7 @@ if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"t
 		if($n2 > 0) display_directory(FALSE,$dir,"data");
 		echo "</td>";
 		echo "<td style=\"padding-bottom:6px;\">";
-		if($n3 > 0) display_directory(FALSE,$dir,"interaction");
+		if($n3 > 0) display_directory(FALSE,$dir,"alphabet");
 		echo "</td>";
 		echo"</tr>";
 		echo "<tr>";
@@ -837,8 +837,8 @@ if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"t
 		echo "<h4>Glossaries</h4>";
 		echo "</th>";
 		echo "<th>";
-		$n2 = display_directory(TRUE,$dir,"alphabet");
-		echo "<h4>Alphabet(s)</h4>";
+		$n2 = display_directory(TRUE,$dir,"interaction"); // 2026-12-05 Interaction files (-in), scripts (+sc) being in "Script(s)" (formerly "More") - by Claude
+		echo "<h4>Interactions</h4>";
 		echo "</th>";
 		echo "<th>";
 		echo "<h4>Script(s)</h4>"; // 2026-12-07 Formerly "More" - by Claude
@@ -857,7 +857,7 @@ if($path <> '') {
 		if($n1 > 0) display_directory(FALSE,$dir,"glossary");
 		echo "</td>";
 		echo "<td style=\"padding-bottom:6px;\">";
-		if($n2 > 0) display_directory(FALSE,$dir,"alphabet");
+		if($n2 > 0) display_directory(FALSE,$dir,"interaction");
 		echo "</td>";
 		}
 	echo "<td style=\"padding-bottom:6px;\">";
