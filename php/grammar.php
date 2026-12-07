@@ -474,7 +474,6 @@ $csound_is_responsive = check_csound();
 check_supercollider(); // 2026-11-21
 if($file_format == "osc") check_osc($python_file <> ''); // 2026-11-24 Python and the OSC resource folder
 watchdog_notice(); // 2026-11-22
-mamp_session_notice($file_format); // 2026-11-29 Apache outside the user's session: no real-time MIDI
 link_to_tonality();
 echo "</div>";
 echo "<form method=\"post\" action=\"".$url_this_page."\" enctype=\"multipart/form-data\">";

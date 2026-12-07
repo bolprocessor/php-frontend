@@ -4347,53 +4347,6 @@ function mamp_outside_session() {
 	return $outside;
 	}
 
-function mamp_session_message($file_format) {
-	// 2026-11-29 Warning and Terminal commands when Apache runs outside the user's session (see mamp_outside_session())
-	$apachectl = "/Applications/MAMP/Library/bin/apachectl";
-	// The helper starts Apache as root, so stopping it needs sudo
-	$sudo = "sudo ";
-	$pid = intval(@file_get_contents("/Applications/MAMP/Library/logs/httpd.pid"));
-	if($pid > 0) {
-		$owner = trim((string)@shell_exec("/bin/ps -o user= -p ".$pid." 2>/dev/null"));
-		if($owner <> '' AND $owner <> "root") $sudo = '';
-		}
-	// apachectl only sends a signal: wait (30 s at most) until Apache has quit, then kill what remains of its FastCGI processes (fcgi-, php-cgi).
-	// Then wait (60 s at most) until no IPv6 socket of local port 80 is left (netstat sees the sockets of all users):
-	// the connections accepted by an Apache started as root (by MAMP's helper) stay in TIME_WAIT for 30 s (2 × net.inet.tcp.msl) and belong to root,
-	// so MacOS refuses another user to bind [::]:80 meanwhile: Apache then prints "(48)Address already in use: AH00072: make_sock: could not bind
-	// to address [::]:80" and listens on IPv4 only. IPv4 is not affected, these connections being IPv6 sockets (also for IPv4 clients, as IPv4-mapped).
-	$httpd = "/Applications/MAMP/Library/bin/httpd";
-	$command = $sudo.$apachectl." stop; for i in $(seq 30); do pgrep -qf ".$httpd." || break; sleep 1; done; ".$sudo."pkill -f '/Applications/MAMP/(Library/bin/fcgi-|bin/php/.*/php-cgi)'; ";
-	$command .= 'echo "Waiting until the connections of the former Apache are closed (up to a minute)..."; ';
-	$command .= 'for i in $(seq 60); do netstat -an -p tcp | awk \'$1 ~ /^tcp(6|46)$/ && $4 ~ /\.80$/ {f=1} END {exit !f}\' || break; sleep 1; done; ';
-	$command .= $apachectl." start";
-	$message = "<p class=\"thinborder\" style=\"font-size:small; background-color:white; color:black; padding:4px 4px 8px 4px; border-radius:6px; border: 2px solid red; text-align:left;\">⚠️ ";
-	if($file_format == "rtmidi") $message .= "<b>Real-time MIDI won't work</b>";
-	else $message .= "<b>MIDI input and output won't work</b> (interaction, ticks of the time base)";
-	$message .= ": Apache was started outside your session, probably by the <b>Start</b> button of MAMP, so the Bol Processor console can't reach the MIDI server of MacOS, and it could not be started in your session either.<br />";
-	$message .= "To restart Apache from your session, open the <b>Terminal</b> and type:<br />";
-	$message .= "<span class=\"red-text\" style=\"font-family:monospace; user-select:all;\">".htmlspecialchars($command)."</span><br />";
-	if($sudo <> '') $message .= "(Your password will be required to stop Apache, which belongs to root.)<br />";
-	$message .= "Then reload this page. Later, avoid starting Apache with the <b>Start</b> button of MAMP.</p>";
-	return $message;
-	}
-
-function mamp_session_notice($file_format) {
-	// 2026-11-29 Displayed in the boxes of check_csound() on project pages in the formats using MIDI in real time
-	if(!in_array($file_format,["rtmidi","csoundrt","scrt","osc"])) return;
-	if(!mamp_midi_blocked()) return;
-	echo mamp_session_message($file_format);
-	return;
-	}
-
-function mamp_session_link() {
-	// 2026-11-29 Home page: a short warning whose link shows the message of mamp_session_message()
-	if(!mamp_midi_blocked()) return;
-	echo "<p style=\"font-size:small; text-align:right;\">⚠️ <a href=\"\" class=\"linkdotted\" style=\"color:red;\" onclick=\"var el = document.getElementById('mampsession'); el.style.display = (el.style.display == 'none') ? 'block' : 'none'; return false;\">Real-time MIDI won't work: how to fix it</a></p>";
-	echo "<div id=\"mampsession\" style=\"display:none;\">".mamp_session_message("rtmidi")."</div>";
-	return;
-	}
-
 // 2026-12-05 MacOS: when Apache runs outside the user's session (mamp_outside_session()), a console using real-time MIDI is started
 // as a launchd job of the user's session (gui/UID), where it reaches the MIDI server. A process of the system domain running as the user
 // (MAMP's Apache workers, "User" of httpd.conf) may do so without root: checked 2026-12-05 with a system daemon running as the user, whose
@@ -4509,11 +4462,6 @@ function mac_session_launch_ok() {
 		}
 	@file_put_contents($cache,json_encode(["apache" => $apache,"ok" => $ok]));
 	return $ok;
-	}
-
-function mamp_midi_blocked() {
-	// 2026-12-05 TRUE if real-time MIDI can't work: Apache outside the user's session, and no job can be started there
-	return mamp_outside_session() AND !mac_session_launch_ok();
 	}
 
 function mamp_session_console() {

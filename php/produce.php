@@ -204,12 +204,6 @@ else {
 		// 2026-11-25 The ticks of a time base are sent to the MIDI output (default destination if no MIDI ports were saved)
 		if($timebase_path <> '') $csoundrt_midi = TRUE;
 		}
-	// 2026-11-29 MacOS: Apache started outside the user's session (e.g. by MAMP's helper) can't reach the MIDI server
-	// 2026-12-05 Unless the console can be started in the user's session (mamp_session_console(), see send_to_console() below)
-	if(mamp_midi_blocked()) {
-		if($file_format == "rtmidi") die_with_close_link(mamp_session_message($file_format));
-		if($csoundrt_midi) echo mamp_session_message($file_format); // The console plays without MIDI input and output
-		}
 	@unlink($project_name.".mid");
 	@unlink($project_name.".html");
 	foreach(["_saved_grammar","_saved_alphabet","_saved_settings","_sync_grammar"] as $saved_file)
@@ -575,11 +569,8 @@ if(strpos($command," --rtmidi") !== FALSE AND mamp_session_console()) {
 	// 2026-12-05 MacOS: Apache outside the user's session (e.g. started by MAMP's helper): the console runs as a launchd job of the session,
 	// where it reaches the MIDI server (mac_session_run(), _basic_tasks.php)
 	$o = mac_session_run($command,$session_ok);
-	if(!$session_ok) {
-		if($file_format == "rtmidi") die_with_close_link(mamp_session_message($file_format));
-		echo mamp_session_message($file_format); // The console plays without MIDI input and output
-		$o = NULL;
-		}
+	// 2026-12-07 If the job could not be started, the console runs as usual and reports the missing MIDI server itself
+	if(!$session_ok) $o = NULL;
 	}
 if($o === NULL) $o = send_to_console($command);
 if($file_format == "scrt") {
