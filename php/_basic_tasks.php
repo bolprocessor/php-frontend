@@ -1040,7 +1040,7 @@ function compile_help($text_help_file,$html_help_file) {
 		$content = str_replace(chr(10),"<br />",$content);
 		$content = str_replace("  ","&nbsp;&nbsp;",$content); // Remove tabulations
 		$table = explode("###",$content);
-		$file_header .= "<p style=\"color:black;\">".$table[0]."</p>";
+		$file_header .= "<p style=\"color:black;\">".make_links_clickable($table[0])."</p>";
 		sort($table);
 		$handle = @fopen($html_help_file,"w");
 		if($handle) {
@@ -7217,10 +7217,16 @@ function update_scale_with_kbm($scl_name,$scale_file,$kbm_content) {
 	}
 
 function make_links_clickable($text) {
-    $pattern = '/\b(?:https?|ftp):\/\/[a-zA-Z0-9-_.]+(?:\.[a-zA-Z0-9-_.]+)+(?:\/[^\s]*)?/';
+	// Opens each URL in a new tab. The URL stops at a space, '<', '"', or an entity written by compile_help() (&lt; &gt; &nbsp;), and leaves out trailing punctuation
+    $pattern = '/\b(?:https?|ftp):\/\/[a-zA-Z0-9\-_.]+(?:\.[a-zA-Z0-9\-_.]+)+(?:\/(?:(?!&(?:lt|gt|nbsp|quot);)[^\s<"])*)?/';
     $text_with_links = preg_replace_callback($pattern, function($matches) {
         $url = $matches[0];
-        return '<a href="'.$url.'" target="_blank">'.$url.'</a>';
+        $trail = '';
+        if(preg_match('/[.,;:!?)\]]+$/',$url,$m)) {
+        	$trail = $m[0];
+        	$url = substr($url,0,-strlen($trail));
+        	}
+        return '<a href="'.$url.'" target="_blank" rel="noopener">'.$url.'</a>'.$trail;
     	}, $text);
     return $text_with_links;
 	}
