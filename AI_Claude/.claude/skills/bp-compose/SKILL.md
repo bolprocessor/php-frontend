@@ -1,6 +1,6 @@
 ---
 name: bp-compose
-description: Create, improve, explain or debug Bol Processor (BP3) projects - grammars (-gr), data/scores (-da), settings (-se), alphabets (-al), sound-objects (-so), tonality (-to), Csound/SuperCollider instruments (-cs, -sc), time bases (-tb) - and test them with the console. Use for any musical request about the Bol Processor.
+description: Create, improve, explain or debug Bol Processor (BP3) projects - grammars (-gr), data/scores (-da), settings (-se), alphabets (-al), sound-objects (-so), tonality (-to), Csound/SuperCollider instruments (-cs, -sc), time bases (-tb), scripts (+sc) - and test them with the console. Use for any musical request about the Bol Processor.
 ---
 
 # Composing with the Bol Processor
@@ -14,7 +14,7 @@ The Bol Processor produces music from **grammars** (rules rewriting symbols, `-g
 | [reference/scores.md](reference/scores.md) | notes, silences, sequences, polymetric expressions, tempo, performance controls, serial tools |
 | [reference/grammars.md](reference/grammars.md) | layout of a grammar, rules, subgrammar modes, weights, flags, contexts, repetitions, procedures, glossaries (`-gl`) |
 | [reference/data.md](reference/data.md) | data projects: items, comments, how the interface plays them |
-| [reference/files.md](reference/files.md) | header lines and the formats of `-se`, `-al`, `-so`, `-to`, `-tb` files; how to create them |
+| [reference/files.md](reference/files.md) | header lines and the formats of `-se`, `-al`, `-so`, `-to`, `-tb` files; how to create them; scripts (`+sc`) |
 | [reference/instruments.md](reference/instruments.md) | Csound, SuperCollider and OSC: `-cs`/`-sc` files, `_ins()`, additional parameters, robots |
 | [reference/examples.md](reference/examples.md) | catalogue of the examples of `../ctests` by technique: **start here to find a model** |
 | [reference/verify.md](reference/verify.md) | how to test with the console (script `scripts/bptest.sh`) and read the results |

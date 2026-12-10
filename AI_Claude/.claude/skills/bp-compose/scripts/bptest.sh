@@ -22,9 +22,10 @@
 #   BASE.scrt   (--scrt) the same for SuperCollider
 # then prints a report. Exit code: 0 if everything compiled and produced notes, 1 otherwise.
 #
-# The resource files named in the header of the project (-se, -al, -so, -to, -cs, -sc, -tb, -gl) are looked
+# The resource files named in the header of the project (-se, -al, -so, -to, -cs, -sc, -tb, -gl, -in) are looked
 # for in the folder of the project, the top folder of its workspace, then the resource folders (the
-# user's "_private" folder first). A line -py.NAME (Python program for real-time OSC) is ignored.
+# user's "_private" folder first). The console checks an -in file (interaction with MIDI input) and
+# reports its incorrect lines with =>, though its instructions only act in real time. A line -py.NAME (Python program for real-time OSC) is ignored.
 #
 # Data projects are played as data.php does: each item (paragraph separated by blank lines) alone,
 # after removing Csound score lines and [comments] (except one at the start of a line), as data.php
@@ -105,7 +106,7 @@ while IFS= read -r line; do
     -gl) GLFILE=$path; ARGS+=(-gl "$path") ;;
     *)   ARGS+=("${line:0:3}" "$path") ;;
   esac
-done < <(tr -d '\r' < "$PROJECT" | grep -E -- '^(-(se|al|so|to|cs|sc|gl)\.:?[A-Za-z0-9_.+-]+|-tb\.:?[A-Za-z0-9_.+ -]*[A-Za-z0-9_.+-])[[:space:]]*$' | sort -u)
+done < <(tr -d '\r' < "$PROJECT" | grep -E -- '^(-(se|al|so|to|cs|sc|gl|in)\.:?[A-Za-z0-9_.+-]+|-tb\.:?[A-Za-z0-9_.+ -]*[A-Za-z0-9_.+-])[[:space:]]*$' | sort -u)
 
 OUT=$ROOT/temp_bolprocessor/AI_tests/${NAME#-}
 mkdir -p "$OUT" || die "cannot create $OUT"

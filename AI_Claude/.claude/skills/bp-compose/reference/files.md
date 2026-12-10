@@ -122,3 +122,28 @@ Ticks (e.g. a tala, a metronome click) superposed to each item in MIDI files and
 ## Rule weights (-wg)
 
 Created by the interface when learning weights from data. Not written by hand.
+
+## Scripts (+sc, .bpsc): text
+
+A script runs a series of instructions, one per line, from its page (`php/script.php`, RUN THIS SCRIPT); `//` starts a comment, and text after ` -- ` on a line is a remark. Example (`../ctests/+sc.tryMe`):
+
+```
+Note convention = English
+Load settings -se.Visser2
+Play - - {2,G4,E4,C4,- C5 - C5 {C5_-,A#4_ _}}
+Run script +sc.trySubscript
+```
+
+`../php/script-instructions.txt` lists the instructions (columns separated by tabulations: name, status, argument); only those of status 1 work in BP3 (`Play «item»`, `Load grammar «filename»`, `Load settings «filename»`, `Produce items`, `Run script «filename»`, `Note convention English/French/Indian`, `Type «text»`, `MIDI file ON/OFF`, `Csound score ON/OFF`...). Files are named as on top of a project, in the folder of the script. The CHECK THIS SCRIPT button of its page marks each line ✓ (works), (no) or (soon); `bptest.sh` doesn't run scripts, so test the grammars and data they use instead. These are not the instructions of `_script()` in items, listed in `../php/console_strings.json`.
+
+## Interaction (-in): text
+
+A grammar or data with a line `-in.NAME` on top performs the tasks of that file when MIDI messages arrive on a MIDI input, in real time (real-time MIDI, and also real-time Csound, SuperCollider or OSC when MIDI ports are set). One instruction per line, `//` for comments; a line `Note convention = English` (or French, Indian) tells how to read its notes, without changing the project's. Example `../ctests/-in.abc1`, used by `-gr.koto3`; read it for the complete list. Main instructions (`note` is a key such as `C4`, `c` a MIDI channel):
+
+- `IN Quit note channel c`, `IN Mute ON note channel c`, `IN Mute OFF ...`, `IN Play again item ...`, `IN Skip next item ...`
+- `IN Start play note channel c` with `Synchronize start ON`, `IN Synchronize start ON-OFF note channel c`; `IN Synchro tag Wx = note channel c` (the performance waits at `<<Wx>>` until the key)
+- `IN Param Kx = controller #y channel c` (or `Control parameter Kx = #y channel c`), `IN Parameter Kx = velocity note channel c` (or `Velocity parameter Kx = note channel c`): weights `<Kx>` of rules follow the controller or the velocity (grammars.md), from the next item derived
+- `IN Set tempo controller #y channel c range r`, `IN Min p tick in q s note1 max p' tick in q' s note2 channel c`
+- `IN On note channel c do INSTRUCTION` (a script instruction, e.g. `Beep`)
+
+A key (note and channel) can be given to one task only. Details: https://bolprocessor.org/interactions-in-midi-and-csound/#interaction-files-in. `bptest.sh` passes the `-in` file of the project, and the console reports its incorrect lines and those with no effect in BP3 (`=> Interaction file: ...`); the interactions themselves can't be tested without a MIDI input: say so in your report.
