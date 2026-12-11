@@ -199,7 +199,7 @@
    "loopend": 1.42,
    "xfade": 0.25,
    "attack": 0.0,
-   "gain": 1.0
+   "gain": 0.613
   },
   {
    "file": "Iowa_strings/cello/cello_pp_058_A.flac",
@@ -280,7 +280,7 @@
    "loopend": 2.06,
    "xfade": 0.35,
    "attack": 0.122,
-   "gain": 1.258
+   "gain": 0.422
   },
   {
    "file": "Iowa_strings/cello/cello_pp_066_A.flac",
@@ -289,7 +289,7 @@
    "loopend": 2.06,
    "xfade": 0.35,
    "attack": 0.122,
-   "gain": 1.258
+   "gain": 0.422
   },
   {
    "file": "Iowa_strings/cello/cello_pp_068_A.flac",
@@ -307,7 +307,7 @@
    "loopend": 2.06,
    "xfade": 0.35,
    "attack": 0.026,
-   "gain": 1.698
+   "gain": 0.431
   },
   {
    "file": "Iowa_strings/cello/cello_pp_070_A.flac",
@@ -370,7 +370,7 @@
    "loopend": 2.14,
    "xfade": 0.35,
    "attack": 0.002,
-   "gain": 2.253
+   "gain": 0.426
   },
   {
    "file": "Iowa_strings/cello/cello_pp_077_A.flac",
@@ -379,7 +379,7 @@
    "loopend": 2.14,
    "xfade": 0.35,
    "attack": 0.002,
-   "gain": 2.253
+   "gain": 0.426
   },
   {
    "file": "Iowa_strings/cello/cello_pp_078_A.flac",
@@ -388,7 +388,7 @@
    "loopend": 1.74,
    "xfade": 0.25,
    "attack": 0.024,
-   "gain": 2.507
+   "gain": 0.402
   },
   {
    "file": "Iowa_strings/cello/cello_pp_078_A.flac",
@@ -397,7 +397,7 @@
    "loopend": 1.74,
    "xfade": 0.25,
    "attack": 0.024,
-   "gain": 2.507
+   "gain": 0.402
   },
   {
    "file": "Iowa_strings/cello/cello_pp_081_A.flac",
@@ -406,7 +406,7 @@
    "loopend": 1.86,
    "xfade": 0.25,
    "attack": 0.0,
-   "gain": 5.134
+   "gain": 0.365
   },
   {
    "file": "Iowa_strings/cello/cello_pp_081_A.flac",
@@ -415,7 +415,7 @@
    "loopend": 1.86,
    "xfade": 0.25,
    "attack": 0.0,
-   "gain": 5.134
+   "gain": 0.365
   },
   {
    "file": "Iowa_strings/viola/viola_pp_082_D.flac",
@@ -595,7 +595,7 @@
    "loopend": 2.6,
    "xfade": 0.35,
    "attack": 0.116,
-   "gain": 1.736
+   "gain": 0.409
   },
   {
    "file": "Iowa_strings/cello/cello_mf_037_C.flac",
@@ -721,7 +721,7 @@
    "loopend": 1.52,
    "xfade": 0.35,
    "attack": 0.064,
-   "gain": 1.0
+   "gain": 0.33
   },
   {
    "file": "Iowa_strings/cello/cello_mf_051_D.flac",
@@ -874,7 +874,7 @@
    "loopend": 1.98,
    "xfade": 0.35,
    "attack": 0.064,
-   "gain": 1.015
+   "gain": 0.313
   },
   {
    "file": "Iowa_strings/cello/cello_mf_068_A.flac",
@@ -1000,7 +1000,7 @@
    "loopend": 1.18,
    "xfade": 0.15,
    "attack": 0.002,
-   "gain": 8.641
+   "gain": 0.336
   },
   {
    "file": "Iowa_strings/viola/viola_mf_082_A.flac",
@@ -1180,7 +1180,7 @@
    "loopend": 2.24,
    "xfade": 0.06,
    "attack": 0.002,
-   "gain": 1.481
+   "gain": 0.373
   },
   {
    "file": "Iowa_strings/cello/cello_ff_037_C.flac",
@@ -1198,7 +1198,7 @@
    "loopend": 1.6,
    "xfade": 0.25,
    "attack": 0.002,
-   "gain": 1.0
+   "gain": 0.416
   },
   {
    "file": "Iowa_strings/cello/cello_ff_039_C.flac",
@@ -1243,7 +1243,7 @@
    "loopend": 1.96,
    "xfade": 0.35,
    "attack": 0.008,
-   "gain": 7.941
+   "gain": 0.307
   },
   {
    "file": "Iowa_strings/cello/cello_ff_044_G.flac",
