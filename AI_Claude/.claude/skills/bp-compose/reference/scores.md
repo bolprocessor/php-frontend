@@ -66,7 +66,7 @@ Expressions are expanded before time-setting; "Expand selection" in the interfac
 
 | Notation | Meaning |
 |---|---|
-| `_tempo(x)` | multiplies the speed of what follows by `x` (integer, decimal or fraction): `_tempo(2)`, `_tempo(0.7)`, `_tempo(2/3)`. Inside a polymetric expression, it applies until the end of its field |
+| `_tempo(x)` | multiplies the speed of what follows by `x` (integer, decimal or fraction): `_tempo(2)`, `_tempo(0.7)`, `_tempo(2/3)`, or with parameters as terms of the ratio: `_tempo(K9/15)`, `_tempo(3/K2)`, `_tempo(K1/K2)` (integer values read when the item is played, settable by `Set parameter K9 = 60` in `INIT:`, by `_tempo(K9=60/15)`, or by a MIDI controller). Inside a polymetric expression, it applies until the end of its field |
 | `/n` | absolute speed marker (older notation): `/3 {C4 D4 B3, A#3 G3}` is played at speed 3. Prefer `_tempo()` |
 | `_mm(x)` | metronome in beats per minute, at the start of a grammar: `_mm(120)` |
 | `_striated` | striated time: regular beats set by the metronome (the default) |
