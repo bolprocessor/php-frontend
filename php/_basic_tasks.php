@@ -7751,11 +7751,11 @@ function show_file_format_choice($type,$file_format,$url_this_page,$filename) {
 		if($file_format == "csoundrt") echo " checked";
 		echo ">Real-time Csound";
 		}
-	if(scrt_ready() OR $file_format == "scrt" OR $file_format == "osc") {
-		echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"scrt\"";
-		if($file_format == "scrt") echo " checked";
-		echo ">Real-time SuperCollider";
-		}
+	// 2026-12-12 Always offered: if SuperCollider is missing, saving this format shows how to install it (check_supercollider(), scrt_panel())
+	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"scrt\"";
+	if($file_format == "scrt") echo " checked";
+	echo ">Real-time SuperCollider";
+	if(!scrt_ready()) echo " <small>(not installed)</small>";
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"osc\"";
 	if($file_format == "osc") echo " checked";
 	echo ">Real-time OSC (Max, Pd…)";
