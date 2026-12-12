@@ -123,6 +123,8 @@ gaChorusL   init    0
 gaChorusR   init    0
 gaReverbL   init    0
 gaReverbR   init    0
+gaRevSendL  init    0     ; reverb send of instruments controlled in real time (see bp_revsend)
+gaRevSendR  init    0
 
 ; -- CREATE EFFECTS (held for the whole performance) --
 
@@ -189,6 +191,26 @@ endif
 xout    kval
 endop
 
+; Gain of an instrument (p1) set in real time by BP3: when an interaction file ("-in") contains
+; "IN Volume instrument N = controller #C channel M", BP3 sets the control channel "bp_gain_N"
+; whenever the controller moves, so that it acts at once as a fader, also on the notes sounding
+; (1 leaves the level unchanged). Before BP3 has set it, the channel does not exist and the gain is 1.
+opcode bp_gain, k, i
+iinstr  xin
+Sname   sprintf  "bp_gain_%d", int(iinstr)
+itype, imode, ictltype, idflt, imin, imax  chnparams  Sname
+if itype == 0 then
+kgain   = 1
+else
+igain   chnget   Sname       ; value when the note starts
+ktarget chnget   Sname
+kgain   init     igain
+icoef   =        1 - exp(-log(2) * ksmps / (0.03 * sr))
+kgain   =        kgain + (ktarget - kgain) * icoef   ; smoothed (half-time 30 ms) from the value at the start of the note
+endif
+xout    kgain
+endop
+
 ; Stereo position (0 = left, 1 = right) from the panoramic parameters (range 0-127):
 ; beginning & end values, or a table if its number is positive
 opcode bp_pan, k, iiii
@@ -201,6 +223,59 @@ kpan   limit  kpan, 0, 1
 xout    kpan
 endop
 
+; Pan and reverb send of an instrument (p1) set in real time by BP3: an interaction file ("-in") containing
+; "IN Pan instrument N = controller #C channel M" or "IN Reverb instrument N = controller #C channel M" makes BP3
+; set the control channel "bp_pan_N" (-1 to 1, 0 = unchanged) or "bp_reverb_N" (multiplier, 1 = unchanged)
+; whenever the controller moves. A channel that BP3 has not set does not exist, and bp_live gives the default value.
+opcode bp_live, k, Sii
+Sparam, iinstr, idefault  xin
+Sname   sprintf  "bp_%s_%d", Sparam, int(iinstr)
+itype, imode, ictltype, idflt, imin, imax  chnparams  Sname
+if itype == 0 then
+kval    = idefault
+else
+ival    chnget   Sname       ; value when the note starts
+ktarget chnget   Sname
+kval    init     ival
+icoef   =        1 - exp(-log(2) * ksmps / (0.03 * sr))
+kval    =        kval + (ktarget - kval) * icoef   ; smoothed (half-time 30 ms) from the value at the start of the note
+endif
+xout    kval
+endop
+
+; Stereo position (0 = left, 1 = right) moved by "bp_pan_N" (c from -1 to 1):
+; towards the left (p * (1 + c)) if c < 0, towards the right (p + (1 - p) * c) otherwise
+opcode bp_livepan, k, ki
+kpan, iinstr  xin
+kc      bp_live  "pan", iinstr, 0
+if kc < 0 then
+kpan    = kpan * (1 + kc)
+else
+kpan    = kpan + (1 - kpan) * kc
+endif
+xout    kpan
+endop
+
+; Balance of an instrument without panoramic, set by "bp_pan_N": gains of the left and right channels,
+; both 1 at the centre (unchanged), as the balance of the piano
+opcode bp_balance, kk, i
+iinstr  xin
+kpan    bp_livepan  0.5, iinstr
+kgl     limit  sqrt(2) * cos(kpan * $M_PI_2), 0, 1
+kgr     limit  sqrt(2) * sin(kpan * $M_PI_2), 0, 1
+xout    kgl, kgr
+endop
+
+; Reverb send of an instrument set by "bp_reverb_N" (multiplier, 1 = unchanged): the instrument sends its
+; output aL, aR as before, and this opcode adds (multiplier - 1) times it to the input of the reverb only
+; (bus gaRevSendL, gaRevSendR read by GlobalReverb), so that 0 makes it dry and 4 gives 4 times more reverb
+opcode bp_revsend, 0, aai
+aL, aR, iinstr  xin
+kverb   bp_live  "reverb", iinstr, 1
+gaRevSendL = gaRevSendL + aL * (kverb - 1)
+gaRevSendR = gaRevSendR + aR * (kverb - 1)
+endop
+
 ; -- INSTRUMENTS --
 
 ; Plucked string instrument with delay
@@ -209,13 +284,15 @@ idur     = p3
 icps      bp_pitch  p4
 
 kpitch, kvol  bp_control  idur, p4, p5, p6, p7, p8, p9, p10
+kmix     bp_gain  p1                  ; volume controlled in real time (see bp_gain)
 
 kdclick    linseg    1.0, idur - 0.05, 1.0, 0.05, 0        ; declick envelope
-kamp    =        kvol * kdclick * giMaxNoteAmp
+kamp    =        kvol * kdclick * giMaxNoteAmp * kmix
 
 a1        pluck    kamp, kpitch, icps, 0, 1
 
 gaDelay = gaDelay + a1
+bp_revsend  a1, a1, p1                  ; reverb send controlled in real time (no pan: mono delay)
 endin
 
 ; Plucked string instrument with chorus
@@ -224,14 +301,17 @@ idur     = p3
 icps      bp_pitch  p4
 
 kpitch, kvol  bp_control  idur, p4, p5, p6, p7, p8, p9, p10
+kmix     bp_gain  p1                  ; volume controlled in real time (see bp_gain)
 
 kdclick    linseg    1.0, idur - 0.05, 1.0, 0.05, 0        ; declick envelope
-kamp    =        kvol * kdclick * giMaxNoteAmp
+kamp    =        kvol * kdclick * giMaxNoteAmp * kmix
 
 a1        pluck    kamp, kpitch, icps, 0, 1
 
-gaChorusL = gaChorusL + a1
-gaChorusR = gaChorusR + a1
+kgl, kgr  bp_balance  p1                 ; balance controlled in real time
+gaChorusL = gaChorusL + a1 * kgl
+gaChorusR = gaChorusR + a1 * kgr
+bp_revsend  a1 * kgl, a1 * kgr, p1       ; reverb send controlled in real time
 endin
 
 ; Synth Brass instrument
@@ -255,10 +335,11 @@ iSusTime    = idur - (iAttTime + iDecTime)                    ; envelope sustain
 iSusLevel    = 0.7
 
 kpitch, kvol  bp_control  idur, p4, p5, p6, p7, p8, p9, p10
+kmix     bp_gain  p1                  ; volume controlled in real time (see bp_gain)
 
 kaenv    xadsr    iAttTime, iDecTime, iSusLevel, iRelTime        ; amplitude envelope
 kdclick    linseg    1.0, idur - 0.05, 1.0, 0.05, 0                ; declick envelope
-kamp     =        iamp * kvol * kaenv * kdclick * giMaxNoteAmp
+kamp     =        iamp * kvol * kaenv * kdclick * giMaxNoteAmp * kmix
 
 ; a pair of detuned sawtooth oscillators
 a1        vco2    kamp, kpitch + iDetune, 0                    ; 0 = sawtooth wave
@@ -270,8 +351,12 @@ icross    =        1.0 - imain
 aleft     =        imain*a1 + icross*a2
 aright     =        imain*a2 + icross*a1
 
+kgl, kgr  bp_balance  p1                 ; balance controlled in real time
+aleft     =        aleft * kgl
+aright    =        aright * kgr
 gaReverbL = gaReverbL + aleft
 gaReverbR = gaReverbR + aright
+bp_revsend  aleft, aright, p1            ; reverb send controlled in real time
 endin
 
 ; Bowed string instrument (cello-like), used by "Splashmachine"
@@ -286,6 +371,7 @@ idur     = p3
 ik2      = log(2.) / 1200.                                ; cents to frequency ratio
 
 kpitch, kvol  bp_control  idur, p4, p5, p6, p7, p8, p9, p10
+kmix     bp_gain  p1                  ; volume controlled in real time (see bp_gain)
 
 ; "splash" parameter, read like volume and pitchbend in bp_control
 ifsplash = p13
@@ -307,7 +393,7 @@ kfreq    =       kpitch * exp(kvib * ik2)
 iatt     =       (idur * 0.3 < 0.15 ? idur * 0.3 : 0.15)
 irel     =       (idur * 0.3 < 0.2 ? idur * 0.3 : 0.2)
 kenv     linseg  0, iatt, 1, idur - iatt - irel, 0.85, irel, 0
-kamp     =       kvol * kenv * giMaxNoteAmp
+kamp     =       kvol * kenv * giMaxNoteAmp * kmix
 
 ; sawtooth (bowed string) shaped by a lowpass filter and body resonances
 asaw     vco2    1, kfreq, 0                               ; 0 = sawtooth wave
@@ -321,8 +407,10 @@ asig     =       0.5 * abody + 1.5 * af1 + 0.8 * af2 + 0.4 * af3
 asig     balance asig, abody                               ; keep the level of the filtered sawtooth
 asig     =       (asig + anoise) * kamp
 
-gaReverbL = gaReverbL + 0.8 * asig
-gaReverbR = gaReverbR + 0.6 * asig
+kgl, kgr  bp_balance  p1                 ; balance controlled in real time
+gaReverbL = gaReverbL + 0.8 * asig * kgl
+gaReverbR = gaReverbR + 0.6 * asig * kgr
+bp_revsend  0.8 * asig * kgl, 0.6 * asig * kgr, p1   ; reverb send controlled in real time
 endin
 
 ; Grand piano (Salamander Grand Piano), see the header of this file
@@ -334,6 +422,7 @@ endif
 ipc      = pcount()
 icps     bp_pitch  p4
 kpitch, kvol  bp_control  idur, p4, p5, p6, p7, p8, p9, p10
+kmix     bp_gain  p1                  ; volume controlled in real time (see bp_gain)
 
 ; dynamics: the velocity selects the nearest layer, and the level is interpolated
 ; between the measured loudness of the layers, so that it follows the velocity smoothly
@@ -381,7 +470,7 @@ irel     = 1.5
 endif
 p3       = idur + irel
 kenv     transeg  0, 0.002, 0, 1, idur - 0.002, 0, 1, irel, -4, 0
-kamp     = kenv * igain * kvolgain * giPnoAmp
+kamp     = kenv * igain * kvolgain * giPnoAmp * kmix
 
 ; stereo position: at the centre the recording keeps its width; towards one side,
 ; the other channel is mixed into it (like a balance control that keeps all the sound)
@@ -389,10 +478,14 @@ ipan1    = (ipc >= 17 ? p(15) : 64)                     ; the centre if not supp
 ipan2    = (ipc >= 17 ? p(16) : 64)
 ipant    = (ipc >= 17 ? p(17) : 0)
 kpan     bp_pan  idur, ipan1, ipan2, ipant
+kpan     bp_livepan  kpan, p1              ; pan controlled in real time
 kgl      limit  sqrt(2) * cos(kpan * $M_PI_2), 0, 1
 kgr      limit  sqrt(2) * sin(kpan * $M_PI_2), 0, 1
-gaReverbL = gaReverbL + kamp * (kgl * aL + (1 - kgr) * aR)
-gaReverbR = gaReverbR + kamp * (kgr * aR + (1 - kgl) * aL)
+aoutL    = kamp * (kgl * aL + (1 - kgr) * aR)
+aoutR    = kamp * (kgr * aR + (1 - kgl) * aL)
+gaReverbL = gaReverbL + aoutL
+gaReverbR = gaReverbR + aoutR
+bp_revsend  aoutL, aoutR, p1             ; reverb send controlled in real time
 endin
 
 ; Flute (University of Iowa samples), see the header of this file
@@ -407,6 +500,7 @@ ipc      = pcount()
 ik2      = log(2.) / 1200.                              ; cents to frequency ratio
 icps     bp_pitch  p4
 kpitch, kvol  bp_control  idur, p4, p5, p6, p7, p8, p9, p10
+kmix     bp_gain  p1                  ; volume controlled in real time (see bp_gain)
 
 ; dynamics: choice of the recording and level
 ivel     = (ipc >= 11 ? p(11) : 0)                      ; attack velocity,
@@ -460,14 +554,18 @@ asig     flooper2  1, kratio, giFluLoopStart[idx], giFluLoopEnd[idx], giFluXfade
 isus     = idur - ifadein
 isus     = (isus > 0.001 ? isus : 0.001)
 kenv     transeg  0, ifadein, 0, 1, isus, 0, 1, irel, -3, 0
-asig     = asig * kenv * kam * igain * kvolgain * giFluAmp
+asig     = asig * kenv * kam * igain * kvolgain * giFluAmp * kmix
 
 ipan1    = (ipc >= 17 ? p(15) : 64)                     ; the centre if not supplied
 ipan2    = (ipc >= 17 ? p(16) : 64)
 ipant    = (ipc >= 17 ? p(17) : 0)
 kpan     bp_pan  idur, ipan1, ipan2, ipant
-gaReverbL = gaReverbL + asig * sqrt(2) * cos(kpan * $M_PI_2)
-gaReverbR = gaReverbR + asig * sqrt(2) * sin(kpan * $M_PI_2)
+kpan     bp_livepan  kpan, p1              ; pan controlled in real time
+aoutL    = asig * sqrt(2) * cos(kpan * $M_PI_2)
+aoutR    = asig * sqrt(2) * sin(kpan * $M_PI_2)
+gaReverbL = gaReverbL + aoutL
+gaReverbR = gaReverbR + aoutR
+bp_revsend  aoutL, aoutR, p1             ; reverb send controlled in real time
 endin
 
 ; Simple sine wave instrument
@@ -475,13 +573,16 @@ instr 10
 idur = p3
 
 kpitch, kvol  bp_control  idur, p4, p5, p6, p7, p8, p9, p10
+kmix     bp_gain  p1                  ; volume controlled in real time (see bp_gain)
 
 kdclick     linseg  0, 0.02, 1.0, idur - 0.07, 1.0, 0.05, 0    ; declick envelope
-kamp = kvol * kdclick * giMaxNoteAmp
+kamp = kvol * kdclick * giMaxNoteAmp * kmix
 
 a1    oscili    kamp, kpitch, giSine
-gaReverbL = gaReverbL + a1
-gaReverbR = gaReverbR + a1
+kgl, kgr  bp_balance  p1                 ; balance controlled in real time
+gaReverbL = gaReverbL + a1 * kgl
+gaReverbR = gaReverbR + a1 * kgr
+bp_revsend  a1 * kgl, a1 * kgr, p1       ; reverb send controlled in real time
 endin
 
 ; -- EFFECTS INSTRUMENTS --
@@ -566,10 +667,14 @@ idry = 1.0 - iwet
 
 ainl    =        gaReverbL
 ainr    =        gaReverbR
+asendl  =        gaRevSendL      ; reverb sends of instruments controlled in real time (see bp_revsend)
+asendr  =        gaRevSendR
 gaReverbL =      0
 gaReverbR =      0
+gaRevSendL =     0
+gaRevSendR =     0
 
-arevl, arevr  reverbsc  ainl, ainr, ifeedbk, icutoff
+arevl, arevr  reverbsc  ainl + asendl, ainr + asendr, ifeedbk, icutoff
 
 aoutl    dcblock2    idry*ainl + iwet*arevl
 aoutr    dcblock2    idry*ainr + iwet*arevr

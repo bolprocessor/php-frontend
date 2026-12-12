@@ -143,7 +143,9 @@
         "106 IN Min _long_ tick in _long_ s _note_ max _long_ tick in _long_ s _note_ channel _1..16_",
         "194 IN Synchronize start ON-OFF _note_ channel _1..16_",
         "195 Set parameter _Kx_ = _int_",
-        "196 IN Volume instrument _int_ = controller #_0..127_ channel _1..16_"
+        "196 IN Volume instrument _int_ = controller #_0..127_ channel _1..16_",
+        "197 IN Pan instrument _int_ = controller #_0..127_ channel _1..16_",
+        "198 IN Reverb instrument _int_ = controller #_0..127_ channel _1..16_"
     ],
     "GramProcedure": [
         "11 2 _goto",

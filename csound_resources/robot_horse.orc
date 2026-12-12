@@ -19,6 +19,12 @@
 ;   4  tail               a swish of the tail, louder when it moves faster. p4 (A6) is the centre of the noise band.
 ;
 ; Front legs are heard on the right, hind legs on the left (the horse faces right on the screen).
+; The volume of each joint may be controlled in real time by a MIDI controller (2026-12-12): with a line
+; "IN Volume instrument 6 = controller #48 channel 1" in the interaction file of the project, the console sets
+; the control channel "bp_gain_6", which the hoofbeats of joint 6 follow (opcode bp_gain). The sounds scheduled
+; by a joint (Hoof, Bells, Bell, Whinny) receive its number in their last field. In the same way, "IN Pan instrument N = ..."
+; moves the sounds of joint N (channel "bp_pan_N", opcode bp_livepan) and "IN Reverb instrument N = ..." changes their
+; reverb send (channel "bp_reverb_N", multiplier, opcode bp_live).
 ; Only opcodes of the Csound core are used.
 
 sr = 44100
@@ -36,6 +42,57 @@ gaReverbR init 0
 
 schedule "HorseReverb", 0, -1, 0.55, 9000, 0.18
 
+; Gain of an instrument (p1) set in real time by BP3: when an interaction file ("-in") contains
+; "IN Volume instrument N = controller #C channel M", BP3 sets the control channel "bp_gain_N"
+; whenever the controller moves, so that it acts at once as a fader, also on the notes sounding
+; (1 leaves the level unchanged). Before BP3 has set it, the channel does not exist and the gain is 1.
+opcode bp_gain, k, i
+iinstr  xin
+Sname   sprintf  "bp_gain_%d", int(iinstr)
+itype, imode, ictltype, idflt, imin, imax  chnparams  Sname
+if itype == 0 then
+kgain   = 1
+else
+igain   chnget   Sname       ; value when the note starts
+ktarget chnget   Sname
+kgain   init     igain
+icoef   =        1 - exp(-log(2) * ksmps / (0.03 * sr))
+kgain   =        kgain + (ktarget - kgain) * icoef   ; smoothed (half-time 30 ms) from the value at the start of the note
+endif
+xout    kgain
+endop
+
+; Pan and reverb send of a joint set in real time by BP3 ("IN Pan instrument N", "IN Reverb instrument N"): control channel
+; "bp_pan_N" (-1 to 1, 0 = unchanged) or "bp_reverb_N" (multiplier, 1 = unchanged). A channel that BP3 has not set
+; does not exist, and bp_live gives the default value.
+opcode bp_live, k, Sii
+Sparam, iinstr, idefault  xin
+Sname   sprintf  "bp_%s_%d", Sparam, int(iinstr)
+itype, imode, ictltype, idflt, imin, imax  chnparams  Sname
+if itype == 0 then
+kval    = idefault
+else
+ival    chnget   Sname       ; value when the note starts
+ktarget chnget   Sname
+kval    init     ival
+icoef   =        1 - exp(-log(2) * ksmps / (0.03 * sr))
+kval    =        kval + (ktarget - kval) * icoef   ; smoothed (half-time 30 ms) from the value at the start of the note
+endif
+xout    kval
+endop
+
+; Position (0 = left, 1 = right) moved by "bp_pan_N": towards the left if c < 0, towards the right otherwise
+opcode bp_livepan, k, ki
+kpan, iinstr  xin
+kc      bp_live  "pan", iinstr, 0
+if kc < 0 then
+kpan    = kpan * (1 + kc)
+else
+kpan    = kpan + (1 - kpan) * kc
+endif
+xout    kpan
+endop
+
 ; -- Joints sent by the console --
 
 ; Knees and hocks: a hoofbeat when the angle (p5 -> p6) goes below giHoofAngle
@@ -48,7 +105,7 @@ if istart > giHoofAngle && iend <= giHoofAngle && p3 > 0 then
 	ispeed = (istart - iend) / p3	; degrees per second: 250 (walk) to 1000 (gallop)
 	iamp = 0.35 + 0.65 * (ispeed > 900 ? 1 : ispeed / 900)
 	ipan = (p1 < 9.5 ? 0.68 : 0.32)	; front legs on the right
-	schedule "Hoof", idelay, 1, p4, iamp, ipan
+	schedule "Hoof", idelay, 1, p4, iamp, ipan, p1	; p1: the joint, whose volume the hoofbeat follows
 endif
 turnoff
 endin
@@ -59,12 +116,12 @@ itable = p7
 ispeed = abs(p6 - p5) / (p3 > 0.001 ? p3 : 0.001)
 if ispeed > 60 then
 	iamp = ispeed > 200 ? 1 : ispeed / 200
-	schedule "Bells", 0, 1.2, p4, iamp
+	schedule "Bells", 0, 1.2, p4, iamp, p1
 endif
 inow times
 if p3 <= 0.15 && abs(p6 - p5) >= 10 && inow - giLastWhinny > 2 then
 	giLastWhinny = inow
-	schedule "Whinny", 0, 1.4, p4
+	schedule "Whinny", 0, 1.4, p4, p1
 endif
 turnoff
 endin
@@ -77,16 +134,19 @@ if ispeed < 20 then
 	turnoff
 endif
 iamp = 0.5 * (ispeed > 320 ? 1 : ispeed / 320) * giVolume
+kmix bp_gain p1	; volume controlled in real time
 kangle line p5, p3, p6
 kenv linseg 0, p3 * 0.4, 1, p3 * 0.6, 0
 anoise rand 1
 kcentre = p4 * (0.7 + abs(kangle) / 120)
 afilt butterbp anoise, kcentre, kcentre * 0.9
 afilt butterhp afilt, 500
-aout = afilt * kenv * iamp
-out aout * 0.45, aout * 0.55
-gaReverbL = gaReverbL + aout * 0.3
-gaReverbR = gaReverbR + aout * 0.3
+aout = afilt * kenv * iamp * kmix
+kpan bp_livepan 0.55, p1	; pan and reverb controlled in real time
+kverb bp_live "reverb", p1, 1
+out aout * (1 - kpan), aout * kpan
+gaReverbL = gaReverbL + aout * 0.3 * kverb
+gaReverbR = gaReverbR + aout * 0.3 * kverb
 endin
 
 ; Joints making no sound: body, neck, upper legs, lift and pace
@@ -97,11 +157,12 @@ endin
 
 ; -- Sounds scheduled by the joints --
 
-; A hoofbeat. p4 pitch (Hz), p5 amplitude 0-1, p6 position (0 = left, 1 = right)
+; A hoofbeat. p4 pitch (Hz), p5 amplitude 0-1, p6 position (0 = left, 1 = right), p7 joint
 instr Hoof
 ifreq = p4
 iamp = p5 * giVolume
 ipan = p6
+kmix bp_gain p7	; volume of the joint, controlled in real time
 if giHoofSound == 2 goto drum
 	; Wood: a short click exciting three modes, like coconut shells, and the thud of the hoof on the ground
 	p3 = 0.35
@@ -126,17 +187,19 @@ drum:
 	anoise = anoise * expseg:a(1, 0.03, 0.001)
 	aout = askin * 0.9 + anoise * 0.45
 output:
-	aout = aout * iamp * linseg:a(1, p3 - 0.02, 1, 0.02, 0)
-	out aout * (1 - ipan), aout * ipan
-	gaReverbL = gaReverbL + aout * 0.25
-	gaReverbR = gaReverbR + aout * 0.25
+	aout = aout * iamp * kmix * linseg:a(1, p3 - 0.02, 1, 0.02, 0)
+	kpan bp_livepan ipan, p7	; pan and reverb of the joint, controlled in real time
+	kverb bp_live "reverb", p7, 1
+	out aout * (1 - kpan), aout * kpan
+	gaReverbL = gaReverbL + aout * 0.25 * kverb
+	gaReverbR = gaReverbR + aout * 0.25 * kverb
 endin
 
-; Bells of the bridle: three small bells struck at slightly different moments. p4 pitch, p5 amplitude
+; Bells of the bridle: three small bells struck at slightly different moments. p4 pitch, p5 amplitude, p6 joint
 instr Bells
 ibell = 0
 while ibell < 3 do
-	schedule "Bell", random:i(0, 0.06) + ibell * 0.03, 0.9, p4 * (2.5 + random:i(-0.06, 0.06) + ibell * 0.37), p5 * random:i(0.5, 1)
+	schedule "Bell", random:i(0, 0.06) + ibell * 0.03, 0.9, p4 * (2.5 + random:i(-0.06, 0.06) + ibell * 0.37), p5 * random:i(0.5, 1), p6
 	ibell += 1
 od
 turnoff
@@ -145,21 +208,25 @@ endin
 instr Bell
 ifreq = p4
 iamp = p5 * 0.22 * giVolume
+kmix bp_gain p6	; volume of the head, controlled in real time
 a1 oscili 1, ifreq
 a2 oscili 0.6, ifreq * 2.76
 a3 oscili 0.4, ifreq * 5.40
 a4 oscili 0.25, ifreq * 8.93
 aenv expseg 1, p3, 0.001
 aout = (a1 * expseg:a(1, p3, 0.01) + a2 * expseg:a(1, p3 * 0.6, 0.001) + a3 * expseg:a(1, p3 * 0.3, 0.001) + a4 * expseg:a(1, p3 * 0.15, 0.001)) * aenv * iamp
-aout = aout * linseg:a(0, 0.002, 1)
+aout = aout * kmix * linseg:a(0, 0.002, 1)
 ipan = random(0.55, 0.85)	; the head is in front
-out aout * (1 - ipan), aout * ipan
-gaReverbL = gaReverbL + aout * 0.4
-gaReverbR = gaReverbR + aout * 0.4
+kpan bp_livepan ipan, p6	; pan and reverb of the head, controlled in real time
+kverb bp_live "reverb", p6, 1
+out aout * (1 - kpan), aout * kpan
+gaReverbL = gaReverbL + aout * 0.4 * kverb
+gaReverbR = gaReverbR + aout * 0.4 * kverb
 endin
 
-; A whinny: a buzzing voice rising then falling, with the trill of a neigh. p4 pitch of the head (880 Hz: a whinny around 1 kHz)
+; A whinny: a buzzing voice rising then falling, with the trill of a neigh. p4 pitch of the head (880 Hz: a whinny around 1 kHz), p5 joint
 instr Whinny
+kmix bp_gain p5	; volume of the head, controlled in real time
 iratio = p4 / 880
 kpitch expseg 700 * iratio, 0.12, 1150 * iratio, 0.25, 1050 * iratio, 0.65, 620 * iratio, 0.38, 420 * iratio
 ktrillrate linseg 9, p3, 17
@@ -171,10 +238,12 @@ aenv linseg 0, 0.06, 1, p3 - 0.5, 0.8, 0.44, 0
 af1 butterbp asrc, 1000 * iratio, 300
 af2 butterbp asrc, 2300 * iratio, 500
 af3 butterbp asrc, 3600 * iratio, 800
-aout = (af1 + af2 * 0.6 + af3 * 0.3) * aenv * atrem * 1.1 * giVolume
-out aout * 0.3, aout * 0.7
-gaReverbL = gaReverbL + aout * 0.35
-gaReverbR = gaReverbR + aout * 0.35
+aout = (af1 + af2 * 0.6 + af3 * 0.3) * aenv * atrem * 1.1 * giVolume * kmix
+kpan bp_livepan 0.7, p5	; pan and reverb of the head, controlled in real time
+kverb bp_live "reverb", p5, 1
+out aout * (1 - kpan), aout * kpan
+gaReverbL = gaReverbL + aout * 0.35 * kverb
+gaReverbR = gaReverbR + aout * 0.35 * kverb
 endin
 
 ; -- Effect (named, defined last so that it runs after the sounds in each cycle) --

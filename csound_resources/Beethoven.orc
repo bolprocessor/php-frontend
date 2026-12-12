@@ -121,6 +121,8 @@ giSmpGain[]       init 1152
 gaDryL    init    0
 gaDryR    init    0
 gaRevIn   init    0
+gaRevDryL init    0       ; reverb send of instruments controlled in real time (see STRING_INSTRUMENT)
+gaRevDryR init    0
 
 ; -- CREATE EFFECT (held for the whole performance) --
 
@@ -192,6 +194,59 @@ kndx line 0, idur, ilen
 kval tablei kndx, itable
 endif
 xout    kval
+endop
+
+; Gain of an instrument (p1) set in real time by BP3: when an interaction file ("-in") contains
+; "IN Volume instrument N = controller #C channel M", BP3 sets the control channel "bp_gain_N"
+; whenever the controller moves, so that it acts at once as a fader, also on the notes sounding
+; (1 leaves the level unchanged). Before BP3 has set it, the channel does not exist and the gain is 1.
+opcode bp_gain, k, i
+iinstr  xin
+Sname   sprintf  "bp_gain_%d", int(iinstr)
+itype, imode, ictltype, idflt, imin, imax  chnparams  Sname
+if itype == 0 then
+kgain   = 1
+else
+igain   chnget   Sname       ; value when the note starts
+ktarget chnget   Sname
+kgain   init     igain
+icoef   =        1 - exp(-log(2) * ksmps / (0.03 * sr))
+kgain   =        kgain + (ktarget - kgain) * icoef   ; smoothed (half-time 30 ms) from the value at the start of the note
+endif
+xout    kgain
+endop
+
+; Pan and reverb send of an instrument (p1) set in real time by BP3: an interaction file ("-in") containing
+; "IN Pan instrument N = controller #C channel M" or "IN Reverb instrument N = controller #C channel M" makes BP3
+; set the control channel "bp_pan_N" (-1 to 1, 0 = unchanged) or "bp_reverb_N" (multiplier, 1 = unchanged)
+; whenever the controller moves. A channel that BP3 has not set does not exist, and bp_live gives the default value.
+opcode bp_live, k, Sii
+Sparam, iinstr, idefault  xin
+Sname   sprintf  "bp_%s_%d", Sparam, int(iinstr)
+itype, imode, ictltype, idflt, imin, imax  chnparams  Sname
+if itype == 0 then
+kval    = idefault
+else
+ival    chnget   Sname       ; value when the note starts
+ktarget chnget   Sname
+kval    init     ival
+icoef   =        1 - exp(-log(2) * ksmps / (0.03 * sr))
+kval    =        kval + (ktarget - kval) * icoef   ; smoothed (half-time 30 ms) from the value at the start of the note
+endif
+xout    kval
+endop
+
+; Stereo position (0 = left, 1 = right) moved by "bp_pan_N" (c from -1 to 1):
+; towards the left (p * (1 + c)) if c < 0, towards the right (p + (1 - p) * c) otherwise
+opcode bp_livepan, k, ki
+kpan, iinstr  xin
+kc      bp_live  "pan", iinstr, 0
+if kc < 0 then
+kpan    = kpan * (1 + kc)
+else
+kpan    = kpan + (1 - kpan) * kc
+endif
+xout    kpan
 endop
 
 ; One note of a bowed string instrument, played from the recordings
@@ -290,6 +345,8 @@ imod1  = (ipc >= 12 ? p(12) : 0)
 imod2  = (ipc >= 13 ? p(13) : 0)
 imodt  = (ipc >= 14 ? p(14) : 0)
 asig   StringNote  $INST, idur, p4, p5, p6, p7, p8, p9, p10, ivel, imod1, imod2, imodt, irel
+kmix   bp_gain  $INST                       ; volume controlled in real time (see bp_gain)
+asig   = asig * kmix
 if (ipc >= 17) then
 kpan   bp_param  idur, p(15) / 127, p(16) / 127, p(17)
 if (p(17) > 0) then
@@ -299,10 +356,14 @@ kpan   limit  kpan, 0, 1
 else
 kpan   = giPan[$INST]
 endif
+kpan   bp_livepan  kpan, $INST               ; pan controlled in real time (see bp_livepan)
+kverb  bp_live  "reverb", $INST, 1           ; reverb send controlled in real time (multiplier, see bp_live)
 kpan   = kpan * $M_PI_2
 gaDryL = gaDryL + asig * cos(kpan)
 gaDryR = gaDryR + asig * sin(kpan)
-gaRevIn = gaRevIn + asig
+gaRevIn = gaRevIn + asig * kverb
+gaRevDryL = gaRevDryL + asig * cos(kpan) * (kverb - 1)   ; the part of the dry sound that Room sends to its reverb
+gaRevDryR = gaRevDryR + asig * sin(kpan) * (kverb - 1)
 #
 
 ; Violin (first violin)
@@ -341,15 +402,19 @@ ipredel = p7
 adryl  = gaDryL
 adryr  = gaDryR
 ain    = gaRevIn
+arevdryl = gaRevDryL
+arevdryr = gaRevDryR
 gaDryL = 0
 gaDryR = 0
 gaRevIn = 0
+gaRevDryL = 0
+gaRevDryR = 0
 
 ; the reverb input keeps the stereo position of each instrument only partly,
 ; and its low end is reduced so that the cello does not sound muddy
 ain    butterhp  ain, 120
 ain    delay     ain, ipredel
-arevl, arevr  reverbsc  ain + 0.5 * adryl, ain + 0.5 * adryr, ifeedbk, icutoff
+arevl, arevr  reverbsc  ain + 0.5 * (adryl + arevdryl), ain + 0.5 * (adryr + arevdryr), ifeedbk, icutoff
 
 aoutl  dcblock2  adryl + iwet * arevl
 aoutr  dcblock2  adryr + iwet * arevr

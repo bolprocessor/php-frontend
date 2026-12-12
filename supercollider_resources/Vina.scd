@@ -32,7 +32,7 @@ var table = [
 	0.0507
 	];
 
-SynthDef(\Vina, { |freq = 440, sustain = 1, gate = 1|
+SynthDef(\Vina, { |freq = 440, sustain = 1, gate = 1, gainbus = -1, panbus = -1|
 	var vol = EnvGen.kr(\volenv.kr(env.(90)), timeScale: sustain);
 	var cents = EnvGen.kr(\bendenv.kr(env.(0)), timeScale: sustain) + EnvGen.kr(\slideenv.kr(env.(0)), timeScale: sustain);
 	var f = freq * (cents / 100).midiratio;
@@ -45,6 +45,12 @@ SynthDef(\Vina, { |freq = 440, sustain = 1, gate = 1|
 	sig = sig * (vol / 127) * 0.5;
 	sig = sig * EnvGen.kr(Env([1, 1, 0], [sustain, 0.02]), doneAction: 2); // the note ends after its duration, as in Csound
 	sig = sig * EnvGen.kr(Env.asr(0, 1, 0.05), gate, doneAction: 2); // released when the Bol Processor stops
-	Out.ar(0, sig ! 2);
+	sig = sig * Select.kr(gainbus >= 0, [1, In.kr(gainbus.max(0)).lag(0.03)]); // volume controlled in real time by "IN Volume instrument N" (see 0-default.scd)
+	// balance controlled in real time by "IN Pan instrument N" (see 0-default.scd); this instrument has no reverb
+	{
+		var c = Select.kr(panbus >= 0, [0, In.kr(panbus.max(0)).lag(0.03)]);
+		var p = Select.kr(c < 0, [0.5 + (0.5 * c), 0.5 * (1 + c)]);
+		Out.ar(0, [sig * (2.sqrt * cos(p * 0.5pi)).clip(0, 1), sig * (2.sqrt * sin(p * 0.5pi)).clip(0, 1)]);
+	}.value;
 	}).add;
 )

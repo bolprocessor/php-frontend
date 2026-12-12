@@ -22,6 +22,11 @@
 //    bend, bend2   beginning and end pitchbend (cents)
 //    NAME, NAME2   beginning and end values of the additional parameters of the instrument, e.g. splash, splash2
 //    p4, p5...     every field of the score line
+//    gainbus       (2026-12-12) control bus holding the gain of the instrument, sent only when an interaction file contains
+//                  "IN Volume instrument N = controller #C channel M": the Bol Processor sets the bus when the controller moves,
+//                  so that it acts at once as a fader, also on the notes sounding. Read by out() below; -1 if not controlled.
+//    panbus, revbus  (2026-12-12) the same for "IN Pan instrument N" (bus value from -1 = fully left to 1 = fully right, 0 = as in the
+//                  score: livepan() below) and "IN Reverb instrument N" (multiplier of the reverb send, 1 = unchanged)
 //    volenv, bendenv, pressenv, modenv, panenv, NAMEenv (e.g. slideenv)   (2026-11-21)
 //                  the same parameters as envelopes over the duration of the note, read with EnvGen.kr(\volenv.kr(...), timeScale: sustain):
 //                  they follow the function tables of the score (e.g. _pitchcont, _cont(slide)), otherwise go straight from the
@@ -49,7 +54,19 @@ var velocity = { |vel, vol| Select.kr(vel > 0, [vol, vel]).clip(1, 127) / 127 };
 var pitch = { |freq, bend, bend2, sustain| freq * (Line.kr(bend, bend2, sustain) / 100).midiratio };
 var position = { |pan, pan2, sustain| (Line.kr(pan, pan2, sustain) / 63.5 - 1).clip(-1, 1) };
 var stop = { |gate| EnvGen.kr(Env.asr(0, 1, 0.08), gate, doneAction: 2) }; // release when the Bol Processor stops
-var out = { |sig, send = 0.25| Out.ar(0, sig); Out.ar(fxbus, sig * send) };
+// Value of a control bus set in real time by the Bol Processor (see above), or the default if the note has no bus
+var live = { |name, default| var bus = name.kr(-1); Select.kr(bus >= 0, [default, In.kr(bus.max(0)).lag(0.03)]) };
+// Stereo position p (0 = left, 1 = right) moved by "IN Pan instrument N": c from -1 to 1, towards the left if c < 0
+var livepan = { |p| var c = live.(\panbus, 0); Select.kr(c < 0, [p + ((1 - p) * c), p * (1 + c)]) };
+// Output of a stereo signal: volume and reverb send controlled in real time, and with 'balance' (instruments without
+// panoramic) a balance controlled in real time, both channels unchanged at the centre
+var out = { |sig, send = 0.25, balance = true|
+	sig = sig * live.(\gainbus, 1);
+	if(balance) {
+		var p = livepan.(0.5);
+		sig = [sig[0] * (2.sqrt * cos(p * 0.5pi)).clip(0, 1), sig[1] * (2.sqrt * sin(p * 0.5pi)).clip(0, 1)];
+		};
+	Out.ar(0, sig); Out.ar(fxbus, sig * send * live.(\revbus, 1)) };
 var define = { |names, graph| names.do { |name| SynthDef(name, graph).add } };
 
 define.([\piano, \bp1], { |freq = 440, sustain = 1, vol = 90, vol2 = 90, vel = 0, pan = 64, pan2 = 64, bend = 0, bend2 = 0, gate = 1|
@@ -66,9 +83,9 @@ define.([\piano, \bp1], { |freq = 440, sustain = 1, vol = 90, vol2 = 90, vel = 0
 	var env = EnvGen.kr(Env([0, 1, 1, 0], [0.002, max(sustain - 0.002, 0.001), rel], [0, 0, -4]), doneAction: 2);
 	var sig = ~bpSample.(1, 2, key, layer, f) * env * gain * volgain * stop.(gate);
 	// At the centre the recording keeps its width; towards one side, the other channel is mixed into it
-	var p = (Line.kr(pan, pan2, sustain) / 127).clip(0, 1);
+	var p = livepan.((Line.kr(pan, pan2, sustain) / 127).clip(0, 1));
 	var gl = (2.sqrt * cos(p * 0.5pi)).clip(0, 1), gr = (2.sqrt * sin(p * 0.5pi)).clip(0, 1);
-	out.([(gl * sig[0]) + ((1 - gr) * sig[1]), (gr * sig[1]) + ((1 - gl) * sig[0])], 0.3);
+	out.([(gl * sig[0]) + ((1 - gr) * sig[1]), (gr * sig[1]) + ((1 - gl) * sig[0])], 0.3, false);
 	});
 
 define.([\plucked_chorus, \bp2], { |freq = 440, sustain = 1, vol = 90, vol2 = 90, bend = 0, bend2 = 0, gate = 1|
@@ -125,7 +142,7 @@ define.([\flute, \bp6], { |freq = 440, sustain = 1, vol = 90, vol2 = 90, vel = 0
 	var f = pitch.(freq, bend, bend2, sustain) * (((vib * vdep * 14) + LFNoise1.kr(0.6, 1.5)) / 100).midiratio;
 	var env = EnvGen.kr(Env([0, 1, 1, 0], [fadein, max(sustain - fadein, 0.001), 0.09], [0, 0, -3]), doneAction: 2);
 	var sig = ~bpSample.(2, 1, key, layer, f, allow) * env * (1 + (0.1 * vib * vdep)) * (v / 127) * volgain * 0.35 * stop.(gate);
-	out.(Pan2.ar(sig, position.(pan, pan2, sustain), 2.sqrt), 0.3);
+	out.(Pan2.ar(sig, (livepan.((Line.kr(pan, pan2, sustain) / 127).clip(0, 1)) * 2) - 1, 2.sqrt), 0.3, false);
 	});
 
 define.([\sine, \bp10], { |freq = 440, sustain = 1, vol = 90, vol2 = 90, bend = 0, bend2 = 0, gate = 1|

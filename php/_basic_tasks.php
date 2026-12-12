@@ -6860,7 +6860,7 @@ function filter_input_explanation() {
 	<ul>
 	<li>By default (option ‘0’), events are ‘rejected’ and nothing happens.</li>
 	<li>If an event is accepted (option ‘1’), it can trigger a script command<br />declared in the score.</li>
-	<li>Accepted events can also be routed to the current MIDI output<br />(option ‘3’).</li>
+	<li>Accepted events can also be routed to the current MIDI output<br />(option ‘2’).</li>
 	<li>Some settings might be changed by the console for consistency.</li>
 	</ul>";
 	}
