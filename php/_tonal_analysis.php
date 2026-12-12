@@ -25,6 +25,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 		$weight_default[$i_mark] = 1;
 		$width_default[$i_mark] = 10;
 		}
+	// note 1
 	$p_default[0] = 3; $q_default[0] = 2; $weight_default[0] = 2; $width_default[0] = 10; // Perfect fifth
 	$p_default[1] = 5; $q_default[1] = 4; $weight_default[1] = 1; $width_default[1] = 10; // Harmonic major third
 	$p_default[2] = 40; $q_default[2] = 27; $weight_default[2] = -2; $width_default[2] = 15; // Wolf fifth
@@ -258,6 +259,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 	echo "</center>";
 	echo "<input type=\"hidden\" name=\"proceed_tonal_analysis\" value=\"ok\">";
 	echo "</form>";
+	// note 3
 	// Create reverted intervals
 	for($i_mark = 0; $i_mark < $max_marks2; $i_mark++) {
 		$i_mark2 = $max_marks2 + $i_mark;
@@ -274,6 +276,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 		$weight_harmonic_mark[$i_mark2] = $weight_harmonic_mark[$i_mark];
 		$width_harmonic_mark[$i_mark2] = $width_harmonic_mark[$i_mark];
 		}
+	// note 2
 	if(isset($_POST['save_tonal_settings'])) {
 		// Store default values for this workspace
 		for($i_mark = 0; $i_mark < $max_marks2; $i_mark++) {
@@ -310,6 +313,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 		$imax = count($table);
 		$found = FALSE;
 		$first_line = $first_line2 = '';
+		// note 4
 		for($i_line = $i_item = $i_batchline = 0; $i_line < $imax; $i_line++) {
 			$first_line2 = '';
 			$error_mssg = '';
@@ -359,6 +363,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 					}
 				if(!$found) continue;
 				}
+			// note 5
 			$segment = create_parts($line,$i_item,$temp_dir,$temp_folder,1,0,$measure_min,$measure_max,"slice");
 	//		echo "<br />FINISH"; die();
 			if($segment['error'] == "break") break;
@@ -407,6 +412,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 			$p_loc_time = 0; $q_loc_time = 1;
 			for($i_slice = 0; $i_slice < $i_slice_max; $i_slice++) {
 				$slice = trim($table_slice[$i_slice]);
+				// note 6
 				$slice = str_replace("_scale(".$tonal_scale.",0)",'',$slice);
 				if($slice == '') continue;
 				$slice = preg_replace("/\s*_vel\([^\)]+\)\s*/u",'',$slice);
@@ -451,6 +457,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 					}
 				echo "<br />";
 				}
+			// note 11
 			$matching_list = array();
 			if(!$compare_scales) {
 				echo "<center><table id=\"top_analysis\" class=\"thicktable\">";
@@ -515,6 +522,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 			if(!$compare_scales) echo "</td></tr></table></center><br />";
 			if($compare_scales) {
 				// Comparing scales
+				// note 12
 				$found_scale = $image_shown = FALSE;
 				$grand_total = $j_batch = 0;
 				$scale_known = $resource_file_known = array();
@@ -608,6 +616,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 							$evaluate['melodic_up'][$scale_name] = round($score_melodic_up);
 							$evaluate['melodic_down'][$scale_name] = round($score_melodic_down);
 							$evaluate['harmonic'][$scale_name] = round($score_harmonic);
+							// note 14
 							$total_score[$scale_name] = $weight_melodic_up * $score_melodic_up + $weight_melodic_down * $score_melodic_down + $weight_harmonic * $score_harmonic;
 							$grand_total += $total_score[$scale_name];
 							}
@@ -620,16 +629,22 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 								echo "<th></th><th>Select</th><th style=\"text-align:right;\">weight:&nbsp;</th><td class=\"middle\">".$weight_melodic_up."</td><td class=\"middle\">".$weight_melodic_down."</td><td class=\"middle\">".$weight_harmonic."</td><th>Weighted total</th></tr>";
 								}
 							else echo "<tr><th>Rank</th><th>Select then</th><th><input class=\"edit\" type=\"submit\" formaction=\"".$url_this_page."#top_analysis\" title=\"Analyze tonal intervals\" onclick=\"document.body.setAttribute('style','cursor:wait;');\" name=\"analyze_tonal\" value=\" AGAIN\"></th><th>&nbsp;Melodic score (up)&nbsp;</th><th>&nbsp;Melodic score (down)&nbsp;</th><th>&nbsp;Harmonic score&nbsp;</th><th>Score</th></tr>";
-							$found_declared_scale = FALSE;
+							$declared_rank = 0;
 							$max_total = 0;
 							foreach($total_score as $scale => $total) {
-								$display_ok = TRUE; // 2024-10-28
 								if(!$batch_processing AND $total == 0) continue;
 								$i_line2++;
-								if($batch_processing AND $tonal_scale == '' AND ($i_rank > 2 OR $i_line2 > 10)) $display_ok = FALSE;
 								$same_rank = FALSE;
-								if($old_total <> round($total/$lcm)) $i_rank++;
+								if($i_rank == 0 OR $old_total <> round($total/$lcm)) $i_rank++;
 								else $same_rank = TRUE;
+								// 2026-12-12 In batch processing, list the 10 best scales, or, if the item declares a scale, the scales down to that one and at least the first 3 ranks.
+								// $display_ok was set back to TRUE at each scale, so every scale was listed when a scale was declared - fixed by Claude
+								if($scale == $tonal_scale) $declared_rank = $i_rank;
+								$display_ok = TRUE;
+								if($batch_processing) {
+									if($tonal_scale == '') $display_ok = ($i_line2 <= 10);
+									else if($declared_rank > 0 AND $scale <> $tonal_scale) $display_ok = ($i_rank <= max($declared_rank,3));
+									}
 								if($max_total == 0) $max_total = $total;
 								if($display_ok) {
 									echo "<tr>";
@@ -641,10 +656,10 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 								if(!isset($this_scale_score[$scale])) $this_scale_score[$scale] = 0;
 								if($i_rank == 1) $this_scale_score[$scale]++;
 								if($max_total > 0) { // Normally always the case
+									// 2026-12-12 The first item was not counted in the average - fixed by Claude
 									if(!isset($this_scale_average[$scale])) $this_scale_average[$scale] = 0;
-									else $this_scale_average[$scale] += round(100 * ($total/$max_total));
+									$this_scale_average[$scale] += round(100 * ($total/$max_total));
 									}
-								if($scale == $tonal_scale OR $tonal_scale == '') $found_declared_scale = TRUE;
 								$old_total = round($total/$lcm);
 								if($display_ok) {
 									$display_result[$i_item][$scale] = isset($_POST['display_result_'.$i_item."_".$scale]);
@@ -660,10 +675,9 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 									if(file_exists($scale_link))
 										echo "<a onclick=\"window.open('".nice_url($scale_link)."','".$clean_name_of_file."_image','width=800,height=657,left=100'); return false;\" href=\"".nice_url($scale_link)."\">".$scale."</a>";
 									else echo $scale;
-									echo "</td><td class=\"middle\">".round($evaluate['melodic_up'][$scale]/$lcm,0)."</td><td class=\"middle\">".round($weight_melodic_down * $evaluate['melodic_down'][$scale]/$lcm,0)."</td><td class=\"middle\">".round($evaluate['harmonic'][$scale]/$lcm,0)."</td><td class=\"middle\">".$old_total."</td>";
+									echo "</td><td class=\"middle\">".round($evaluate['melodic_up'][$scale]/$lcm,0)."</td><td class=\"middle\">".round($evaluate['melodic_down'][$scale]/$lcm,0)."</td><td class=\"middle\">".round($evaluate['harmonic'][$scale]/$lcm,0)."</td><td class=\"middle\">".$old_total."</td>";
 									echo "</tr>";
 									}
-								if($batch_processing AND $found_declared_scale AND $i_rank > 2) $display_ok = FALSE;
 								}
 							if(!$batch_processing) echo "<tr><td class=\"middle\" colspan=\"6\">&nbsp;<span class=\"red-text\"><b>↑</b></span>&nbsp;&nbsp;<input class=\"edit\" type=\"submit\" formaction=\"".$url_this_page."#top_analysis\" title=\"Analyze tonal intervals\" onclick=\"document.body.setAttribute('style','cursor:wait;');\" name=\"analyze_tonal\" value=\"ANALYZE AGAIN\"> for a graphic display of results on selected scales</td></tr>";
 							echo "</table></center><br />";
@@ -714,6 +728,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 		$batch_csv_link = $temp_dir.$temp_folder."/".$batch_csv_filename;
 		$batch_abstract_filename = str_replace("-da.",'',$filename)."_abstract.html";
 		$batch_abstract_link = $temp_dir.$temp_folder."/".$batch_abstract_filename;
+		// note 15
 		if($batch_processing AND $compare_scales AND isset($column_name)) {
 			$handle_html = fopen($batch_html_link,"w");
 			$handle_csv = fopen($batch_csv_link,"w");
@@ -883,6 +898,7 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 	}
 
 
+// note 7
 function list_events($slice,$poly,$max_poly,$level_init,$i_token_init,$p_tempo,$q_tempo,$p_abs_time_init,$q_abs_time_init,$i_layer,$current_legato) {
 	set_time_limit(50000);
 	global $max_term_in_fraction;
@@ -956,6 +972,7 @@ function list_events($slice,$poly,$max_poly,$level_init,$i_token_init,$p_tempo,$
 				$result['p_duration'] = $p_poly_duration = $p_loc_time;
 				$result['q_duration'] = $q_poly_duration = $q_loc_time;
 				}
+			// note 7
 			if(isset($poly[$i_poly]['field']) AND $p_number_beats[$i_field] > 0) {
 				// Let us recalculate note dates and durations in this field
 				for($j = 0; $j < count($poly[$i_poly]['token']); $j++) {
@@ -1120,6 +1137,7 @@ function list_events($slice,$poly,$max_poly,$level_init,$i_token_init,$p_tempo,$
 	return $result;
 	}
 
+// note 8
 function make_event_table($poly) {
 	// All start/end dates will become integers to facilitate comparisons
 	global $max_term_in_fraction;
@@ -1166,6 +1184,7 @@ function make_event_table($poly) {
 	return $result;
 	}
 
+// note 9
 function match_notes($table_events,$mode,$direction,$min_duration,$max_distance,$max_gap,$ratio_melodic,$test_intervals,$lcm) {
 	set_time_limit(50000);
 	$matching_notes = $match = array();
@@ -1234,6 +1253,7 @@ function match_notes($table_events,$mode,$direction,$min_duration,$max_distance,
 	return $result;
 	}
 
+// note 10
 function matching_intervals($start1,$end1,$start2,$end2,$min_d,$max_g,$ratio_melodic,$mode,$direction,$lcm) {
 	set_time_limit(50000);
 	// Because of the sorting of events, $start2 >= $start1
@@ -1257,6 +1277,7 @@ function matching_intervals($start1,$end1,$start2,$end2,$min_d,$max_g,$ratio_mel
 	}
 
 
+// note 16
 function show_relations_on_image($i_item,$matching_list,$mode,$direction,$scalename,$note_convention,$position_melodic_mark_up,$position_melodic_mark_down,$position_harmonic_mark,$value_match,$float) {
 	global $dir_scale_images,$temp_dir,$temp_folder,$dir_scale_images;
 	global $Englishnote,$Frenchnote,$Indiannote;
@@ -1660,6 +1681,7 @@ function show_relations_on_image($i_item,$matching_list,$mode,$direction,$scalen
 	return $result;
 	}
 
+// note 13
 function special_position($pos) {
 	global $harmonic_third,$pythagorean_third,$wolf_fifth,$wolf_fourth,$perfect_fifth,$perfect_fourth;
 	// The order is important because close positions must be identified first
@@ -1692,6 +1714,7 @@ function special_position($pos) {
 	return 0;
 	}
 
+// note 13
 function evaluate_scale($i_item,$scale_name,$mode,$direction,$ratio,$matching_list,$position_melodic_mark_up,$position_melodic_mark_down,$position_harmonic_mark,$weight_melodic_mark_up,$width_melodic_mark_up,$weight_melodic_mark_down,$width_melodic_mark_down,$weight_harmonic_mark,$width_harmonic_mark,$trace_critical_intervals) {
 	global $harmonic_third,$pythagorean_third,$wolf_fifth,$wolf_fourth,$perfect_fifth,$perfect_fourth,$Englishnote,$dir_scale_images;
 //	echo "count = ".count($position_harmonic_mark)."<br />";
@@ -1732,8 +1755,8 @@ function evaluate_scale($i_item,$scale_name,$mode,$direction,$ratio,$matching_li
 						while($dist >= 1200) $dist -= 1200;
 						if($dist > 600) $dist = 1200 - $dist;
 						if($dist > $width_melodic_mark_up[$i_mark]) continue;
-						if($trace_critical_intervals AND isset($distance[$j][$k]) AND round($distance[$j][$k]) < round($dist)) {
-							echo "Ignored ascending interval matching ‘".$scale_link."’: ".$position_melodic_mark_up[$i_mark]['p']."/".$position_melodic_mark_up[$i_mark]['q']." ".$Englishnote[$j]." to ".$Englishnote[$k]." as ".$distance[$j][$k]."¢ < ".$dist."¢<br />";
+						if(isset($distance[$j][$k]) AND round($distance[$j][$k]) < round($dist)) { // 2026-12-12 The closest ratio wins, also without the trace - fixed by Claude
+							if($trace_critical_intervals) echo "Ignored ascending interval matching ‘".$scale_link."’: ".$position_melodic_mark_up[$i_mark]['p']."/".$position_melodic_mark_up[$i_mark]['q']." ".$Englishnote[$j]." to ".$Englishnote[$k]." as ".$distance[$j][$k]."¢ < ".$dist."¢<br />";
 							continue;
 							}
 						$distance[$j][$k] = $dist;
@@ -1757,12 +1780,12 @@ function evaluate_scale($i_item,$scale_name,$mode,$direction,$ratio,$matching_li
 						while($pos < 0) $pos += 1200;
 						while($pos >= 1200) $pos -= 1200;
 						if(special_position($pos) > 0) $pos = special_position($pos);
-						$dist = round(abs($pos - $cent_mark_melodic_up[$i_mark]),0);
+						$dist = round(abs($pos - $cent_mark_melodic_down[$i_mark]),0); // 2026-12-12 was compared with the ascending ratios - fixed by Claude
 						while($dist >= 1200) $dist -= 1200;
 						if($dist > 600) $dist = 1200 - $dist;
 						if($dist > $width_melodic_mark_down[$i_mark]) continue;
-						if($trace_critical_intervals AND isset($distance[$j][$k]) AND round($distance[$j][$k]) < round($dist)) {
-							echo "Ignored descending interval matching ‘".$scale_link."’: ".$position_melodic_mark_down[$i_mark]['p']."/".$position_melodic_mark_down[$i_mark]['q']." ".$Englishnote[$j]." to ".$Englishnote[$k]." as ".$distance[$j][$k]."¢ < ".$dist."¢<br />";
+						if(isset($distance[$j][$k]) AND round($distance[$j][$k]) < round($dist)) { // 2026-12-12 The closest ratio wins, also without the trace - fixed by Claude
+							if($trace_critical_intervals) echo "Ignored descending interval matching ‘".$scale_link."’: ".$position_melodic_mark_down[$i_mark]['p']."/".$position_melodic_mark_down[$i_mark]['q']." ".$Englishnote[$j]." to ".$Englishnote[$k]." as ".$distance[$j][$k]."¢ < ".$dist."¢<br />";
 							continue;
 							}
 						$distance[$j][$k] = $dist;
@@ -1788,8 +1811,8 @@ function evaluate_scale($i_item,$scale_name,$mode,$direction,$ratio,$matching_li
 					while($dist >= 1200) $dist -= 1200;
 					if($dist > 600) $dist = 1200 - $dist;
 					if($dist > $width_harmonic_mark[$i_mark]) continue;
-					if($trace_critical_intervals AND isset($distance[$j][$k]) AND round($distance[$j][$k]) < round($dist)) {
-						echo "Ignored harmonic interval matching ‘".$scale_link."’: ".$position_harmonic_mark[$i_mark]['p']."/".$position_harmonic_mark[$i_mark]['q']." ".$Englishnote[$j]." to ".$Englishnote[$k]." as ".$distance[$j][$k]."¢ < ".$dist."¢<br />";
+					if(isset($distance[$j][$k]) AND round($distance[$j][$k]) < round($dist)) { // 2026-12-12 The closest ratio wins, also without the trace - fixed by Claude
+						if($trace_critical_intervals) echo "Ignored harmonic interval matching ‘".$scale_link."’: ".$position_harmonic_mark[$i_mark]['p']."/".$position_harmonic_mark[$i_mark]['q']." ".$Englishnote[$j]." to ".$Englishnote[$k]." as ".$distance[$j][$k]."¢ < ".$dist."¢<br />";
 						continue;
 						}
 					$distance[$j][$k] = $dist;

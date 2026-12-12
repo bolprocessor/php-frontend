@@ -2377,6 +2377,7 @@ function create_parts($line,$i_item,$temp_dir,$temp_folder,$minchunk_size,$maxch
 	$line = preg_replace("/^e[ \t]*$/mu",'',$line); // Csound "e" statement
 	$line = trim(preg_replace("/\n\s*\n/u","\n",$line)); // Remove the empty lines left
 	$restrict_analysis = FALSE;
+	// note 5 (tonality)
 	// Beware that measure_min and measure_max may not be integers
 	if(!($measure_min === 0) AND strlen($measure_min) > 0) {
 		if(is_integer($pos=strpos($line,"[—".$measure_min."—]"))) {

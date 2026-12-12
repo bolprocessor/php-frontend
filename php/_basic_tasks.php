@@ -5911,9 +5911,10 @@ function date_sort($a, $b) {
 	}
 	
 function score_sort($a, $b) {
+	// 2026-12-12 Decreasing scores, as tonal analysis expects (highest score first, percentages relative to it). It sorted by increasing score - fixed by Claude
 	if ($a['score'] == $b['score'])
 		return 0; // They are equal
-	return ($a['score'] < $b['score']) ? -1 : 1;
+	return ($a['score'] > $b['score']) ? -1 : 1;
 	}
 
 function rename_private_resource_folder($old,$new) {
