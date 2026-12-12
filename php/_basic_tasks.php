@@ -6889,7 +6889,7 @@ function midi_ports_width_placeholder() {
 	return;
 	}
 
-function display_midi_ports($filename) {
+function display_midi_ports($filename,$interaction_file = '') {
 	global $MIDIoutput, $MIDIoutputname, $MIDIoutputcomment, $MIDIinput, $MIDIinputname, $MIDIinputcomment, $NumberMIDIinputs, $NumberMIDIoutputs, $url_this_page;
 	$midiport = read_midiressources($filename);
 	if(isset($_POST['create_input'])) {
@@ -6957,7 +6957,21 @@ function display_midi_ports($filename) {
 		echo "<br />";
 		}
 	echo "<input class=\"save\" style=\"float:right;\" type=\"submit\" name=\"create_input\" value=\"Add an input\">";
+	if($interaction_file <> '' AND !midi_input_declared()) // 2026-12-12 An interaction file acts only on events received from a MIDI input
+		echo "<p style=\"clear:both;\">⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> needs a MIDI input:<br />use ‘Add an input’, enter its number or name, then SAVE MIDI ports</p>";
 	return;
+	}
+
+function midi_input_declared() {
+	// 2026-12-12 TRUE if at least one MIDI input has a number or a name (a new input left empty doesn't count)
+	global $MIDIinput, $MIDIinputname, $NumberMIDIinputs;
+	for($i = 0; $i < $NumberMIDIinputs; $i++) {
+		$number = isset($MIDIinput[$i]) ? trim($MIDIinput[$i]) : '';
+		$name = isset($MIDIinputname[$i]) ? trim($MIDIinputname[$i]) : '';
+		if($number <> '' AND $number <> '-1') return TRUE;
+		if($name <> '' AND $name <> "new input") return TRUE;
+		}
+	return FALSE;
 	}
 
 function enter_notes_button($filename,$NumberMIDIinputs,$dir,$settings_file) {

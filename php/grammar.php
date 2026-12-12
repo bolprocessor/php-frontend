@@ -502,23 +502,23 @@ else if($file_format == "csoundrt") {
 	echo "<input type=\"hidden\" name=\"output_file\" value=\"".$output_file."\">";
 	$this_orchestra = ($csound_orchestra <> '') ? $csound_orchestra : $csound_default_orchestra;
 	csoundrt_panel($this_orchestra,$csound_file);
-	display_midi_ports($filename);
+	display_midi_ports($filename,$interaction_file);
 	}
 else if($file_format == "osc") {
 	// Real-time OSC: notes are sent to a program such as Max or Pd, MIDI ports are used for interaction
 	echo "<input type=\"hidden\" name=\"output_file\" value=\"".$output_file."\">";
 	oscrt_panel($sc_file,$csound_file,$python_file,"grammar",$filename,$url_this_page);
-	display_midi_ports($filename);
+	display_midi_ports($filename,$interaction_file);
 	}
 else if($file_format == "scrt") {
 	// Real-time SuperCollider: notes are played by the SynthDefs, MIDI ports are used for interaction
 	echo "<input type=\"hidden\" name=\"output_file\" value=\"".$output_file."\">";
 	scrt_panel($sc_file,$csound_file);
-	display_midi_ports($filename);
+	display_midi_ports($filename,$interaction_file);
 	}
 else {
 	echo "<input type=\"hidden\" name=\"output_file\" value=\"".$output_file."\">";
-	display_midi_ports($filename);
+	display_midi_ports($filename,$interaction_file);
 	}
 read_midiressources($filename);
 // if($file_format == "rtmidi") echo " 👉 Delete the name if you change a number!";
