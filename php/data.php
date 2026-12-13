@@ -2422,6 +2422,7 @@ function create_parts($line,$i_item,$temp_dir,$temp_folder,$minchunk_size,$maxch
 		}
 	$chunked = FALSE;
 	$tie = $n = $brackets = $total_ties = 0;
+	$bound = bound_ties($line_recoded); // 2026-12-13 Ties without continuation in the item are not counted as open: after the first one, $tie stayed positive and the item could only be cut at $maxchunk_size (the last chunk of -da.Beethoven-fugue-b-flat-major took 161 KB of 207) - fixed by Claude
 	$line_chunked = ''; $first = TRUE; $chunk_number = 1;
 	if($label == "units") $start_chunk = "[";
 	else $start_chunk = "[".$label." ";
@@ -2464,10 +2465,10 @@ function create_parts($line,$i_item,$temp_dir,$temp_folder,$minchunk_size,$maxch
 			}
 		$start_chunk = '';
 		$c = $line_recoded[$k];
-		if($k < ($kmax - 1) AND ctype_alnum($c) AND $line_recoded[$k+1] == '&') {
+		if($k < ($kmax - 1) AND ctype_alnum($c) AND $line_recoded[$k+1] == '&' AND isset($bound[$k+1])) {
 			$tie++; $total_ties++;
 			}
-		if($k < ($kmax - 1) AND $c == '&' AND ctype_alnum($line_recoded[$k+1])) $tie--;
+		if($k < ($kmax - 1) AND $c == '&' AND ctype_alnum($line_recoded[$k+1]) AND isset($bound[$k])) $tie--;
 		if($c == '.' AND $k > 0 AND $line_recoded[$k-1]) $brackets++;
 		if($c == '_') {
 			$get_legato = get_legato($line_recoded,$k);
@@ -2525,7 +2526,7 @@ function create_parts($line,$i_item,$temp_dir,$temp_folder,$minchunk_size,$maxch
 						$current_legato[0] = $i_layer[0] = $layer = 0;
 						if($label == "chunk" AND abs($tie) > 0)
 							$tie_mssg .=  "• <span class=\"red-text\">".$tie." unbound tie(s) in chunk #".$chunk_number."</span><br />";
-						if($label == "chunk" AND !$ok_legato AND $chunk_number > 1)
+						if($label == "chunk" AND !$ok_legato AND $chunk_number > 1 AND strpos($line_recoded,'{',$k) !== FALSE) // 2026-12-13 Not after the last chunk - fixed by Claude
 							$tie_mssg .=  "• <span class=\"red-text\">legato(s) may be truncated after chunk #".$chunk_number."</span><br />"; 
 						$line_chunked .= $linebreak;
 						$line_chunked = delete_orphan_ties($line_chunked);
@@ -2603,81 +2604,56 @@ function is_capture_file($capture_file) {
 	else return FALSE;
 	}
 
-function delete_orphan_ties($data) {
-	// Work in progress: it still keeps erratic ties, which are difficult to predict.
-//	global $i_item;
-	$i_item = 0;
-	if(trim($data) == '') return $data;
-//	return $data;
+function bound_ties($data) {
+	// Positions of the '&' of ties bound inside $data: in text order, each "&NOTE" closes the earliest open "NOTE&" of the same name (measures are written in time order)
+	// A note is a name of letters or '#' followed by digits (octave)
+	// 2026-12-13 Used by delete_orphan_ties() and by create_parts(), whose count of open ties ignores the ties bound nowhere - fixed by Claude
+	// A tie is bound only to a continuation in the same measure (top-level expression) or the next one: chained ties ("&G4&") close and reopen in each measure. Otherwise a tie without continuation was bound to the same note many measures later, and create_parts() counted it as open all along.
 	$len = strlen($data);
-	$notechar = $note_octave = FALSE;
-	$data2 = $this_note = '';
-	$hit = array();
-	for($i = 0; $i < $len; $i++) {
-		$c = $data[$i];
-		if(preg_match('/^([a-zA-Z]|#)$/',$c)) {
-			$notechar = TRUE;
-			$note_octave = FALSE;
-			$this_note .= $c;
-			$data2 .= $c;
-			continue;
-			}
-		if($notechar AND preg_match('/^([0-9])$/',$c)) {
-			$note_octave = TRUE;
-			$this_note .= $c;
-			$data2 .= $c;
-			continue;
-			}
-		if($c == '&') {
-			$replacement = '&';
-			if($note_octave AND $this_note <> '') {
-				$pos = $i;
-				if($i_item == 1) echo $i." -> ".$this_note."<br />";
-				do {
-					$pos2 = 0;
-					if(is_integer($pos2=strpos($data,$this_note,$pos)) AND $pos2 > $pos) {
-						if($data[$pos2 - 1] == '&') {
-							if($i_item == 1) echo "@ ".($pos2 - 1)."<br />";
-							$replacement = ';';
-							$hit[$pos2 - 1] = $this_note;
-							// Still, there is no certainty that the time of this note is later than the time of its linked occurrence.
-							break;
-							}
-						else $pos = $pos2;
-						}
-					else break;
-					}
-				while(TRUE);
+	$bound = array();
+	$open = array(); // For each note name, the trailing '&' not yet bound: array(position, measure)
+	$level = $measure = 0;
+	$i = 0;
+	while($i < $len) {
+		if(!preg_match('/[a-zA-Z#]/',$data[$i])) {
+			if($data[$i] == '{') $level++;
+			else if($data[$i] == '}' AND $level > 0) {
+				$level--;
+				if($level == 0) $measure++;
 				}
-			else {
-				if(isset($hit[$i])) {
-					$next_note = '';
-					for($j = ($i + 1); $j < $len; $j++) {
-						$d = $data[$j];
-						if(preg_match('/^([a-zA-Z]|#)$/',$d)) $next_note .= $d;
-						else if(preg_match('/^([0-9])$/',$d)) $next_note .= $d;
-						else break;
-						}
-					if($i_item == 1) echo "hit = ".$hit[$i].", next_note = ".$next_note."<br />";
-					if($hit[$i] == $next_note) {
-						if($i_item == 1) echo "@@ ".($i)."<br />";
-						$replacement = '§';
-						}
-					}
+			$i++; continue;
+			}
+		$start = $i;
+		while($i < $len AND preg_match('/[a-zA-Z#]/',$data[$i])) $i++;
+		$digits = $i;
+		while($i < $len AND ctype_digit($data[$i])) $i++;
+		if($i == $digits) continue; // No octave: not a note
+		$note = substr($data,$start,$i - $start);
+		if($start > 0 AND $data[$start - 1] == '&' AND isset($open[$note])) {
+			while(count($open[$note]) > 0 AND $open[$note][0][1] < $measure - 1) array_shift($open[$note]); // Too old: no continuation
+			if(count($open[$note]) > 0) {
+				$first = array_shift($open[$note]);
+				$bound[$first[0]] = TRUE;
+				$bound[$start - 1] = TRUE;
 				}
-			$data2 .= $replacement;
-			$notechar = $note_octave = FALSE;
 			}
-		else {
-			$data2 .= $c;
-			$notechar = $note_octave = FALSE;
-			$this_note = '';
-			}
+		if($i < $len AND $data[$i] == '&') $open[$note][] = array($i,$measure);
 		}
-	$data = str_replace('&','',$data2);
-	$data = str_replace(';','&',$data);
-	$data = str_replace('§','&',$data);
-	return $data;
+	return $bound;
+	}
+
+function delete_orphan_ties($data) {
+	// Delete the ties of a chunk (PLAY safe) that are not bound inside it: "G3&" whose continuation "&G3" is in another chunk, and "&G3" whose start is in another chunk. Other '&' are deleted as well.
+	// 2026-12-13 Rewritten with bound_ties(). Formerly each "NOTE&" was bound to the first "&NOTE" after it, so two tied notes of the same name (e.g. "{3,G3&,G4&},{3,G3&,G4&}" in parts 2 and 3 of -da.Beethoven-fugue-b-flat-major) were bound to the same continuation and the other one was deleted, and the search gave up at the first occurrence not tied, deleting ties that were bound - fixed by Claude
+	if(trim($data) == '') return $data;
+	$bound = bound_ties($data);
+	$len = strlen($data);
+	$result = '';
+	for($i = 0; $i < $len; $i++) {
+		if($data[$i] == '&' AND !isset($bound[$i])) continue;
+		$result .= $data[$i];
+		}
+	return $result;
 	}
 
 function data_is_minimised($file) {
