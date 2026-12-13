@@ -8547,8 +8547,15 @@ function scrt_panel($sc_file,$csound_file = '') {
 	// The instruments are those of the '-sc' file of the project, or of SC_DEFAULT_RESOURCE which produce.php gives the console otherwise.
 	// Instrument NAME is played by SynthDef NAME.
 	echo "<p>";
-	if(scrt_programs() === FALSE AND !scrt_ping(0.3))
-		echo "<span class=\"red-text\">SuperCollider was not found on this computer.</span> Install it from <a class=\"linkdotted\" target=\"_blank\" href=\"https://supercollider.github.io/\">supercollider.github.io</a><br />";
+	$scrt_found = (scrt_programs() !== FALSE);
+	$scrt_answers = scrt_ping(0.3);
+	if(!$scrt_found AND !$scrt_answers) {
+		echo "<span class=\"red-text\">SuperCollider was not found on this computer.</span> ";
+		if(PHP_OS_FAMILY == "Linux") echo scrt_linux_install_html()."<br />"; // 2026-12-13
+		else echo "Install it from <a class=\"linkdotted\" target=\"_blank\" href=\"https://supercollider.github.io/\">supercollider.github.io</a><br />";
+		}
+	// 2026-12-13 Linux: the server should be booted by the user (see scrt_linux_boot_advice_html())
+	if(PHP_OS_FAMILY == "Linux" AND !$scrt_answers) echo "<small>👉 ".scrt_linux_boot_advice_html()."</small><br />";
 	echo "<span id=\"scrt_status\">";
 	if(scrt_running()) echo scrt_owned() ? "The SuperCollider server started by the Bol Processor is running." : "A SuperCollider server is running (started by SuperCollider): it will play.";
 	else echo "The SuperCollider server will be started when you play.";

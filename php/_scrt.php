@@ -53,6 +53,20 @@ function scrt_programs() {
 	return $programs;
 	}
 
+function scrt_linux_install_html() {
+	// 2026-12-13 Linux: commands installing SuperCollider with the package manager (the download page mostly offers the source code)
+	$apt = "sudo apt install supercollider";
+	$dnf = "sudo dnf install supercollider";
+	if(function_exists("oscrt_command_html")) return "Install it in a terminal: ".oscrt_command_html($apt)."<br />(Fedora: ".oscrt_command_html($dnf).")";
+	return "Install it in a terminal: <span class=\"green-text\" style=\"font-family:monospace;\">".$apt."</span><br />(Fedora: <span class=\"green-text\" style=\"font-family:monospace;\">".$dnf."</span>)";
+	}
+
+function scrt_linux_boot_advice_html() {
+	// 2026-12-13 Linux: scsynth plays through JACK (provided by PipeWire on recent systems), which runs in the session of the desktop user.
+	// Started by the web server (user 'daemon' with XAMPP), it probably can't reach it. A server booted by the user in the SuperCollider IDE is used instead.
+	return "On Linux, start the SuperCollider server yourself before playing: open the SuperCollider IDE and run <span class=\"green-text\" style=\"font-family:monospace;\">s.boot</span> (menu Server ➡ Boot Server). The Bol Processor will use it. A server started by the web server may have no access to the sound of your session.";
+	}
+
 function scrt_ready() {
 	// TRUE if real-time SuperCollider can be offered: scsynth is installed, or a server is listening (e.g. SuperCollider on another installation)
 	return (scrt_programs() !== FALSE OR scrt_ping(0.2));
@@ -206,8 +220,12 @@ function check_supercollider() {
 	$sc_folder = (isset($path) AND isset($supercollider_resources) AND $path == $supercollider_resources);
 	$logo = "<img src=\"pict/logo_supercollider.png\" width=\"24px;\" style=\"vertical-align:middle;\" />&nbsp;";
 	if(!$installed AND !$server) {
-		if($sc_folder OR (isset($file_format) AND $file_format == "scrt"))
-			echo "<p>".$logo."<b>SuperCollider</b> is not installed<br /><span class=\"red-text\">➡</span>&nbsp;<a target=\"_blank\" class=\"linkdotted\" href=\"https://supercollider.github.io/downloads\">Follow this link</a> to install it</p>";
+		if($sc_folder OR (isset($file_format) AND $file_format == "scrt")) {
+			echo "<p>".$logo."<b>SuperCollider</b> is not installed<br /><span class=\"red-text\">➡</span>&nbsp;";
+			if(PHP_OS_FAMILY == "Linux") echo "<small>".scrt_linux_install_html()."<br />".scrt_linux_boot_advice_html()."</small>";
+			else echo "<a target=\"_blank\" class=\"linkdotted\" href=\"https://supercollider.github.io/downloads\">Follow this link</a> to install it";
+			echo "</p>";
+			}
 		return FALSE;
 		}
 	echo "<p class=\"thinborder\" style=\"font-size:small; vertical-align:middle; background-color:azure; color:black; padding:4px 4px 8px 4px; border-radius:6px;\">".$logo;
@@ -332,6 +350,12 @@ function scrt_start(&$message,$sc_file = '') {
 			$message = "The SuperCollider server (scsynth) did not start";
 			$tail = scrt_log_tail();
 			if($tail <> '') $message .= "<br />It said:<br /><small><span class=\"green-text\">".nl2br(htmlspecialchars($tail))."</span></small>";
+			// 2026-12-13 Linux: the audio server (JACK, or PipeWire's) belongs to the session of the desktop user
+			if(PHP_OS_FAMILY == "Linux") {
+				if(preg_match('/jack|pipewire|audio|device/i',$tail))
+					$message .= "<br />The server could not reach the sound of your session.";
+				$message .= "<br />👉 ".scrt_linux_boot_advice_html();
+				}
 			return FALSE;
 			}
 		$state = scrt_state();
