@@ -19,3 +19,7 @@ ctests
 # default output folder
 my_output
 
+# Windows standalone application: downloads and build output of build-standalone.sh
+windows-standalone/downloads/
+windows-standalone/dist/
+windows-standalone/launcher/build/

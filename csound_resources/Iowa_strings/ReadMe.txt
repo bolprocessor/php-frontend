@@ -46,3 +46,9 @@ They were processed as follows:
   its attack time, and loop points: a steady stretch whose crossfade (in
   flooper2) is phase-aligned, so that notes longer than the recording are
   sustained without pulsing.
+
+Loop check (2026-11-18)
+-----------------------
+Every loop was rendered with flooper2 and its level compared with that of the
+recording. 9 loops of high violin and viola notes, whose level varied 0.5 to
+1.6 dB more than the recording, were given new loop points in Beethoven.orc.
