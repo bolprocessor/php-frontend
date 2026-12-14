@@ -151,6 +151,8 @@ echo "function toggleReason() {
 echo "</script>";
 
 echo "<script src=\"darkmode.js\"></script>"; 
+if(isset($_SERVER["BOLPROCESSOR_STANDALONE"])) echo "<script src=\"popup_size.js\"></script>"; // 2026-12-14 Windows opened maximized in BolProcessor.exe
+
 
 echo "</head>";
 echo "<body>\n";

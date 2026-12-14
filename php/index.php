@@ -106,6 +106,9 @@ else {
 	if(isset($_SERVER["PHPDESKTOP_VERSION"])) {
 		echo "<p style=\"text-align:center;\">Installation in <a target=\"_blank\" href=\"https://github.com/cztomczak/phpdesktop\">PHP Desktop</a> v".$_SERVER["PHPDESKTOP_VERSION"]."</p>";
 		}
+	else if(isset($_SERVER["BOLPROCESSOR_STANDALONE"])) { // 2026-12-14 Standalone application BolProcessor.exe on Windows (its own Apache, see windows-standalone/) - by Claude
+		echo "<p style=\"text-align:center;\">Standalone application BolProcessor.exe</p>";
+		}
 	echo "<p style=\"text-align:center;\">This interface is running<br />the Bol Processor console</p><p style=\"text-align:center;\"><a target=\"_blank\" class=\"linkdotted\" href=\"https://bp3.tech\">https://bp3.tech</a></p>";
 	echo "<p style=\"text-align:center;\">👉&nbsp;Read the <a class=\"linkdotted\" class=\"linkdotted\" href=\"https://raw.githubusercontent.com/bolprocessor/bolprocessor/graphics-for-BP3/BP3-changes.txt\" target=\"_blank\">history of changes</a></p>";
 	echo "<small><p style=\"text-align:center;\">Architecture: ".$architecture;
