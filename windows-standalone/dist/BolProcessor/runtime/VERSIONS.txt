@@ -1,0 +1,3 @@
+Bol Processor standalone application for Windows, built 2026-12-14
+Apache 2.4.72 (httpd-2.4.72-261209-Win64-VS18.zip, Apache Lounge) sha256 12940ba85884332b3cbf6c0e3b03dd74819087df6bc42032b4105b7d847c61a2
+PHP 8.5.13 (php-8.5.13-Win32-vs17-x64.zip) sha256 792fe1553895ee98f9bc3c9d50c539910f7d0066676a6523207ca91429d4d475
