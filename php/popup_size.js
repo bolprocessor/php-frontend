@@ -28,11 +28,15 @@
         }
         catch (e) { return false; }
     }
+    // Reserved targets only: names made from file names start with "_" too (window_name() of "-gr.NAME")
+    function named(n) {
+        return n && ["_self", "_blank", "_parent", "_top"].indexOf(String(n).toLowerCase()) < 0;
+    }
     var original = window.open;
     window.open = function (url, name, features) {
         var win = original.apply(window, arguments);
         var f = parse(features);
-        if (name && name.charAt(0) != "_" && f.width > 0 && f.height > 0) {
+        if (named(name) && f.width > 0 && f.height > 0) {
             var s = { w: f.width, h: f.height, l: f.left, t: f.top };
             var sizes = load();
             sizes[name] = s;
@@ -45,7 +49,7 @@
         return win;
     };
     // In the window opened: its own size, once
-    if (window.opener && window.name && window.name.charAt(0) != "_") {
+    if (window.opener && named(window.name)) {
         var s = load()[window.name];
         var done = false;
         try { done = sessionStorage.getItem("bp_popup_fitted") == "1"; } catch (e) {}
