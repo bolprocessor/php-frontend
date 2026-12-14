@@ -21,6 +21,7 @@ if(!defined("SC_DEFAULT_RESOURCE")) define("SC_DEFAULT_RESOURCE","-sc.0-default"
 if(!defined("SC_RT_SAMPLE_TABLES")) {
 	define("SC_RT_SAMPLE_TABLES",1024); // buffer of the table of sample set n: SC_RT_SAMPLE_TABLES + n (n = 0 to 99)
 	define("SC_RT_SAMPLE_BUFFERS",1124); // first buffer of the recordings
+	define("SC_RT_SYNTHDEF_FORMAT",2); // version of the compiled SynthDef files (see scrt_compile())
 	define("SC_RT_BUFFERS",16384); // number of buffers of a server started by the Bol Processor (option -b)
 	}
 
@@ -64,7 +65,7 @@ function scrt_linux_install_html() {
 function scrt_linux_boot_advice_html() {
 	// 2026-12-13 Linux: scsynth plays through JACK (provided by PipeWire on recent systems), which runs in the session of the desktop user.
 	// Started by the web server (user 'daemon' with XAMPP), it probably can't reach it. A server booted by the user in the SuperCollider IDE is used instead.
-	return "On Linux, start the SuperCollider server yourself before playing: open the SuperCollider IDE and run <span class=\"green-text\" style=\"font-family:monospace;\">s.boot</span> (menu Server ➡ Boot Server). The Bol Processor will use it. A server started by the web server may have no access to the sound of your session.";
+	return "On Linux, start the SuperCollider server yourself before playing: open the SuperCollider IDE and run <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span> (the recordings of the instruments need these buffers). The Bol Processor will use it. A server started by the web server may have no access to the sound of your session.";
 	}
 
 function scrt_ready() {
@@ -253,6 +254,13 @@ function scrt_save_state($state) {
 	return;
 	}
 
+function scrt_trace($text,$start = FALSE) {
+	// 2026-12-14 Steps of scrt_start() written to temp_bolprocessor/scrt_trace.txt (emptied at each start), to find out what fails on a user's machine
+	$file = dirname(scrt_files()['state']).DIRECTORY_SEPARATOR."scrt_trace.txt";
+	@file_put_contents($file,date("H:i:s").sprintf(".%03d",(int)(fmod(microtime(TRUE),1.) * 1000))." ".$text."\n",$start ? 0 : FILE_APPEND);
+	return;
+	}
+
 function scrt_pid_alive($pid) {
 	// TRUE if process $pid is running
 	$pid = intval($pid);
@@ -267,10 +275,20 @@ function scrt_pid_alive($pid) {
 	return (stripos(implode(" ",$output),"scsynth") !== FALSE);
 	}
 
+function scrt_pid_ours($pid) {
+	// 2026-12-14 TRUE if process $pid is a scsynth belonging to the web server's user (MacOS, Linux), so that a server booted
+	// by the user in the SuperCollider IDE, which may get the number of a former server of the Bol Processor, is never told to quit
+	if(!scrt_pid_alive($pid)) return FALSE;
+	if(stripos(PHP_OS,"WIN") === 0 OR !function_exists('posix_geteuid')) return TRUE;
+	$output = array();
+	exec("ps -p ".intval($pid)." -o uid= 2>/dev/null",$output);
+	return (intval(trim(implode('',$output))) === posix_geteuid());
+	}
+
 function scrt_owned() {
 	// TRUE if the server listening to SC_RT_PORT was started by the Bol Processor (its process is still running)
 	$state = scrt_state();
-	return (isset($state['pid']) AND scrt_pid_alive($state['pid']));
+	return (isset($state['pid']) AND scrt_pid_ours($state['pid']));
 	}
 
 function scrt_running() {
@@ -281,6 +299,7 @@ function scrt_running() {
 function scrt_quit($port = SC_RT_PORT) {
 	// Quit the server if the Bol Processor started it. Return TRUE if it is no longer running.
 	if(!scrt_owned()) return !scrt_ping(0.3,$port);
+	scrt_trace("scrt_quit(): /quit sent to the server of pid ".(scrt_state()['pid'] ?? '?'));
 	scrt_exchange(array(osc_message("/quit")),'',0.,$port);
 	for($i = 0; $i < 30 AND csoundrt_port_in_use($port); $i++) usleep(100000);
 	$state = scrt_state();
@@ -301,6 +320,8 @@ function scrt_start(&$message,$sc_file = '') {
 	// Make sure that a server is running and has the SynthDefs. $message tells what was done: "running", "started", or why it failed.
 	$port = SC_RT_PORT;
 	$files = scrt_files();
+	$state = scrt_state();
+	scrt_trace("scrt_start(".$sc_file.") as uid ".(function_exists('posix_geteuid') ? posix_geteuid() : '?').": server answers = ".(scrt_ping(0.5) ? "yes" : "no").", state = ".json_encode(array('pid' => $state['pid'] ?? NULL,'buffers' => $state['buffers'] ?? NULL)).", started by the Bol Processor = ".(scrt_owned() ? "yes" : "no"),TRUE);
 	// A server started by the Bol Processor with fewer buffers (before sample sets, 2026-11-20) is started again
 	$state = scrt_state();
 	if(scrt_ping(0.5) AND scrt_owned() AND intval($state['buffers'] ?? 0) < SC_RT_BUFFERS) scrt_quit($port);
@@ -319,6 +340,7 @@ function scrt_start(&$message,$sc_file = '') {
 		// Many buffers for the recordings of sample sets (see scrt_load_samples())
 		$arguments = "-u ".$port." -i 0 -o 2 -R 0 -D 0 -b ".SC_RT_BUFFERS; // -D 0: SynthDefs are loaded by the Bol Processor
 		$pid = 0;
+		scrt_trace("No server: starting ".$programs['scsynth']);
 		if(stripos(PHP_OS,"WIN") === 0) {
 			$command = "powershell -NoProfile -Command \"(Start-Process -FilePath '".$programs['scsynth']."' -ArgumentList '".$arguments."' -WorkingDirectory '".dirname($programs['scsynth'])."' -RedirectStandardOutput '".$files['log']."' -RedirectStandardError '".$files['log'].".err' -WindowStyle Hidden -PassThru).Id\"";
 			$output = array();
@@ -363,6 +385,7 @@ function scrt_start(&$message,$sc_file = '') {
 					}
 				}
 			$message = "The SuperCollider server (scsynth) did not start";
+			scrt_trace("scsynth did not start: ".scrt_log_tail());
 			$tail = scrt_log_tail();
 			if($tail <> '') $message .= "<br />It said:<br /><small><span class=\"green-text\">".nl2br(htmlspecialchars($tail))."</span></small>";
 			// 2026-12-13 Linux: the audio server (JACK, or PipeWire's) belongs to the session of the desktop user
@@ -404,7 +427,10 @@ function scrt_begin_performance() {
 
 function scrt_end_performance() {
 	// A server started by the Bol Processor quits after SC_RT_IDLE seconds unless another performance begins
-	if(scrt_owned()) scrt_exchange(array(osc_bundle(array(osc_message("/quit")),SC_RT_IDLE)));
+	if(scrt_owned()) {
+		scrt_trace("scrt_end_performance(): /quit scheduled in ".SC_RT_IDLE." s for the server of pid ".(scrt_state()['pid'] ?? '?'));
+		scrt_exchange(array(osc_bundle(array(osc_message("/quit")),SC_RT_IDLE)));
+		}
 	return;
 	}
 
@@ -490,6 +516,8 @@ function scrt_needs_compiling($dir) {
 	$compiled = scrt_compiled_dir($dir);
 	$stamp = $compiled."sources.json";
 	$sources = scrt_sources($dir);
+	// 2026-12-14 Sources without compiled files (e.g. deleted by a compilation that failed): /d_loadDir was then skipped without a message
+	if(count($sources) > 0 AND count(glob($compiled."*.scsyndef") ?: array()) == 0) return TRUE;
 	$saved = @json_decode((string)@file_get_contents($stamp),TRUE);
 	return !(is_array($saved) AND $saved == scrt_signature($sources));
 	}
@@ -498,8 +526,9 @@ function scrt_signature($sources) {
 	// 2026-12-14 Content of the source files (MD5) and of the helpers. Formerly the dates of the files, which change when they are copied
 	// or unzipped: the SynthDefs distributed compiled were compiled again on every new installation, which required sclang (failed on Linux).
 	$signature = array();
-	foreach($sources as $file) $signature[basename($file)] = md5_file($file);
+	foreach($sources as $file) $signature[basename($file)] = md5(str_replace("\r\n","\n",(string)@file_get_contents($file))); // Line endings ignored (CRLF on Windows)
 	$signature['_helpers'] = md5(scrt_helpers()); // A change of the helpers requires compiling again
+	$signature['_format'] = SC_RT_SYNTHDEF_FORMAT; // Folders compiled in format version 3 are compiled again
 	return $signature;
 	}
 
@@ -507,7 +536,13 @@ function scrt_compile($dir,&$message) {
 	// Compile the SynthDefs of the "*.scd" files of $dir with sclang into its "synthdefs" folder. Return FALSE with the reason in $message.
 	// sclang runs with a HOME of its own, so that it does not execute the user's startup file nor load the user's extensions.
 	$message = '';
-	if(!scrt_needs_compiling($dir)) return TRUE;
+	$needs = scrt_needs_compiling($dir);
+	scrt_trace("scrt_compile(".$dir."): ".count(scrt_sources($dir))." sources, ".count(glob(scrt_compiled_dir($dir)."*.scsyndef") ?: array())." compiled, writable = ".(is_writable(scrt_compiled_dir($dir)) ? "yes" : "no").", needs compiling = ".($needs ? "yes" : "no"));
+	if($needs AND is_file(scrt_compiled_dir($dir)."sources.json")) {
+		$saved = @json_decode((string)@file_get_contents(scrt_compiled_dir($dir)."sources.json"),TRUE);
+		scrt_trace("  saved signature: ".json_encode($saved)."\n  signature now:   ".json_encode(scrt_signature(scrt_sources($dir))));
+		}
+	if(!$needs) return TRUE;
 	$programs = scrt_programs();
 	$compiled = scrt_compiled_dir($dir);
 	$sources = scrt_sources($dir);
@@ -516,6 +551,12 @@ function scrt_compile($dir,&$message) {
 		if(count(glob($compiled."*.scsyndef") ?: array()) > 0) return TRUE; // Compiled files will be used
 		$message = "sclang (SuperCollider) is required to compile the SynthDefs of ‘".basename(rtrim($dir,"/\\"))."’";
 		return (count($sources) == 0);
+		}
+	// 2026-12-14 The web server must be able to replace the compiled files (on Linux, files copied by the user belong to the user, not to 'daemon')
+	if(!is_writable($compiled)) {
+		$message = "The SynthDefs of ‘".basename(rtrim($dir,"/\\"))."’ must be compiled, but the web server can't write to ".$compiled;
+		if(PHP_OS_FAMILY == "Linux") $message .= "<br />👉 In a terminal: <span class=\"green-text\" style=\"font-family:monospace;\">sudo chmod -R 777 ".htmlspecialchars(rtrim($dir,"/"))."</span>";
+		return FALSE;
 		}
 	$files = scrt_files();
 	if(!is_dir($files['home'])) @mkdir($files['home'],0775);
@@ -527,16 +568,28 @@ function scrt_compile($dir,&$message) {
 		}
 	$script .= "File.mkdir(dir);\n";
 	$script .= "(dir ++ \"*.scsyndef\").pathMatch.do { |f| File.delete(f) };\n";
-	$script .= "SynthDescLib.global.synthDescs.do { |d| if(d.def.notNil) { d.def.writeDefFile(dir); n = n + 1 } };\n";
-	$script .= "(\"BP_DONE \" ++ n).postln;\n0.exit;\n)\n";
+	// 2026-12-14 Format version 2 (SCgf), readable by every server: sclang 3.14 and later write version 3 by default, which scsynth 3.13
+	// (Ubuntu 24.04, Linux Lite) rejects without a word ("No synthdefs found in directory"). Version 3 only adds reblock and resample,
+	// which the SynthDefs don't use. Older sclang ignore the argument and write version 2.
+	$script .= "SynthDescLib.global.synthDescs.do { |d| var f; if(d.def.notNil) { f = File(dir ++ d.name ++ \".scsyndef\", \"wb\"); [d.def].writeDef(f, 2); f.close; n = n + 1 } };\n";
+	// sclang quits by itself ("0.exit"), and scrt_run() also stops it once BP_DONE is printed. (2026-12-14 "0.exit" was removed for a while,
+	// suspected of quitting a server booted in the IDE on Linux, which it does not do: sclang then never quit on Windows, where produce.php hung.)
+	$script .= "(\"BP_DONE \" ++ n ++ \" END\").postln;\n0.exit;\n)\n";
 	file_put_contents($files['compile'],$script);
-	$output = scrt_run(escapeshellarg($programs['sclang'])." ".escapeshellarg($files['compile']),SC_RT_COMPILE_TIMEOUT,array('HOME' => $files['home'],'LD_LIBRARY_PATH' => NULL,'QT_QPA_PLATFORM' => 'offscreen'));
+	$environment = array('HOME' => $files['home']);
+	if(PHP_OS_FAMILY == "Linux") $environment += array('LD_LIBRARY_PATH' => NULL,'QT_QPA_PLATFORM' => 'offscreen'); // (the Qt of MacOS has no 'offscreen')
+	$output = scrt_run(escapeshellarg($programs['sclang'])." ".escapeshellarg($files['compile']),SC_RT_COMPILE_TIMEOUT,$environment,'/BP_DONE [0-9]+ END/');
 	// NULL: removed (XAMPP's libraries, see scrt_start()). 2026-12-14 QT_QPA_PLATFORM: sclang (a Qt program) needs no display, which the web server's user may not have on Linux.
+	scrt_trace("sclang said:\n".$output."\n(end of sclang) ".count(glob($compiled."*.scsyndef") ?: array())." compiled files now");
 	if(!preg_match('/BP_DONE ([0-9]+)/',$output,$match)) {
 		$message = "sclang could not compile the SynthDefs of ‘".basename(rtrim($dir,"/\\"))."’";
 		// 2026-12-14 Last lines of its output, which tell why
 		$lines = array_slice(array_filter(preg_split('/\R/',trim($output)),'strlen'),-12);
 		if(count($lines) > 0) $message .= "<br />It said:<br /><small><span class=\"green-text\">".nl2br(htmlspecialchars(implode("\n",$lines)))."</span></small>";
+		return FALSE;
+		}
+	if(count($sources) > 0 AND count(glob($compiled."*.scsyndef") ?: array()) == 0) {
+		$message = "sclang wrote no SynthDef to ".$compiled;
 		return FALSE;
 		}
 	// Messages of sclang after loading its classes: errors in the source files
@@ -552,37 +605,53 @@ function scrt_compile($dir,&$message) {
 	return TRUE;
 	}
 
-function scrt_run($command,$timeout,$environment = array()) {
-	// Run a command, return its output (stdout and stderr). It is killed after $timeout seconds.
+function scrt_run($command,$timeout,$environment = array(),$stop = '') {
+	// Run a command, return its output (stdout and stderr). It is killed after $timeout seconds,
+	// or as soon as its output matches regular expression $stop (2026-12-14).
+	// 2026-12-14 The output goes to a temporary file read while waiting, not to a pipe: on Windows, PHP can't read a pipe without blocking,
+	// so the time limit never applied, and a program that does not quit (sclang without "0.exit") made produce.php hang.
 	$env = getenv();
 	if(!is_array($env)) $env = array();
 	foreach($environment as $name => $value) {
 		if($value === NULL) unset($env[$name]); // Variable removed from the environment
 		else $env[$name] = $value;
 		}
-	$process = @proc_open($command,array(0 => array("pipe","r"),1 => array("pipe","w"),2 => array("redirect",1)),$pipes,NULL,$env);
-	if(!is_resource($process)) return '';
+	$out_file = @tempnam(sys_get_temp_dir(),"bp_run_");
+	if($out_file === FALSE) return '';
+	$process = @proc_open($command,array(0 => array("pipe","r"),1 => array("file",$out_file,"w"),2 => array("redirect",1)),$pipes,NULL,$env);
+	if(!is_resource($process)) {
+		@unlink($out_file);
+		return '';
+		}
 	fclose($pipes[0]);
-	stream_set_blocking($pipes[1],FALSE);
+	$windows = (stripos(PHP_OS,"WIN") === 0);
+	$kill = function() use ($process,$windows) {
+		$status = proc_get_status($process);
+		// On Windows a command given as text runs in cmd.exe: its children (e.g. sclang) are killed with it
+		if($windows AND $status['running']) exec("taskkill /F /T /PID ".intval($status['pid'])." 2>NUL");
+		else proc_terminate($process,9);
+		};
 	$output = '';
 	$end = microtime(TRUE) + $timeout;
 	while(TRUE) {
-		$chunk = fread($pipes[1],65536);
-		if($chunk !== FALSE AND $chunk !== '') $output .= $chunk;
 		$status = proc_get_status($process);
-		if(!$status['running']) {
-			$output .= stream_get_contents($pipes[1]);
+		clearstatcache();
+		$output = (string)@file_get_contents($out_file);
+		if(!$status['running']) break;
+		if($stop <> '' AND preg_match($stop,$output)) {
+			$kill();
 			break;
 			}
 		if(microtime(TRUE) > $end) {
-			proc_terminate($process,9);
+			$kill();
 			$output .= "\n(stopped after ".$timeout." seconds)";
 			break;
 			}
 		usleep(50000);
 		}
-	fclose($pipes[1]);
 	proc_close($process);
+	if(!$status['running']) $output = (string)@file_get_contents($out_file);
+	@unlink($out_file);
 	return $output;
 	}
 
@@ -616,11 +685,13 @@ function scrt_load_synthdefs(&$message,$port = SC_RT_PORT) {
 		$token = (float) mt_rand(1,8000000); // exact in a 32-bit float
 		}
 	$loaded = ($same_server AND isset($state['synthdefs']) AND $state['synthdefs'] == $signature);
+	scrt_trace("Same server as before = ".($same_server ? "yes" : "no").", SynthDefs already loaded = ".($loaded ? "yes" : "no"));
 	if(!$loaded) {
 		$packets = array();
 		foreach(scrt_dirs() as $dir) {
 			if(count(glob(scrt_compiled_dir($dir)."*.scsyndef") ?: array()) == 0) continue;
 			$packets[] = osc_message("/d_loadDir",array(str_replace("\\","/",scrt_compiled_dir($dir))));
+			scrt_trace("/d_loadDir ".scrt_compiled_dir($dir)." (".count(glob(scrt_compiled_dir($dir)."*.scsyndef") ?: array())." files)");
 			}
 		$packets[] = osc_message("/sync",array(1));
 		$replies = scrt_exchange($packets,"/synced",5.,$port);
@@ -678,6 +749,26 @@ function scrt_sample_sets($scd_path) {
 	return $sets;
 	}
 
+function scrt_enough_buffers($port = SC_RT_PORT) {
+	// 2026-12-14 TRUE if the server has SC_RT_BUFFERS buffers. A server started by the Bol Processor has them (option -b); one booted in
+	// the SuperCollider IDE has 1024 by default. scsynth has no command telling their number, and it replaces a buffer number beyond it
+	// by 0 without failing (checked with 3.15: /b_alloc 16383 on a server of 1024 buffers allocated buffer 0): all recordings then went
+	// to buffer 0, one replacing the other. Test: allocate the last buffer and look at buffer 0, if buffer 0 is empty (otherwise unknown: TRUE).
+	if(scrt_owned()) return TRUE;
+	$last = SC_RT_BUFFERS - 1;
+	$frames0 = function() use ($port) {
+		$replies = scrt_exchange(array(osc_message("/b_query",array(0))),"/b_info",1.,$port);
+		foreach((array)$replies as $reply) if($reply['address'] == "/b_info" AND count($reply['args']) >= 2) return intval($reply['args'][1]);
+		return -1;
+		};
+	if($frames0() != 0) return TRUE;
+	scrt_exchange(array(osc_message("/b_alloc",array($last,7,1)),osc_message("/sync",array(4))),"/synced",2.,$port);
+	$enough = ($frames0() != 7);
+	scrt_exchange(array(osc_message("/b_free",array($enough ? $last : 0)),osc_message("/sync",array(5))),"/synced",2.,$port);
+	scrt_trace("Buffers of the server: ".($enough ? "enough" : "fewer than ".SC_RT_BUFFERS));
+	return $enough;
+	}
+
 function scrt_load_samples($scd_path,&$message,$port = SC_RT_PORT) {
 	// 2026-11-20 Load the sample sets declared in SynthDef file $scd_path by lines "// BP_SAMPLES <number> <map>", unless they are loaded.
 	// A map (JSON) gives the recordings ("samples": file, pitch, loopstart, loopend, xfade, attack, gain) and, in "keys", the recording
@@ -688,6 +779,11 @@ function scrt_load_samples($scd_path,&$message,$port = SC_RT_PORT) {
 	if($scd_path == '' OR !is_file($scd_path)) return TRUE;
 	$sets = scrt_sample_sets($scd_path);
 	if(count($sets) == 0) return TRUE;
+	if(!scrt_enough_buffers($port)) {
+		$message = "The recordings of the instruments (piano, flute, strings...) were not loaded: this SuperCollider server has too few buffers. Before booting it in SuperCollider, run <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS.";</span> (or <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.reboot;</span> if it is running).<br />";
+		scrt_trace("Too few buffers: samples not loaded");
+		return FALSE;
+		}
 	$state = scrt_state();
 	if(!isset($state['files'])) $state['files'] = array();
 	if(!isset($state['samples'])) $state['samples'] = array();
