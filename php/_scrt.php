@@ -330,6 +330,9 @@ function scrt_start(&$message,$sc_file = '') {
 			// "cd ...;" and not "cd ... &&": the whole list would be run in the background by a shell keeping the output of exec() open
 			// 2026-11-29 On MacOS in its own session rather than with nohup, which may fail with "can't detach from console" (see csoundrt_start())
 			$detach = (PHP_OS_FAMILY == "Darwin") ? "/usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' " : "nohup ";
+			// 2026-12-14 On Linux, XAMPP's Apache sets LD_LIBRARY_PATH=/opt/lampp/lib, whose old libstdc++ replaced that of the system:
+			// scsynth stopped with "version `GLIBCXX_3.4.29' not found (required by /lib/libscsynth.so.1)" (see oscrt_robot_start())
+			if(PHP_OS_FAMILY == "Linux") $detach = "env -u LD_LIBRARY_PATH ".$detach;
 			exec("cd ".escapeshellarg(dirname($programs['scsynth']))."; ".$detach.escapeshellarg($programs['scsynth'])." ".$arguments." > ".escapeshellarg($files['log'])." 2>&1 < /dev/null & echo $!",$output);
 			$pid = intval(trim(implode('',$output)));
 			}
@@ -347,12 +350,27 @@ function scrt_start(&$message,$sc_file = '') {
 				if(stripos(PHP_OS,"WIN") === 0) exec("taskkill /PID ".$pid." /F");
 				else exec("kill ".$pid);
 				}
+			// 2026-12-14 Linux: a scsynth that crashed (e.g. "jack server is not running") leaves its shared memory "/dev/shm/SuperColliderServer_PORT",
+			// owned by the web server's user ('daemon'), and the server booted afterwards by the user in the SuperCollider IDE stopped with
+			// "Exception in World_New: Permission denied". It is deleted if it belongs to us and no scsynth is running.
+			if(PHP_OS_FAMILY == "Linux") {
+				usleep(200000);
+				$shm = "/dev/shm/SuperColliderServer_".$port;
+				if(is_file($shm) AND function_exists('posix_geteuid') AND @fileowner($shm) === posix_geteuid() AND !scrt_ping(0.2)) {
+					$running = array();
+					exec("pgrep -x scsynth 2>/dev/null",$running);
+					if(count($running) == 0) @unlink($shm);
+					}
+				}
 			$message = "The SuperCollider server (scsynth) did not start";
 			$tail = scrt_log_tail();
 			if($tail <> '') $message .= "<br />It said:<br /><small><span class=\"green-text\">".nl2br(htmlspecialchars($tail))."</span></small>";
 			// 2026-12-13 Linux: the audio server (JACK, or PipeWire's) belongs to the session of the desktop user
 			if(PHP_OS_FAMILY == "Linux") {
-				if(preg_match('/jack|pipewire|audio|device/i',$tail))
+				if(preg_match('/World_New.*Permission denied/i',$tail))
+					// 2026-12-14 Shared memory left by a scsynth of another user (e.g. booted in the IDE and stopped by "could not initialize audio")
+					$message .= "<br />A SuperCollider server of another user left its shared memory. Delete it in a terminal: <span class=\"green-text\" style=\"font-family:monospace;\">sudo rm /dev/shm/SuperColliderServer_".$port."</span>";
+				else if(preg_match('/jack|pipewire|audio|device/i',$tail))
 					$message .= "<br />The server could not reach the sound of your session.";
 				$message .= "<br />👉 ".scrt_linux_boot_advice_html();
 				}
@@ -472,11 +490,17 @@ function scrt_needs_compiling($dir) {
 	$compiled = scrt_compiled_dir($dir);
 	$stamp = $compiled."sources.json";
 	$sources = scrt_sources($dir);
-	$signature = array();
-	foreach($sources as $file) $signature[basename($file)] = filemtime($file);
-	$signature['_helpers'] = md5(scrt_helpers()); // A change of the helpers requires compiling again
 	$saved = @json_decode((string)@file_get_contents($stamp),TRUE);
-	return !(is_array($saved) AND $saved == $signature);
+	return !(is_array($saved) AND $saved == scrt_signature($sources));
+	}
+
+function scrt_signature($sources) {
+	// 2026-12-14 Content of the source files (MD5) and of the helpers. Formerly the dates of the files, which change when they are copied
+	// or unzipped: the SynthDefs distributed compiled were compiled again on every new installation, which required sclang (failed on Linux).
+	$signature = array();
+	foreach($sources as $file) $signature[basename($file)] = md5_file($file);
+	$signature['_helpers'] = md5(scrt_helpers()); // A change of the helpers requires compiling again
+	return $signature;
 	}
 
 function scrt_compile($dir,&$message) {
@@ -506,9 +530,13 @@ function scrt_compile($dir,&$message) {
 	$script .= "SynthDescLib.global.synthDescs.do { |d| if(d.def.notNil) { d.def.writeDefFile(dir); n = n + 1 } };\n";
 	$script .= "(\"BP_DONE \" ++ n).postln;\n0.exit;\n)\n";
 	file_put_contents($files['compile'],$script);
-	$output = scrt_run(escapeshellarg($programs['sclang'])." ".escapeshellarg($files['compile']),SC_RT_COMPILE_TIMEOUT,array('HOME' => $files['home']));
+	$output = scrt_run(escapeshellarg($programs['sclang'])." ".escapeshellarg($files['compile']),SC_RT_COMPILE_TIMEOUT,array('HOME' => $files['home'],'LD_LIBRARY_PATH' => NULL,'QT_QPA_PLATFORM' => 'offscreen'));
+	// NULL: removed (XAMPP's libraries, see scrt_start()). 2026-12-14 QT_QPA_PLATFORM: sclang (a Qt program) needs no display, which the web server's user may not have on Linux.
 	if(!preg_match('/BP_DONE ([0-9]+)/',$output,$match)) {
 		$message = "sclang could not compile the SynthDefs of ‘".basename(rtrim($dir,"/\\"))."’";
+		// 2026-12-14 Last lines of its output, which tell why
+		$lines = array_slice(array_filter(preg_split('/\R/',trim($output)),'strlen'),-12);
+		if(count($lines) > 0) $message .= "<br />It said:<br /><small><span class=\"green-text\">".nl2br(htmlspecialchars(implode("\n",$lines)))."</span></small>";
 		return FALSE;
 		}
 	// Messages of sclang after loading its classes: errors in the source files
@@ -518,9 +546,7 @@ function scrt_compile($dir,&$message) {
 	if(preg_match('/ERROR|Error:|BP_ERROR/',$messages)) {
 		$message = "Errors in the SynthDefs of ‘".basename(rtrim($dir,"/\\"))."’:<br /><small><span class=\"green-text\">".nl2br(htmlspecialchars(trim(preg_replace('/^BP_FILE (.*)$/m',"— $1:",$messages))))."</span></small>";
 		}
-	$signature = array();
-	foreach($sources as $file) $signature[basename($file)] = filemtime($file);
-	$signature['_helpers'] = md5(scrt_helpers());
+	$signature = scrt_signature($sources);
 	// Files with errors will be compiled again once corrected
 	if($message == '') file_put_contents($compiled."sources.json",json_encode($signature));
 	return TRUE;
@@ -530,7 +556,10 @@ function scrt_run($command,$timeout,$environment = array()) {
 	// Run a command, return its output (stdout and stderr). It is killed after $timeout seconds.
 	$env = getenv();
 	if(!is_array($env)) $env = array();
-	foreach($environment as $name => $value) $env[$name] = $value;
+	foreach($environment as $name => $value) {
+		if($value === NULL) unset($env[$name]); // Variable removed from the environment
+		else $env[$name] = $value;
+		}
 	$process = @proc_open($command,array(0 => array("pipe","r"),1 => array("pipe","w"),2 => array("redirect",1)),$pipes,NULL,$env);
 	if(!is_resource($process)) return '';
 	fclose($pipes[0]);
