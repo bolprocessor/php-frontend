@@ -43,7 +43,7 @@
             try { localStorage.setItem(KEY, JSON.stringify(sizes)); } catch (e) {}
             var tries = 0;
             var timer = setInterval(function () {
-                if (fit(win, s) || ++tries > 20) clearInterval(timer);
+                if (fit(win, s) || ++tries > 40) clearInterval(timer);
             }, 150);
         }
         return win;
@@ -52,16 +52,24 @@
     if (window.opener && named(window.name)) {
         var s = load()[window.name];
         var done = false;
-        try { done = sessionStorage.getItem("bp_popup_fitted") == "1"; } catch (e) {}
+        try { done = sessionStorage.getItem("bp_popup_fitted_" + window.name) == "1"; } catch (e) {}
         if (s && !done) {
             var go = function () {
+                if (done) return;
                 if (fit(window, s)) {
-                    try { sessionStorage.setItem("bp_popup_fitted", "1"); } catch (e) {}
+                    done = true;
+                    try { sessionStorage.setItem("bp_popup_fitted_" + window.name, "1"); } catch (e) {}
                 }
             };
+            // produce.php is still loading while the console runs: try again until the size is right, for 6 s at most
+            var tries = 0;
+            var timer = setInterval(function () {
+                go();
+                if (++tries > 30) clearInterval(timer);
+            }, 200);
             go();
+            document.addEventListener("DOMContentLoaded", go);
             window.addEventListener("load", go);
-            setTimeout(go, 400);
         }
     }
 })();

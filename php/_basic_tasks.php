@@ -9238,7 +9238,7 @@ function getLatestTaggedVersion() {
             CURLOPT_TIMEOUT => 20
         ]);
         $response = curl_exec($ch);
-        curl_close($ch);
+        unset($ch); // 2026-12-14 curl_close() has no effect since PHP 8.0 and is deprecated in PHP 8.5
         }
     else { // 2026-11-22 The PHP of the standalone application (PHP Desktop) has no curl extension - by Claude
         $context = stream_context_create(array('http' => array('timeout' => 10,'header' => "User-Agent: PHP\r\n")));
