@@ -2,7 +2,7 @@
 
 `BolProcessor.exe` runs the Bol Processor on Windows without MAMP or XAMPP. It is the Windows counterpart of `BolProcessor.app` on MacOS.
 
-Users' documentation: https://bolprocessor.org/standalone-windows/
+Users' documentation: https://bolprocessor.org/quick-install-windows/
 
 Copyright (c) 2026 by Bernard Bel and contributors. Distributed under the BSD licence of the Bol Processor (`License.txt` at the root). Apache httpd (Apache License 2.0) and PHP (PHP License 3.01) are downloaded by the build script and keep their own licences in `runtime\apache` and `runtime\php`.
 
