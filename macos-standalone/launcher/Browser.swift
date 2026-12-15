@@ -145,9 +145,11 @@ final class Browser: NSObject {
     /// Ends a page before its view is destroyed. Its event "pagehide" is not sent by WebKit when a view is destroyed, nor when the page
     /// is still loading (produce.php while the console runs), so it is sent here: produce.php uses it to stop the console
     /// and to delete the file telling that the project is running.
+    /// The page also loses its name: otherwise window.open() with this name (PLAY clicked again) would load the new page in this view,
+    /// which is kept for a moment but no longer visible.
     func leave(_ web: WKWebView) {
         leaving.append(web)
-        web.evaluateJavaScript("window.dispatchEvent(new Event('pagehide')); 1") { _, _ in
+        web.evaluateJavaScript("window.name = ''; window.dispatchEvent(new Event('pagehide')); navigator.sendBeacon = () => true; 1") { _, _ in
             web.stopLoading()
             web.load(URLRequest(url: URL(string: "about:blank")!))
         }
@@ -351,8 +353,13 @@ extension PageController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        // The page replaced is told that it ends. WebKit does it itself, but not for a page still loading (produce.php while the console runs).
+        let decide = { (policy: WKNavigationResponsePolicy) in
+            guard policy == .allow, response.isForMainFrame, webView.url != nil else { decisionHandler(policy); return }
+            webView.evaluateJavaScript("if(document.readyState != 'complete') { window.dispatchEvent(new Event('pagehide')); navigator.sendBeacon = () => true; } 1") { _, _ in decisionHandler(policy) }
+        }
         let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition") ?? ""
-        decisionHandler(!response.canShowMIMEType || disposition.lowercased().hasPrefix("attachment") ? .download : .allow)
+        decide(!response.canShowMIMEType || disposition.lowercased().hasPrefix("attachment") ? .download : .allow)
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {

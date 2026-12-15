@@ -277,6 +277,8 @@ $trace_prefix = $temp_dir_abs."trace_".my_session_id()."_".$project_fullname;
 // Example: trace_dnh20dhdkjj9nd1ehr9kj360ec_-gr.Mozart.txt
 $stopfile = str_replace(SLASH,'/',$trace_prefix."_stop");
 $donefile = $trace_prefix."_done"; // Created by the console to tell its job is over
+$runfile = $trace_prefix."_run"; // Contains the identifier of the latest run of this project
+$this_run = '';
 $pausefile = str_replace(SLASH,'/',$pausefile);
 $continuefile = str_replace(SLASH,'/',$continuefile);
 @unlink($pausefile); @unlink($continuefile);
@@ -293,6 +295,9 @@ if($instruction <> "help") {
 		echo "</form>";
 		die();
 		}
+	// 2026-12-15 Mark this run: when the window is closed and PLAY clicked again at once, the former run is still ending (see replaced_by_newer_run())
+	$this_run = uniqid('',TRUE);
+	@file_put_contents($runfile,$this_run);
 	// Delete old images, to be replaced with the current ones, and make sure deletion is complete before launching the command
 	foreach(scandir($temp_dir_abs) as $thisfile) {
 		if(trace_image_suffix($thisfile,$project_fullname) === FALSE) continue;
@@ -606,8 +611,10 @@ if($instruction == "help") {
 	die();
 	}
 
+if(replaced_by_newer_run()) die();
 $time_end = time() + $max_sleep_time_after_bp_command;
 while(!file_exists($donefile)) {
+	if(replaced_by_newer_run()) die();
 	if(time() > $time_end) {
 		echo "<p><span class=\"red-text\">Maximum time (".$max_sleep_time_after_bp_command." seconds) spent waiting for the 'done.txt' file… The process is incomplete!</span></p>";
 		break;
@@ -615,6 +622,7 @@ while(!file_exists($donefile)) {
 	sleep(1);
 	}
 sleep(1);
+if(replaced_by_newer_run()) die();
 @unlink($donefile);
 $content_trace = '';
 if(file_exists($tracefile)) {
@@ -783,6 +791,7 @@ if($no_error AND $file_format == "csound") {
 		}
 	}
 
+if(replaced_by_newer_run()) die();
 $terminated = (file_exists($stopfile) OR file_exists($panicfile));
 @unlink($pausefile); @unlink($continuefile);
 @unlink($stopfile);
@@ -924,8 +933,17 @@ if($instruction == "enter_notes" AND $warnings == 0 AND file_exists($trace_notes
 	@unlink($trace_notes_file);
 	echo "<script>window.close();</script>";
 	}
+if(replaced_by_newer_run()) die(); // Otherwise this "_stop" file would stop the console of the newer run
 $handle = fopen($stopfile,"w");
 if($handle) fclose($handle);
+
+function replaced_by_newer_run() {
+	// 2026-12-15 TRUE if the same project has been started again in this session: its files ("_stop", "_done"...) now belong to the newer run
+	global $runfile,$this_run;
+	if($this_run == '' OR !file_exists($runfile)) return FALSE;
+	$latest_run = @file_get_contents($runfile);
+	return ($latest_run <> '' AND $latest_run !== FALSE AND $latest_run <> $this_run);
+	}
 
 function die_with_close_link($message) {
 	echo $message;
