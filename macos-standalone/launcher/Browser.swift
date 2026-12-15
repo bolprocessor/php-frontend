@@ -11,6 +11,10 @@ final class Browser: NSObject {
     let base: URL, www: String, stateFile: String
     private(set) var pages: [PageController] = []
     private var beforeClosing: [SavedWindow] = [], closingSince = Date.distantPast
+    /// Last states recorded. When a window is about to close, MacOS has already taken it out of its group of tabs,
+    /// so the state before the closing is one recorded a little earlier.
+    private var known: [(date: Date, windows: [SavedWindow])] = []
+    private var leaving: [WKWebView] = []       // pages of closed windows, kept until they are ended
     private var frozen = true                  // nothing is written before the tabs are opened again, nor once quitting
 
     init(port: Int, root: String) {
@@ -120,7 +124,10 @@ final class Browser: NSObject {
 
     func save() {
         if frozen { return }
-        OpenTabs.write(state(), to: stateFile)
+        let now = state()
+        OpenTabs.write(now, to: stateFile)
+        known.append((Date(), now))
+        if known.count > 20 { known.removeFirst() }
     }
 
     /// Closing a window closes its tabs one after the other, and the application quits after the last one:
@@ -128,11 +135,29 @@ final class Browser: NSObject {
     func closing(_ page: PageController) {
         if !frozen && !page.isPopup && Date().timeIntervalSince(closingSince) > 3 {
             closingSince = Date()
-            beforeClosing = state()
+            beforeClosing = known.last { Date().timeIntervalSince($0.date) > 0.5 }?.windows ?? known.first?.windows ?? state()
         }
         pages.removeAll { $0 === page }
         if frozen { return }
         if pages.contains(where: { !$0.isPopup }) { save() } else { OpenTabs.write(beforeClosing, to: stateFile) }
+    }
+
+    /// Ends a page before its view is destroyed. Its event "pagehide" is not sent by WebKit when a view is destroyed, nor when the page
+    /// is still loading (produce.php while the console runs), so it is sent here: produce.php uses it to stop the console
+    /// and to delete the file telling that the project is running.
+    func leave(_ web: WKWebView) {
+        leaving.append(web)
+        web.evaluateJavaScript("window.dispatchEvent(new Event('pagehide')); 1") { _, _ in
+            web.stopLoading()
+            web.load(URLRequest(url: URL(string: "about:blank")!))
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.leaving.removeAll { $0 === web } }
+    }
+
+    /// The application is quitting: the performance windows are left. True if some pages need a moment to send their last messages.
+    func leaveAll() -> Bool {
+        pages.filter { $0.isPopup }.forEach { $0.web.uiDelegate = nil; $0.web.navigationDelegate = nil; leave($0.web) }
+        return !leaving.isEmpty
     }
 
     func quit() {
@@ -187,11 +212,11 @@ final class PageController: NSWindowController, NSWindowDelegate, NSToolbarDeleg
 
     func windowWillClose(_ notification: Notification) {
         browser.closing(self)
-        web.stopLoading()
         observers = []
         web.uiDelegate = nil
         web.navigationDelegate = nil
-        window?.contentView = NSView()                // ends the page: sounds, polling
+        window?.contentView = NSView()
+        browser.leave(web)                            // ends the page: sounds, polling
     }
     func windowDidBecomeKey(_ notification: Notification) { browser.save() }
     func windowDidEndLiveResize(_ notification: Notification) { browser.save() }

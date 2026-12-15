@@ -148,7 +148,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for s in [SIGTERM, SIGINT] {                                  // ended by the installer, by log-out or from a terminal
             signal(s, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: s, queue: .main)
-            source.setEventHandler { NSApp.terminate(nil) }
+            source.setEventHandler { RunLoop.main.perform { NSApp.terminate(nil) } }     // out of the main queue, which would be blocked
             source.resume()
             signals.append(source)
         }
@@ -170,7 +170,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { browser != nil && !moving }
-    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply { moving ? .terminateCancel : .terminateNow }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if moving { return .terminateCancel }
+        guard let browser = browser else { return .terminateNow }
+        browser.quit()                                // the tabs of the next start are recorded before the pages are left
+        if !browser.leaveAll() { return .terminateNow }
+        // Not DispatchQueue.main.asyncAfter: MacOS waits for the answer in a loop of its own
+        let timer = Timer(timeInterval: 1, repeats: false) { _ in sender.reply(toApplicationShouldTerminate: true) }
+        RunLoop.main.add(timer, forMode: .common)
+        RunLoop.main.add(timer, forMode: .modalPanel)
+        return .terminateLater
+    }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { true }
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
     func applicationWillTerminate(_ notification: Notification) {
