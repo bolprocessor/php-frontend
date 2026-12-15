@@ -69,6 +69,10 @@ PHP_FPM=/path/to/php-fpm ./build-standalone.sh
 
 It needs the extensions curl, fileinfo, gd, mbstring, openssl, posix, session and zip, built in. An Intel version of the launcher and of the `bp` console is also needed.
 
+#### White pages
+
+A white page means that PHP crashed: see `logs/php-fpm.log` and `~/Library/Logs/DiagnosticReports/php-fpm*.ips`. The launcher sets `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES`, without which MacOS ends a PHP process that uses the Internet. After any change, test a page that uses the Internet (`curl`, `file_get_contents`) several times.
+
 #### New PHP version
 
 `brew upgrade php`, then build again. Do it from time to time for security updates. Check the deprecation warnings, which are shown on top of the pages.

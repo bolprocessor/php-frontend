@@ -106,6 +106,9 @@ final class Server {
         e["PATH"] = path.joined(separator: ":")
         e["LANG"] = "en_US.UTF-8"                    // UTF-8 file names in commands, and decimal points
         e["PHP_INI_SCAN_DIR"] = ""                   // not the php.ini files of a PHP installed by Homebrew
+        // PHP-FPM makes pages in copies of its process (fork). When one looks up an Internet address, MacOS starts Objective-C code
+        // in it and ends it with the signal ABRT: the page was white.
+        e["OBJC_DISABLE_INITIALIZE_FORK_SAFETY"] = "YES"
         e["BOLPROCESSOR_STANDALONE"] = "macos"
         e[Server.marker] = root
         return e
