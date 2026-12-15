@@ -7,7 +7,7 @@
 #  - the process of the pid file gone (even if its workers still answer): Apache crashed, it is restarted at once;
 #  - no answer from a running Apache not listening on the port of the URL (MAMP): it is not the server of the URL, the watchdog quits;
 #  - no answer 3 times in a row from a running Apache: it is stuck, it is stopped (killed if needed) and restarted.
-# It is not started by the standalone application (PHP Desktop), which has its own server and PHP.
+# It is not started by the standalone applications, which have their own server and PHP.
 # It also quits when this file changes (update) or when the state folder disappears.
 # Events are written to <state folder>/watchdog_log.txt, and <state folder>/watchdog.txt is touched at every check.
 # Usage: /bin/sh watchdog.sh mamp|xampp <url of watchdog_ping.php> <state folder>

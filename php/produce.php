@@ -18,7 +18,7 @@ echo "<head>";
 echo midi_player_script('');
 echo "<script src=\"darkmode.js\"></script>";
 echo "<link rel=\"stylesheet\" href=\"bp-light.css\" />\n";
-if(isset($_SERVER["BOLPROCESSOR_STANDALONE"])) echo "<script src=\"popup_size.js?v=".@filemtime("popup_size.js")."\"></script>"; // 2026-12-14 Windows opened maximized in BolProcessor.exe (date in the address: the browser kept an older copy)
+if(($_SERVER["BOLPROCESSOR_STANDALONE"] ?? "") === "windows") echo "<script src=\"popup_size.js?v=".@filemtime("popup_size.js")."\"></script>"; // 2026-12-14 Windows opened maximized in BolProcessor.exe (date in the address: the browser kept an older copy)
 echo phpdesktop_style(); // 2026-11-22
 echo "</head>";
 
