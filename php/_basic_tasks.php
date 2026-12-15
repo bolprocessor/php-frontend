@@ -60,7 +60,9 @@ $midi_player = "SpessaSynth"; // Off-line player in php/spessasynth/
 // $midi_player = "html-midi-player";
 $minimised_token = "MINIMISED";
 
+$settings_lock = settings_lock(LOCK_SH); // 2026-12-15 Not while another page is writing it
 require_once("_settings.php");
+settings_unlock($settings_lock);
 $midi_players = array("SpessaSynth","MIDIjs","html-midi-player");
 if(!in_array($midi_player,$midi_players)) $midi_player = "SpessaSynth";
 $bp_application_path = "..".SLASH;
@@ -253,16 +255,17 @@ if(!file_exists($temp_dir.$tracelive_folder)) {
 	chmod($temp_dir.$tracelive_folder,0777);
 	}
 
-// Delete old temp directories and trace files
+// Delete old temp directories and trace files. 2026-12-15 Another page loaded at the same time may delete them first: no warning
 $dircontent = scandir($temp_dir);
 $now = time();
 $yesterday = $now - (24 * 3600);
 foreach($dircontent as $thisfile) {
 	if($thisfile == '.' OR $thisfile == ".." OR $thisfile == ".DS_Store") continue;
 	if(str_ends_with($thisfile,"_stop")) {
-		unlink($temp_dir.$thisfile); continue;
+		@unlink($temp_dir.$thisfile); continue;
 		}
-	$time_saved = filemtime($temp_dir.$thisfile);
+	$time_saved = @filemtime($temp_dir.$thisfile);
+	if($time_saved === FALSE) continue;
 	if($time_saved < $yesterday) $old = TRUE;
 	else $old = FALSE;
 	if(is_dir($temp_dir.$thisfile)) {
@@ -1521,7 +1524,8 @@ function note_convention($i) {
 	}
 
 function my_rmdir($src) {
-    $dir = opendir($src);
+    $dir = @opendir($src);
+    if(!$dir) return; // 2026-12-15 Already deleted by another page
     while(FALSE !== ($file = readdir($dir))) {
         if(($file <> '.' ) && ($file <> '..')) {
             $full = $src.SLASH.$file;
@@ -1561,18 +1565,20 @@ function output_folder_cleanable($folder) {
 function delete_old_files($folder,$limit) {
 	// 2026-11-18 Deletes files modified before date $limit in $folder and its subfolders, and the subfolders left empty
 	if(!is_dir($folder)) return;
-	$dircontent = scandir($folder);
+	$dircontent = @scandir($folder);
+	if($dircontent === FALSE) return; // 2026-12-15 Already deleted by another page
 	foreach($dircontent as $thisfile) {
 		if($thisfile == '.' OR $thisfile == ".." OR $thisfile == ".DS_Store") continue;
 		$full = $folder.SLASH.$thisfile;
 		if(is_dir($full)) {
 			delete_old_files($full,$limit);
-			if(count(array_diff(scandir($full),array('.','..','.DS_Store'))) == 0) {
+			$left = @scandir($full);
+			if($left !== FALSE AND count(array_diff($left,array('.','..','.DS_Store'))) == 0) {
 				@unlink($full.SLASH.".DS_Store");
 				@rmdir($full);
 				}
 			}
-		else if(filemtime($full) < $limit) @unlink($full);
+		else if(($date = @filemtime($full)) !== FALSE AND $date < $limit) @unlink($full);
 		}
 	return;
 	}
@@ -4637,11 +4643,40 @@ function copyemz($file1,$file2){
 	return $status;
     }
     
+// 2026-12-15 Pages loaded at the same time (e.g. the tabs opened again by BolProcessor.exe) read "_settings.php" while
+// another one was writing it: "could not be opened", or settings lost. Pages now wait for each other with a lock on a
+// separate file in the temporary folder of the system, since Windows forbids reading a locked file.
+function settings_lock($mode) {
+	$lock = @fopen(sys_get_temp_dir()."/bp_settings_".md5(__DIR__).".lock","c");
+	if(!$lock) return FALSE; // Go on without a lock
+	if(!@flock($lock,$mode)) {
+		fclose($lock);
+		return FALSE;
+		}
+	return $lock;
+	}
+
+function settings_unlock($lock) {
+	if($lock) {
+		flock($lock,LOCK_UN);
+		fclose($lock);
+		}
+	return;
+	}
+
+function write_settings_file($settings_file,$old_content,$content) {
+	// $content: the lines of settings. Returns FALSE if the file is write-protected. Nothing is written if nothing changed.
+	$new_content = "<"."?php\n".$content."\n?".">\n";
+	if($new_content === $old_content) return TRUE;
+	return @file_put_contents($settings_file,$new_content) !== FALSE;
+	}
+
 function save_settings($variable,$value) {
 	global $permissions;
 	$value = str_replace(SLASH,'/',$value);
 	$settings_file = "_settings.php";
-	$content = @file_get_contents($settings_file);
+	$lock = settings_lock(LOCK_EX);
+	$content = $old_content = @file_get_contents($settings_file);
 	if($content <> FALSE) {
 		if(MB_CONVERT_OK) $content = mb_convert_encoding($content,'UTF-8','UTF-8');
 		$table = explode(chr(10),$content);
@@ -4665,27 +4700,19 @@ function save_settings($variable,$value) {
 			$new_table[$i] = $line;
 			}
 		$content = implode("\n",$new_table);
-		$handle = @fopen($settings_file,"w");
-		if($handle) {
-			fwrite($handle,"<?php\n");
-			fwrite($handle,$content);
-			$line = "\n§>\n";
-			$line = str_replace('§','?',$line);
-			fwrite($handle,$line);
-			fclose($handle);
-		//	chmod($settings_file,$permissions);
-			}
-		else echo "<p>➡ This file cannot be modified because it is write-protected</p>";
+		if(!write_settings_file($settings_file,$old_content,$content)) echo "<p>➡ This file cannot be modified because it is write-protected</p>";
 		}
-	else echo "<p><span class=\"red-text\">File ‘_settings.php’ could nor be opened!</span></p>";
- 	return;
+	else echo "<p><span class=\"red-text\">File ‘_settings.php’ could not be opened!</span></p>";
+	settings_unlock($lock);
+	return;
  	}
 
 function save_settings2($variable,$index,$value) {
 	global $permissions;
 	$value = str_replace(SLASH,'/',$value);
 	$settings_file = "_settings.php";
-	$content = @file_get_contents($settings_file);
+	$lock = settings_lock(LOCK_EX);
+	$content = $old_content = @file_get_contents($settings_file);
 	if(!is_integer($index)) $index = '"'.$index.'"';
 	if($content <> FALSE) {
 		if(MB_CONVERT_OK) $content = mb_convert_encoding($content,'UTF-8','UTF-8');
@@ -4710,16 +4737,10 @@ function save_settings2($variable,$index,$value) {
 			$new_table[$i] = $line;
 			}
 		$content = implode("\n",$new_table);
-		$handle = fopen($settings_file,"w");
-		fwrite($handle,"<?php\n");
-		fwrite($handle,$content);
-		$line = "\n§>\n";
-		$line = str_replace('§','?',$line);
-		fwrite($handle,$line);
-		fclose($handle);
-	//	chmod($settings_file,$permissions);
+		write_settings_file($settings_file,$old_content,$content);
 		}
-	else echo "<p><span class=\"red-text\">File ‘_settings.php’ could nor be opened!</span></p>";
+	else echo "<p><span class=\"red-text\">File ‘_settings.php’ could not be opened!</span></p>";
+	settings_unlock($lock);
 	return;
 	}
 
@@ -4727,7 +4748,8 @@ function save_settings3($variable,$index1,$index2,$value) {
 	global $permissions;
 	$value = str_replace(SLASH,'/',$value);
 	$settings_file = "_settings.php";
-	$content = @file_get_contents($settings_file);
+	$lock = settings_lock(LOCK_EX);
+	$content = $old_content = @file_get_contents($settings_file);
 	if(!is_integer($index1)) $index1 = '"'.$index1.'"';
 	if(!is_integer($index2)) $index2 = '"'.$index2.'"';
 	if($content <> FALSE) {
@@ -4753,23 +4775,18 @@ function save_settings3($variable,$index1,$index2,$value) {
 			$new_table[$i] = $line;
 			}
 		$content = implode("\n",$new_table);
-		$handle = fopen($settings_file,"w");
-		fwrite($handle,"<?php\n");
-		fwrite($handle,$content);
-		$line = "\n§>\n";
-		$line = str_replace('§','?',$line);
-		fwrite($handle,$line);
-		fclose($handle);
-	//	chmod($settings_file,$permissions);
+		write_settings_file($settings_file,$old_content,$content);
 		}
-	else echo "<p><span class=\"red-text\">File ‘_settings.php’ could nor be opened!</span></p>";
+	else echo "<p><span class=\"red-text\">File ‘_settings.php’ could not be opened!</span></p>";
+	settings_unlock($lock);
 	return;
 	}
  	
  function delete_settings($file) {
 	global $permissions;
 	$settings_file = "_settings.php";
-	$content = @file_get_contents($settings_file);
+	$lock = settings_lock(LOCK_EX);
+	$content = $old_content = @file_get_contents($settings_file);
  	if($content != FALSE) {
 		if(MB_CONVERT_OK) $content = mb_convert_encoding($content,'UTF-8','UTF-8');
 		$table = explode(chr(10),$content);
@@ -4785,22 +4802,17 @@ function save_settings3($variable,$index1,$index2,$value) {
 			$new_table[$i] = $line;
 			}
 		$content = implode("\n",$new_table);
-		$handle = fopen($settings_file,"w");
-		fwrite($handle,"<?php\n");
-		fwrite($handle,$content);
-		$line = "\n§>\n";
-		$line = str_replace('§','?',$line);
-		fwrite($handle,$line);
-		fclose($handle);
-	//	chmod($settings_file,$permissions);
+		write_settings_file($settings_file,$old_content,$content);
  		}
- 	return;
+	settings_unlock($lock);
+	return;
  	}
 
 function delete_settings_entry($entry) {
 	global $permissions;
 	$settings_file = "_settings.php";
-	$content = @file_get_contents($settings_file);
+	$lock = settings_lock(LOCK_EX);
+	$content = $old_content = @file_get_contents($settings_file);
  	if($content != FALSE) {
 		if(MB_CONVERT_OK) $content = mb_convert_encoding($content,'UTF-8','UTF-8');
 		$table = explode(chr(10),$content);
@@ -4816,16 +4828,10 @@ function delete_settings_entry($entry) {
 			$new_table[$i] = $line;
 			}
 		$content = implode("\n",$new_table);
-		$handle = fopen($settings_file,"w");
-		fwrite($handle,"<?php\n");
-		fwrite($handle,$content);
-		$line = "\n§>\n";
-		$line = str_replace('§','?',$line);
-		fwrite($handle,$line);
-		fclose($handle);
-	//	chmod($settings_file,$permissions);
+		write_settings_file($settings_file,$old_content,$content);
  		}
- 	return;
+	settings_unlock($lock);
+	return;
  	}
 
 function display_darklight() {
