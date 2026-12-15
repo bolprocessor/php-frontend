@@ -553,7 +553,41 @@ function oscrt_mac_bootout() {
 	return;
 	}
 
-function oscrt_mac_launch($python,$script,$dir,$port,$log) {
+function oscrt_mac_protected($path,$home) {
+	// 2026-12-15 TRUE if MacOS asks for a permission to read this path: another disk than that of the home folder, or a personal folder
+	$path = (string)realpath($path);
+	if($path == '') return FALSE;
+	$disk = @stat($path);
+	$home_disk = @stat($home);
+	if($disk !== FALSE AND $home_disk !== FALSE AND $disk['dev'] <> $home_disk['dev']) return TRUE;
+	foreach(["Desktop","Documents","Downloads","Library"] as $folder)
+		if(str_starts_with($path."/",$home."/".$folder."/")) return TRUE;
+	return FALSE;
+	}
+
+function oscrt_mac_job_folder(&$script,&$dir,&$log) {
+	// 2026-12-15 A launchd job doesn't get the permissions given to the application which starts it. With the Bol Processor on an external disk,
+	// launchd could not use the folder of the robot nor write its log, and the job ended with code 78 (EX_CONFIG) before Python started.
+	// The folder of the program is then copied to the user's cache folder, where the job finds it and writes its log.
+	// The paths are changed accordingly. Returns FALSE if the copy failed.
+	$user = function_exists("posix_getpwuid") ? posix_getpwuid(posix_geteuid()) : FALSE;
+	$home = is_array($user) ? $user['dir'] : trim((string)@exec("/usr/bin/dscl . -read /Users/`id -un` NFSHomeDirectory | /usr/bin/sed 's/^[^:]*: //'"));
+	if($home == '' OR $home == "/" OR !is_dir($home)) return TRUE;
+	$home = (string)realpath($home);
+	if(!oscrt_mac_protected($dir,$home) AND !oscrt_mac_protected(dirname($log),$home)) return TRUE;
+	$folder = $home."/Library/Caches/org.bolprocessor.robot";
+	if(!is_dir($folder) AND !@mkdir($folder,0755,TRUE)) return FALSE;
+	$copy = $folder."/program";
+	exec("/bin/rm -rf ".escapeshellarg($copy)." && /bin/cp -RL ".escapeshellarg($dir)." ".escapeshellarg($copy)." 2>/dev/null");
+	if(!is_file($copy."/".basename($script))) return FALSE;
+	$script = $copy."/".basename($script);
+	$dir = $copy;
+	$log = $folder."/osc_robot_log.txt";
+	@unlink($log);
+	return TRUE;
+	}
+
+function oscrt_mac_launch($python,$script,$dir,$port,&$log) {
 	// 2026-12-01 MacOS: start the robot as a launchd job of the user's session (gui/UID), returning its pid, or 0 if it could not be started this way.
 	// A program started by Apache belongs to the "coalition" of Apache's launchd job, even in its own session (setsid). Python with a window is an
 	// application, and when it quits (window closed) loginwindow quits or kills its "subordinate processes": the whole coalition, so Apache, the
@@ -566,6 +600,11 @@ function oscrt_mac_launch($python,$script,$dir,$port,$log) {
 		if($found == '') return 0;
 		$python = $found;
 		}
+	$former_log = $log;
+	if(!oscrt_mac_job_folder($script,$dir,$log)) {
+		$log = $former_log;
+		return 0;
+		}
 	$plist = dirname($log).DIRECTORY_SEPARATOR."osc_robot.plist";
 	$x = function($text) {return htmlspecialchars($text,ENT_XML1);};
 	$content = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n";
@@ -574,12 +613,18 @@ function oscrt_mac_launch($python,$script,$dir,$port,$log) {
 	$content .= "\t<key>WorkingDirectory</key>\n\t<string>".$x($dir)."</string>\n";
 	$content .= "\t<key>StandardOutPath</key>\n\t<string>".$x($log)."</string>\n\t<key>StandardErrorPath</key>\n\t<string>".$x($log)."</string>\n";
 	$content .= "\t<key>RunAtLoad</key>\n\t<true/>\n\t<key>KeepAlive</key>\n\t<false/>\n\t<key>AbandonProcessGroup</key>\n\t<true/>\n</dict>\n</plist>\n";
-	if(@file_put_contents($plist,$content) === FALSE) return 0;
+	if(@file_put_contents($plist,$content) === FALSE) {
+		$log = $former_log;
+		return 0;
+		}
 	$service = oscrt_mac_service();
 	oscrt_mac_bootout(); // The job of the robot started before (still loaded after it quit)
 	$output = array();
 	exec("/bin/launchctl bootstrap ".escapeshellarg("gui/".$uid)." ".escapeshellarg($plist)." 2>&1",$output,$status);
-	if($status <> 0) return 0;
+	if($status <> 0) {
+		$log = $former_log;
+		return 0;
+		}
 	for($i = 0; $i < 20; $i++) { // The job is started a little after bootstrap
 		$output = array();
 		exec("/bin/launchctl print ".escapeshellarg($service)." 2>/dev/null",$output);
