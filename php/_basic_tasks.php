@@ -7273,6 +7273,19 @@ function play_ticks($kind,$filename) {
 	return !(isset($table[$filename]) AND $table[$filename] == "0"); // Checked by default
 	}
 
+function timebase_has_ticks($path) {
+	// 2026-12-15 TRUE if a track of this time base has at least one tick that the console plays (see LoadTimeBase() in TimeBase.c)
+	$content = @file_get_contents($path);
+	if($content === FALSE) return FALSE;
+	$data = tb_read_resource($content);
+	if(!is_array($data)) return FALSE;
+	foreach($data['tracks'] as $track) {
+		if($track['TickVelocity'] < 1) continue;
+		foreach(array_slice($track['Ticks'],0,$track['TickCycle']) as $tick) if($tick) return TRUE;
+		}
+	return FALSE;
+	}
+
 function play_ticks_checkbox($kind,$filename,$url_this_page) {
 	// Checkbox "Play ticks" shown below the note convention when the project declares a time base. Unchecked, produce.php gives the console
 	// option --mute-ticks: ticks are not played, but still shown in the graphics. The page is reloaded only if the project is saved (checksaved())

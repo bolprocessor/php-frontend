@@ -776,6 +776,7 @@ if($trace_production == 1) echo "• <span class=\"red-text\">Trace production</
 if($settings_file <> '' AND file_exists($dir.$settings_file) AND $note_convention <> '') echo "• Note convention is <span class=\"red-text\">".strtoupper(note_convention(intval($note_convention)))."</span> as per <span class=\"green-text\">‘".$settings_file."’</span><br />";
 else echo "• Note convention is <span class=\"red-text\">ENGLISH</span> by default<br />";
 if($timebase_file <> '' AND $nature_of_time <> SMOOTH) echo play_ticks_checkbox("grammar",$filename,$url_this_page)."<br />"; // 2026-11-25 No ticks in smooth time
+if($timebase_file <> '' AND $nature_of_time == SMOOTH) $link_produce .= "&smooth_time=1"; // 2026-12-15 produce.php doesn't announce ticks
 if($live_grammar) echo "• <span class=\"red-text\">Live grammar</span> is set by <span class=\"green-text\">‘".$settings_file."’</span><br />";
 if($live_settings) echo "• <span class=\"red-text\">Live settings</span> is set by <span class=\"green-text\">‘".$settings_file."’</span><br />";
 if($sync_change) echo "• <span class=\"red-text\">Synchronised change</span> is set by <span class=\"green-text\">‘".$settings_file."’</span><br />";
@@ -1000,6 +1001,7 @@ if($objects_file <> '') $link_produce .= "&objects=".urlencode($dir.$objects_fil
 if($timebase_file <> '' AND file_exists(timebase_dir($dir).$timebase_file)) {
 	$link_produce .= "&timebase=".urlencode(timebase_dir($dir).$timebase_file); // 2026-11-25 Ticks superposed to the performance
 	if(!play_ticks("grammar",$filename)) $link_produce .= "&mute_ticks=1"; // "Play ticks" unchecked
+	if($nature_of_time == SMOOTH) $link_produce .= "&smooth_time=1";
 	}
 if($interaction_file <> '' AND file_exists($dir.$interaction_file)) $link_produce .= "&interaction=".urlencode($dir.$interaction_file); // 2026-12-04 Interaction file
 if($glossary_file <> '' AND file_exists($dir.$glossary_file)) $link_produce .= "&glossary=".urlencode($dir.$glossary_file); // 2026-12-06 Glossary

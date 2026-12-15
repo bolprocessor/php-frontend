@@ -1773,6 +1773,7 @@ if($timebase_file <> '') {
 	else {
 		$link_options .= "&timebase=".urlencode(timebase_dir($dir).$timebase_file);
 		if(!play_ticks("data",$filename)) $link_options .= "&mute_ticks=1"; // 2026-11-25 "Play ticks" unchecked
+		if(!empty($smooth_time)) $link_options .= "&smooth_time=1"; // 2026-12-15 produce.php doesn't announce ticks
 		}
 	}
 if($glossary_file <> '') { // 2026-12-06 Glossary: definitions of variables, replaced when items are played (produce.php)

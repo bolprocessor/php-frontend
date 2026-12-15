@@ -368,6 +368,12 @@ if($instruction <> "help") {
 		}
 	</script>";
 
+	// 2026-12-15 Ticks are played by default when the project names a time base: say it, and how to silence them
+	if($timebase_path <> '' AND !isset($_GET['mute_ticks']) AND !isset($_GET['smooth_time']) AND in_array($instruction,["produce","play","play-all"]) AND (strpos($command," --rtmidi") !== FALSE OR strpos($command," --midiout") !== FALSE) AND timebase_has_ticks($timebase_path)) {
+		echo "<p>🥁 <b>Ticks of the time base</b> <span class=\"green-text\">‘".basename($timebase_path)."’</span> <b>".($file_format == "midi" ? "are included in the MIDI file" : "are played with the music")."</b><br />";
+		echo "<small>To silence them, uncheck “Play ticks of the time base” on the page of the project</small></p>\n";
+		}
+
 	echo "<p id=\"wait\" style=\"text-align:center; background-color:yellow; color:black;\"><br /><big><b><span class=\"blinking\" style=\"animation-duration:2.4s;\">… Bol Processor console is working …</span></b></big><br />(Don't close this window!)<br /><br />";
 
 	if($instruction == "templates") echo "👉 Creating/updating templates<br /><br />";
