@@ -17,6 +17,7 @@ The header of `launcher/BolProcessor.c` describes each step.
 ## Files
 
 - `launcher/BolProcessor.c`: the launcher (C, MinGW-w64, no dependency).
+- `launcher/open_tabs.h`: the tabs to open again at the start (standard C, can be tested on any system).
 - `launcher/BolProcessor.rc`, `BolProcessor.manifest`: icon, version information, DPI awareness, UTF-8.
 - `launcher/make_ico.py`: makes `BolProcessor.ico` from the icon of `BolProcessor.app`.
 - `conf/httpd.conf.in`, `conf/php.ini.in`: templates written by the launcher at each start (`@ROOT@`, `@PORT@`, `@TIMEZONE@`).
@@ -77,6 +78,14 @@ The launcher finds Edge and Chrome in the `App Paths` of the registry, then in t
 #### Interface
 
 `php/popup_size.js` gives the windows opened by the interface the size they ask for. Edge opened them maximized. It is loaded only in this application (`BOLPROCESSOR_STANDALONE`, set by `conf/httpd.conf.in`).
+
+#### Tabs opened again
+
+`php/open_tabs.js` tells `php/open_tabs.php` when a page opens or closes in a tab. The list is in `tmp\open_tabs.txt`, and the launcher reads it at the next start, then gives the addresses to the browser.
+
+Edge's own session restore is not used: it would open the performance windows again, and play again.
+
+To restore a new page of the interface, add it to `PAGES` in `php/open_tabs.js`. Its address must be enough to display it.
 
 ## Testing without Windows
 

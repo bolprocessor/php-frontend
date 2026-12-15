@@ -30,6 +30,7 @@
      6. Opens the interface in an ordinary window of Microsoft Edge (or Google Chrome) with a profile of its own, so that
         links with target="_blank" open in tabs (2026-12-14: an application window, --app, has no tabs, so every
         grammar or data opened from a folder page got a window of its own).
+        The tabs open at the end of the previous run are opened again (open_tabs.h, www\php\open_tabs.js).
      7. When every window of this browser profile is closed, stops Apache and the programs it started that
         hold ports or audio devices (bp.exe, Csound, scsynth, sclang). Others (e.g. the terminal of the AI agent)
         are left running.
@@ -60,6 +61,7 @@
 #include <wchar.h>
 #include <stdint.h>
 #include <ctype.h>
+#include "open_tabs.h"
 
 #define APP_TITLE        L"Bol Processor"
 #define FIRST_PORT       50000
@@ -345,6 +347,59 @@ static void WritePortFile(int port) {
 	if(f) { fprintf(f, "%d\n", port); fclose(f); }
 }
 
+/* ---------- tabs of the previous run ---------- */
+
+static char TabUrls[TABS_MAX][TABS_URL];
+static int TabCount = 0;
+
+static double NowMs(void) {   /* ms since 1970, as microtime() of PHP */
+	FILETIME t;
+	GetSystemTimeAsFileTime(&t);
+	ULARGE_INTEGER u;
+	u.LowPart = t.dwLowDateTime;
+	u.HighPart = t.dwHighDateTime;
+	return (double) (u.QuadPart / 10000ULL) - 11644473600000.;
+}
+
+/* 1 if the file or folder named by the address (relative to www) exists: a page asks to create a missing file */
+static int TabFileExists(const char *url) {
+	const char *p = strchr(url, '=');
+	if(p == NULL) return 1;   /* home page */
+	char name[TABS_URL];
+	int n = 0;
+	for(p++; *p; p++) {
+		int c;
+		if(*p == '%' && sscanf(p + 1, "%2x", (unsigned int*) &c) == 1 && p[1] && p[2]) { name[n++] = (char) c; p += 2; }
+		else name[n++] = *p;
+	}
+	name[n] = 0;
+	wchar_t wide[TABS_URL], path[MAX_PATH + TABS_URL];
+	if(MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, name, -1, wide, TABS_URL) == 0) return 0;
+	_snwprintf(path, MAX_PATH + TABS_URL, L"%ls\\www\\%ls", Root, wide);
+	path[MAX_PATH + TABS_URL - 1] = 0;
+	for(wchar_t *c = path; *c; c++) if(*c == L'/') *c = L'\\';
+	return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+}
+
+/* Reads the list of the previous run, then starts a new one (open_tabs.php writes only if the file exists) */
+static void ReadOpenTabs(void) {
+	wchar_t path[MAX_PATH];
+	PathOf(path, L"tmp\\open_tabs.txt");
+	char *text = ReadWhole(path, NULL);
+	TabCount = TabsToOpen(text, TabUrls, TABS_MAX, TabFileExists);
+	free(text);
+	FILE *f = _wfopen(path, L"wb");
+	if(f) fclose(f);
+	LogLine("%d tab(s) to open again", TabCount);
+}
+
+static void WriteTabsEnd(double date) {
+	wchar_t path[MAX_PATH];
+	PathOf(path, L"tmp\\open_tabs.txt");
+	FILE *f = _wfopen(path, L"ab");
+	if(f) { fprintf(f, "E %.0f\n", date); fclose(f); }
+}
+
 /* ---------- browser ---------- */
 
 static int RegistryAppPath(HKEY hive, const wchar_t *exe, wchar_t *out) {
@@ -424,15 +479,24 @@ static void WindowGeometry(wchar_t *out, size_t size) {
 	out[size - 1] = 0;
 }
 
-static void BrowserCommand(wchar_t *command, const wchar_t *browser, int port, int first_time) {
+static void BrowserCommand(wchar_t *command, const wchar_t *browser, int port, int first_time, int restore) {
 	wchar_t profile[MAX_PATH], geometry[96] = L"";
 	PathOf(profile, L"profile");
 	if(first_time) WindowGeometry(geometry, 96);
 	_snwprintf(command, BIG,
 		L"\"%ls\" --user-data-dir=\"%ls\" --new-window"
 		L" --no-first-run --no-default-browser-check --disable-sync --hide-crash-restore-bubble%ls"
-		L" http://127.0.0.1:%d" START_PAGE,
-		browser, profile, geometry, port);
+		, browser, profile, geometry);
+	command[BIG - 1] = 0;
+	/* The tabs of the previous run, otherwise the home page (always for one more window) */
+	size_t length = wcslen(command);
+	int count = restore ? TabCount : 0, added = 0;
+	for(int i = 0; i < count && length + TABS_URL + 64 < BIG; i++) {
+		_snwprintf(command + length, BIG - length, L" http://127.0.0.1:%d%hs", port, TabUrls[i]);
+		length += wcslen(command + length);
+		added++;
+	}
+	if(added == 0) _snwprintf(command + length, BIG - length, L" http://127.0.0.1:%d" START_PAGE, port);
 	command[BIG - 1] = 0;
 }
 
@@ -477,7 +541,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
 			return 0;
 		}
 		if(have_browser) {
-			BrowserCommand(command, browser, port, 0);
+			BrowserCommand(command, browser, port, 0, 0);
 			STARTUPINFOW si; PROCESS_INFORMATION pi;
 			memset(&si, 0, sizeof(si)); si.cb = sizeof(si);
 			if(CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
@@ -626,7 +690,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
 		PathOf(profile, L"profile");
 		int first_time;
 		PrepareProfile(profile, &first_time);
-		BrowserCommand(command, browser, port, first_time);
+		ReadOpenTabs();
+		BrowserCommand(command, browser, port, first_time, 1);
 		LogLine("Browser: %ls", browser);
 		LogLine("Command: %ls", command);
 		HANDLE browser_job = CreateJobObjectW(NULL, NULL);
@@ -651,6 +716,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
 					break;
 				}
 			}
+			WriteTabsEnd(NowMs());
 			CloseHandle(pi.hProcess);
 			if(GetTickCount() - started < HANDOFF_MS) handed_off = 1; /* e.g. a browser of this profile was still running */
 		}

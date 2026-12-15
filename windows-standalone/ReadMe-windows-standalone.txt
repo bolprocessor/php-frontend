@@ -7,6 +7,7 @@ No MAMP or XAMPP is needed: the application contains its own web server (Apache)
 The interface opens in a window of Microsoft Edge (or Google Chrome if Edge is missing) with a profile
 of its own. Close all the windows of the Bol Processor to stop it. Starting BolProcessor.exe again while
 it runs opens one more window.
+The tabs open when you quit are opened again the next time.
 
 Folders:
   www\       the Bol Processor: interface, console (bp.exe), your projects (www\ctests...)
