@@ -5010,8 +5010,8 @@ function check_csound($inside_form = FALSE) {
     global $csound_path,$csound_name, $csound_resources, $path, $url_this_page, $file_format,$programFiles;
 	$own_form = FALSE;
 	// "csound_version.txt" exists only if a suitable version of Csound is responding. Other pages check it.
+	// 2026-12-15 It is no longer deleted during the check: another page loading at the same time would not find it - by Claude
 	$this_file = "csound_version.txt";
-	@unlink($this_file);
 	$info = csound_probe($csound_path);
 	if($info === FALSE OR !csound_version_ok($info)) {
 		// Missing or too old: look for a suitable version elsewhere, e.g. Csound 7 installed next to Csound 6
@@ -5027,6 +5027,7 @@ function check_csound($inside_form = FALSE) {
 			}
 		}
 	if($info === FALSE OR !csound_version_ok($info)) {
+		@unlink($this_file);
 		echo "&nbsp;&nbsp;&nbsp;<small><span class=\"red-text\">".$csound_path.SLASH.$csound_name."</span></small>";
 		if(!$inside_form) {
 			echo "<form method=\"post\" action=\"".$url_this_page."\" enctype=\"multipart/form-data\">";
@@ -5055,7 +5056,7 @@ function check_csound($inside_form = FALSE) {
 		$result = FALSE;
 		}
 	else {
-		@file_put_contents($this_file,$info['content']);
+		if(@file_get_contents($this_file) !== $info['content']) @file_put_contents($this_file,$info['content']);
 		$version = ($info['version'] <> '') ? "(".$info['version'].")&nbsp;" : '';
 		echo "<p class=\"thinborder\" style=\"font-size:small; vertical-align:middle; background-color:azure; color:black; padding:4px 4px 8px 4px; border-radius:6px;\"><img src=\"pict/logo_csound.png\" width=\"60px;\" style=\"vertical-align:middle;\" />".$version."is responding<br />";
 		$latest = csound_latest_release();
@@ -5087,14 +5088,18 @@ function csound_probe($dir) {
 	// 'version' (e.g. "7.0", or '' if not found), 'date' (build date, Unix time, or 0) and 'content' (full output)
 	global $csound_name;
 	if($dir == '' OR !file_exists($dir.SLASH.$csound_name)) return FALSE;
-	$probe_file = "csound_probe.txt";
-	@unlink($probe_file);
+	// 2026-12-15 The output goes to a file of this page only. With a single "csound_probe.txt", pages loading at the same time
+	// (tabs reopened by the standalone application) deleted each other's file, and Csound was "not responding" - by Claude
 	csound_environment($dir);
-	send_to_console("\"".$dir.SLASH.$csound_name."\" --version 2>".$probe_file);
-	$content = @file_get_contents($probe_file);
-	@unlink($probe_file);
-	if($content === FALSE OR trim($content) == '') return FALSE;
-	return csound_parse_version($content);
+	for($try = 0; $try < 2; $try++) { // Try again once, since the computer may be busy loading many pages
+		if($try > 0) usleep(300000);
+		$probe_file = "csound_probe_".str_replace('.','',uniqid((string) mt_rand(),TRUE)).".txt";
+		send_to_console("\"".$dir.SLASH.$csound_name."\" --version 2>".$probe_file);
+		$content = @file_get_contents($probe_file);
+		@unlink($probe_file);
+		if($content !== FALSE AND trim($content) <> '') return csound_parse_version($content);
+		}
+	return FALSE;
 	}
 
 function csound_parse_version($content) {
