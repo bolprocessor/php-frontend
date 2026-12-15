@@ -19,7 +19,7 @@ The header of `launcher/BolProcessor.c` describes each step.
 - `launcher/BolProcessor.c`: the launcher (C, MinGW-w64, no dependency).
 - `launcher/open_tabs.h`: the tabs to open again at the start (standard C, can be tested on any system).
 - `launcher/BolProcessor.rc`, `BolProcessor.manifest`: icon, version information, DPI awareness, UTF-8.
-- `launcher/make_ico.py`: makes `BolProcessor.ico` from the icon of `BolProcessor.app`.
+- `launcher/make_ico.py`: makes `BolProcessor.ico` from the logo `php/pict/BP3-logo.png`.
 - `conf/httpd.conf.in`, `conf/php.ini.in`: templates written by the launcher at each start (`@ROOT@`, `@PORT@`, `@TIMEZONE@`).
 - `ReadMe-windows-standalone.txt`: copied to the package as `ReadMe.txt`, for users.
 - `build-standalone.sh`: builds the package.

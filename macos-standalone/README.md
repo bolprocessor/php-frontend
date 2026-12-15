@@ -26,7 +26,7 @@ Nothing is written in `BolProcessor.app`: its signature stays valid, and an upda
 - `launcher/Browser.swift`: windows, tabs, dialogs, downloads.
 - `launcher/OpenTabs.swift`: the tabs opened again at the next start.
 - `launcher/TestHook.swift`: commands for tests, only compiled with `TEST=1`.
-- `launcher/Info.plist.in`, `BolProcessor.icns`, `php.entitlements`.
+- `launcher/Info.plist.in`, `BolProcessor.icns`, `php.entitlements`. `BolProcessor.icns` is made by `make_icns.swift` from the logo `php/pict/BP3-logo.png`, only when the logo changes.
 - `conf/*.in`: templates of the configuration, written in `tmp/` at each start.
 - `build-apache.sh`: compiles Apache.
 - `bundle_php.py`: copies PHP-FPM and the libraries it needs.

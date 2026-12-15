@@ -35,15 +35,8 @@ sha256() { shasum -a 256 "$1" 2>/dev/null | cut -d' ' -f1 || sha256sum "$1" | cu
 
 # ---------- the launcher ----------
 echo "== Icon"
-ICONSET="$HERE/launcher/build/icon.iconset"
 rm -rf "$HERE/launcher/build"; mkdir -p "$HERE/launcher/build"
-ICNS="$ROOT/BolProcessor.app/Contents/Resources/icon.icns"
-if command -v iconutil >/dev/null && [ -f "$ICNS" ]; then
-    iconutil -c iconset -o "$ICONSET" "$ICNS"
-    SOURCE_PNG="$(ls -S "$ICONSET"/*.png | head -1)"     # the largest image
-else
-    SOURCE_PNG="$ROOT/BolProcessor.app/Contents/Resources/www/app-icon.png"
-fi
+SOURCE_PNG="$ROOT/php/pict/BP3-logo.png"           # 2026-12-15 Logo of the Bol Processor (it was the elephant of PHP Desktop)
 python3 "$HERE/launcher/make_ico.py" "$SOURCE_PNG" "$HERE/launcher/BolProcessor.ico"
 
 echo "== BolProcessor.exe"
