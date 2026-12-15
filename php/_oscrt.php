@@ -627,8 +627,7 @@ function oscrt_robot_start($python_file,&$message) {
 			if(is_file($windowed)) $exe = $windowed;
 			}
 		$arguments = ($python['arguments'] <> '' ? $python['arguments']." " : '')."\"".$script."\" --port ".$d['port'];
-		$command = "powershell -NoProfile -Command \"(Start-Process -FilePath '".$exe."' -ArgumentList '".str_replace("'","''",$arguments)."' -WorkingDirectory '".$dir."' -RedirectStandardOutput '".$log."' -RedirectStandardError '".$log.".err' -PassThru).Id\"";
-		exec($command,$output);
+		$output = array(windows_start_program($exe,$arguments,$dir,$log,FALSE)); // 2026-12-15 Not exec(), which waited until the robot was closed
 		}
 	else {
 		$environment = '';

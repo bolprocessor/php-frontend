@@ -316,6 +316,22 @@ function scrt_log_tail($lines = 12) {
 	return implode("\n",array_slice($table,-$lines));
 	}
 
+function windows_start_program($program,$arguments,$dir,$log,$hidden) {
+	// 2026-12-15 Windows: starts a program that keeps running, its output going to $log and $log.err, and returns its process number (0 if it failed).
+	// The number is read from a file, never from the output of PowerShell with exec(): the program inherits that output and keeps it open,
+	// so exec() waited until the program ended (the first performance in real-time SuperCollider was stuck, the next ones finding the server running).
+	// pclose() only waits for PowerShell, as in csoundrt_start().
+	$pid_file = $log.".pid";
+	@unlink($pid_file);
+	$q = function($text) { return "'".str_replace(array("'",'"'),array("''",'\\"'),$text)."'"; }; // \" keeps the quotes of a path containing spaces
+	$command = "powershell -NoProfile -Command \"(Start-Process -FilePath ".$q($program)." -ArgumentList ".$q($arguments)." -WorkingDirectory ".$q($dir)
+		." -RedirectStandardOutput ".$q($log)." -RedirectStandardError ".$q($log.".err").($hidden ? " -WindowStyle Hidden" : '')." -PassThru).Id\"";
+	$process = @popen($command." > \"".$pid_file."\" 2>NUL","r");
+	if($process === FALSE) return 0;
+	pclose($process);
+	return intval(trim((string)@file_get_contents($pid_file)));
+	}
+
 function scrt_start(&$message,$sc_file = '') {
 	// Make sure that a server is running and has the SynthDefs. $message tells what was done: "running", "started", or why it failed.
 	$port = SC_RT_PORT;
@@ -342,10 +358,8 @@ function scrt_start(&$message,$sc_file = '') {
 		$pid = 0;
 		scrt_trace("No server: starting ".$programs['scsynth']);
 		if(stripos(PHP_OS,"WIN") === 0) {
-			$command = "powershell -NoProfile -Command \"(Start-Process -FilePath '".$programs['scsynth']."' -ArgumentList '".$arguments."' -WorkingDirectory '".dirname($programs['scsynth'])."' -RedirectStandardOutput '".$files['log']."' -RedirectStandardError '".$files['log'].".err' -WindowStyle Hidden -PassThru).Id\"";
-			$output = array();
-			exec($command,$output);
-			$pid = intval(trim(implode('',$output)));
+			$pid = windows_start_program($programs['scsynth'],$arguments,dirname($programs['scsynth']),$files['log'],TRUE);
+			scrt_trace("scsynth started, pid ".$pid);
 			}
 		else {
 			$output = array();
