@@ -1,0 +1,21 @@
+; PHP-FPM of the Bol Processor standalone application on MacOS (BolProcessor.app)
+; Template: BolProcessor.app writes tmp/php-fpm.conf from this file at each start.
+
+[global]
+pid = "@ROOT@/logs/php-fpm.pid"
+error_log = "@ROOT@/logs/php-fpm.log"
+daemonize = no
+log_level = notice
+
+[www]
+listen = "@SOCKET@"
+listen.mode = 0600
+; A page running the console keeps a process until the console ends, while other pages poll it
+pm = ondemand
+pm.max_children = 40
+pm.process_idle_timeout = 60s
+request_terminate_timeout = 0
+; PATH, HOME, TMPDIR... of the application
+clear_env = no
+catch_workers_output = no
+security.limit_extensions = .php

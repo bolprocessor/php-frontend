@@ -1,0 +1,69 @@
+# Apache of the Bol Processor standalone application on MacOS (BolProcessor.app)
+# Template: BolProcessor.app writes tmp/httpd.conf from this file at each start, replacing
+# @ROOT@ (folder of the application, holding www), @PORT@, @RUNTIME@ (Contents/Resources/runtime) and @SOCKET@ (of PHP).
+# Change this file (in macos-standalone/conf), not httpd.conf.
+# The server is the Apache of the application, run as the user.
+
+Define BPROOT "@ROOT@"
+ServerRoot "${BPROOT}"
+
+# Only this computer can reach the server
+Listen 127.0.0.1:@PORT@
+ServerName 127.0.0.1:@PORT@
+
+# The modules are inside the program (build-apache.sh)
+
+# One process with many threads: the pages poll the console while it runs
+StartServers 1
+ServerLimit 1
+ThreadsPerChild 64
+MaxRequestWorkers 64
+MinSpareThreads 8
+MaxSpareThreads 64
+MaxConnectionsPerChild 0
+EnableSendfile Off
+EnableMMAP Off
+Timeout 3600
+KeepAlive On
+KeepAliveTimeout 5
+LimitRequestBody 0
+HostnameLookups Off
+ServerTokens Prod
+
+# PHP-FPM of the application. flushpackets: the pages show the progress of the console as PHP sends it.
+ProxyTimeout 3600
+<Proxy "fcgi://bp-php/" timeout=3600 flushpackets=on>
+</Proxy>
+<FilesMatch "\.php$">
+    <If "-f %{REQUEST_FILENAME}">
+        SetHandler "proxy:unix:@SOCKET@|fcgi://bp-php/"
+    </If>
+</FilesMatch>
+
+DefaultRuntimeDir "${BPROOT}/tmp"
+Mutex "file:${BPROOT}/tmp" default
+PidFile "${BPROOT}/logs/httpd.pid"
+ErrorLog "${BPROOT}/logs/apache_error.log"
+LogLevel warn
+# No access log: the pages ask the server several times a second while the console runs
+
+TypesConfig "@RUNTIME@/httpd/mime.types"
+AddType application/xml .musicxml
+AddType audio/midi .mid .midi
+AddType text/javascript .mjs
+AddType application/wasm .wasm
+
+DocumentRoot "${BPROOT}/www"
+<Directory />
+    AllowOverride None
+    Require all denied
+</Directory>
+<Directory "${BPROOT}/www">
+    Options Indexes FollowSymLinks
+    AllowOverride None
+    Require local
+</Directory>
+DirectoryIndex index.php index.html
+
+# Pages may tell this installation from MAMP or XAMPP
+SetEnv BOLPROCESSOR_STANDALONE "macos"

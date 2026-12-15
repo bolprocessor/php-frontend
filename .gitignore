@@ -23,3 +23,7 @@ my_output
 windows-standalone/downloads/
 windows-standalone/dist/
 windows-standalone/launcher/build/
+
+# MacOS standalone application: downloads and build output of build-standalone.sh
+macos-standalone/downloads/
+macos-standalone/dist/
