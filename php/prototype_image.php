@@ -440,7 +440,7 @@ if(isset($event_midi[0])) {
 	}
 
 imagepng($im);
-imagedestroy($im);
+unset($im); // 2026-12-15 imagedestroy() is deprecated in PHP 8.5 (no effect since PHP 8.0)
 
 // ------- functions ---------
 

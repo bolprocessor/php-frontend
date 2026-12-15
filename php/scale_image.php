@@ -334,7 +334,7 @@ imagepng($im);
 $clean_name_of_file = str_replace("#","_",$filename);
 $clean_name_of_file = str_replace("/","_",$clean_name_of_file);
 imagepng($im,$dir_scale_images.$clean_name_of_file.".png");
-imagedestroy($im);
+unset($im); // 2026-12-15 imagedestroy() is deprecated in PHP 8.5 (no effect since PHP 8.0)
 
 // ======================= FUNCTIONS =======================
 

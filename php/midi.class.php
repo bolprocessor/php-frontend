@@ -472,7 +472,7 @@ function importXml($xmlStr){
 	xml_set_character_data_handler($this->xml_parser,"_chData");
 	if (!xml_parse($this->xml_parser, $xmlStr, TRUE))
 		die(sprintf("XML error: %s at line %d", xml_error_string(xml_get_error_code($this->xml_parser)),xml_get_current_line_number($this->xml_parser)));
-	xml_parser_free($this->xml_parser);
+	unset($this->xml_parser); // 2026-12-15 xml_parser_free() is deprecated in PHP 8.5 (no effect since PHP 8.0)
 }
 
 
@@ -877,7 +877,7 @@ function _getMsgStr($line){
 			return "\xFF\x58\x04$z$t$mc$c";
 			break;
 		case 'KeySig': // 0x59
-			$vz = chr($msg[2]);
+			$vz = chr(((int) $msg[2]) & 255); // negative for flats
 			$g = chr(($msg[3]=='major')?0:1);
 			return "\xFF\x59\x02$vz$g";
 			break;
@@ -1347,7 +1347,7 @@ function _hex2bin($hex_str) {
 function _getBytes($n,$len){
 	$str='';
 	for ($i=$len-1;$i>=0;$i--){
-		$str.=chr(floor($n/pow(256,$i)));
+		$str.=chr(((int) floor($n/pow(256,$i))) & 255); // 2026-12-15 PHP 8.5 reports values above 255
 	}
 	return $str;
 }
