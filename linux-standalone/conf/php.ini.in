@@ -1,0 +1,55 @@
+; PHP of the Bol Processor standalone application on Linux
+; Template: the launcher writes tmp/php.ini from this file at each start,
+; replacing @ROOT@ (folder of the application, holding www) and @TIMEZONE@ (time zone of the computer),
+; then adds the extensions that the distribution installed without enabling them.
+; Change this file (in linux-standalone/conf), not php.ini.
+
+[PHP]
+engine = On
+short_open_tag = Off
+precision = 14
+serialize_precision = -1
+output_buffering = 4096
+implicit_flush = Off
+default_charset = "UTF-8"
+allow_url_fopen = On
+open_basedir =
+disable_functions =
+
+max_execution_time = 0
+max_input_time = 600
+memory_limit = 1024M
+max_input_vars = 10000
+
+error_reporting = E_ALL & ~E_DEPRECATED
+display_errors = On
+display_startup_errors = On
+log_errors = On
+error_log = "@ROOT@/logs/php_errors.log"
+
+file_uploads = On
+upload_tmp_dir = "@ROOT@/tmp"
+upload_max_filesize = 2048M
+post_max_size = 2048M
+max_file_uploads = 100
+
+[Date]
+date.timezone = "@TIMEZONE@"
+
+[Session]
+session.save_handler = files
+session.save_path = "@ROOT@/tmp"
+session.use_strict_mode = 0
+session.use_cookies = 1
+session.cookie_httponly = 1
+session.gc_probability = 1
+session.gc_divisor = 100
+session.gc_maxlifetime = 86400
+
+[opcache]
+; The interface writes PHP files (e.g. _settings.php) and reads them back at once
+opcache.enable = 1
+opcache.validate_timestamps = 1
+opcache.revalidate_freq = 0
+
+[Extensions]

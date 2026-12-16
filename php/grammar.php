@@ -1131,7 +1131,7 @@ function save($this_file,$filename,$top_header,$save_content) {
 			}
 		else {
 			echo "<div style=\"background-color:white; color:black; padding: 6px; border-radius: 6px;\"><p>👉 <span class=\"red-text\"><b>WARNING</b>: This file has been imported and cannot be modified.</span></p>";
-			if(linux_system()) echo "<p><b>Linux user:</b> Open your terminal and type: <span class=\"green-text\">sudo /opt/lampp/htdocs/bolprocessor/change_permissions.sh</span><br />(Your password will be required...)</p>";
+			if(linux_system()) echo "<p><b>Linux user:</b> Open your terminal and type: <span class=\"green-text\">".linux_permissions_command()."</span><br />(Your password will be required...)</p>";
 			if(mac_system()) echo "<p><b>Mac user:</b> In the finder, set to read-write the whole content of the current data folder</p>";
 			echo "</div>";
 			if(file_exists($backup_file)) copy($backup_file,$this_file);

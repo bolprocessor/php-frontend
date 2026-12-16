@@ -1,9 +1,9 @@
-// 2026-12-15 Standalone application on Windows (BolProcessor.exe): the tabs open when the application is quit are opened
+// 2026-12-15 Standalone application on Windows (BolProcessor.exe) and, since 2026-12-16, on Linux (linux-standalone/): the tabs open when the application is quit are opened
 // again at the next start, as web browsers do. Edge's own session restore is not used: it would also open the performance
 // windows again (produce.php would play again), and pages displayed after a form (e.g. SAVE) would ask to send it again.
 // Each page of the list below, when it is in a tab, tells open_tabs.php when it opens and when it closes;
 // BolProcessor.exe reads the result at the next start (windows-standalone/launcher/open_tabs.h).
-// Loaded by _header.php only when BOLPROCESSOR_STANDALONE is set.
+// Loaded by _header.php only when BOLPROCESSOR_STANDALONE is "windows" or "linux" (the application for MacOS does it itself).
 (function () {
     // Pages whose address is enough to display them again, with the only parameter kept
     var PAGES = { index: "path", grammar: "file", data: "file", tonality: "file", csound: "file", supercollider: "file",

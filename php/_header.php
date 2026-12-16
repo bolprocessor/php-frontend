@@ -152,7 +152,7 @@ echo "</script>";
 
 echo "<script src=\"darkmode.js\"></script>"; 
 if(($_SERVER["BOLPROCESSOR_STANDALONE"] ?? "") === "windows") echo "<script src=\"popup_size.js?v=".@filemtime("popup_size.js")."\"></script>"; // 2026-12-14 Windows opened maximized in BolProcessor.exe (date in the address: the browser kept an older copy)
-if(($_SERVER["BOLPROCESSOR_STANDALONE"] ?? "") === "windows") echo "<script src=\"open_tabs.js?v=".@filemtime("open_tabs.js")."\"></script>"; // 2026-12-15 Tabs opened again at the next start of BolProcessor.exe
+if(in_array($_SERVER["BOLPROCESSOR_STANDALONE"] ?? "",array("windows","linux"))) echo "<script src=\"open_tabs.js?v=".@filemtime("open_tabs.js")."\"></script>"; // 2026-12-15 Tabs opened again at the next start of BolProcessor.exe
 
 
 echo "</head>";

@@ -1,0 +1,100 @@
+# Apache of the Bol Processor standalone application on Linux
+# Template: the launcher writes tmp/httpd.conf from this file at each start, replacing
+# @ROOT@ (folder of the application, holding www), @PORT@, @MODULES@ (modules of the distribution), @MIMETYPES@ and @SOCKET@ (of PHP).
+# A LoadModule line whose file doesn't exist is left out: distributions don't build the same modules inside the program.
+# Change this file (in linux-standalone/conf), not httpd.conf.
+# The server is the Apache of the distribution, run as the user. Its own configuration (/etc) is not read.
+
+Define BPROOT "@ROOT@"
+ServerRoot "${BPROOT}"
+
+LoadModule mpm_event_module "@MODULES@/mod_mpm_event.so"
+LoadModule unixd_module "@MODULES@/mod_unixd.so"
+LoadModule log_config_module "@MODULES@/mod_log_config.so"
+LoadModule authz_core_module "@MODULES@/mod_authz_core.so"
+LoadModule authz_host_module "@MODULES@/mod_authz_host.so"
+LoadModule env_module "@MODULES@/mod_env.so"
+LoadModule mime_module "@MODULES@/mod_mime.so"
+LoadModule dir_module "@MODULES@/mod_dir.so"
+LoadModule autoindex_module "@MODULES@/mod_autoindex.so"
+LoadModule proxy_module "@MODULES@/mod_proxy.so"
+LoadModule proxy_fcgi_module "@MODULES@/mod_proxy_fcgi.so"
+
+# Only this computer can reach the server
+Listen 127.0.0.1:@PORT@
+ServerName 127.0.0.1:@PORT@
+
+# One process with many threads: the pages poll the console while it runs
+<IfModule !mpm_prefork_module>
+    StartServers 1
+    ServerLimit 1
+    ThreadsPerChild 64
+    MaxRequestWorkers 64
+    MinSpareThreads 8
+    MaxSpareThreads 64
+</IfModule>
+<IfModule mpm_prefork_module>
+    StartServers 8
+    MaxRequestWorkers 64
+</IfModule>
+MaxConnectionsPerChild 0
+EnableSendfile Off
+EnableMMAP Off
+Timeout 3600
+KeepAlive On
+KeepAliveTimeout 5
+LimitRequestBody 0
+HostnameLookups Off
+ServerTokens Prod
+
+# php-cgi, started by the launcher. flushpackets: the pages show the progress of the console as PHP sends it.
+ProxyTimeout 3600
+<Proxy "fcgi://bp-php/">
+    ProxySet timeout=3600 flushpackets=on
+</Proxy>
+# GENERIC: otherwise the path of the page starts with "proxy:fcgi://", which only PHP-FPM understands
+ProxyFCGIBackendType GENERIC
+<FilesMatch "\.php$">
+    <If "-f %{REQUEST_FILENAME}">
+        SetHandler "proxy:unix:@SOCKET@|fcgi://bp-php/"
+    </If>
+</FilesMatch>
+
+DefaultRuntimeDir "${BPROOT}/tmp"
+Mutex "file:${BPROOT}/tmp" default
+PidFile "${BPROOT}/logs/httpd.pid"
+ErrorLog "${BPROOT}/logs/apache_error.log"
+LogLevel warn
+# No access log: the pages ask the server several times a second while the console runs
+
+TypesConfig "@MIMETYPES@"
+AddDefaultCharset Off
+AddType text/html .html .htm
+AddType text/css .css
+AddType text/javascript .js .mjs
+AddType image/png .png
+AddType image/jpeg .jpg .jpeg
+AddType image/gif .gif
+AddType image/svg+xml .svg
+AddType image/x-icon .ico
+AddType application/wasm .wasm
+AddType application/xml .musicxml .xml
+AddType audio/midi .mid .midi
+AddType audio/x-wav .wav
+AddType audio/x-aiff .aif .aiff
+AddType audio/mpeg .mp3
+
+DocumentRoot "${BPROOT}/www"
+<Directory />
+    AllowOverride None
+    Require all denied
+</Directory>
+<Directory "${BPROOT}/www">
+    Options Indexes FollowSymLinks
+    AllowOverride None
+    Require local
+</Directory>
+DirectoryIndex index.php index.html
+
+# Pages may tell this installation from XAMPP
+SetEnv BOLPROCESSOR_STANDALONE "linux"

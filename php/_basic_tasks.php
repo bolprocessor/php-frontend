@@ -4279,6 +4279,17 @@ function linux_system() {
 	return FALSE;
 	}
 
+function linux_standalone() {
+	// 2026-12-16 TRUE in the standalone application for Linux (linux-standalone/): the web server runs as the user, in the session of the desktop, without XAMPP - by Claude
+	return (($_SERVER["BOLPROCESSOR_STANDALONE"] ?? '') === "linux");
+	}
+
+function linux_permissions_command() {
+	// 2026-12-16 Command giving back to the interface the files it can't change
+	if(linux_standalone()) return "sudo chown -R \"\$USER\" ".htmlspecialchars(escapeshellarg(dirname(__DIR__)));
+	return "sudo /opt/lampp/htdocs/bolprocessor/change_permissions.sh";
+	}
+
 function mac_system() {
 	$os_platform = getOS();
 	if(is_integer(strpos($os_platform,"Mac OS"))) return TRUE;
@@ -8579,7 +8590,7 @@ function scrt_panel($sc_file,$csound_file = '') {
 		else echo "Install it from <a class=\"linkdotted\" target=\"_blank\" href=\"https://supercollider.github.io/\">supercollider.github.io</a><br />";
 		}
 	// 2026-12-13 Linux: the server should be booted by the user (see scrt_linux_boot_advice_html())
-	if(PHP_OS_FAMILY == "Linux" AND !$scrt_answers) echo "<small>👉 ".scrt_linux_boot_advice_html()."</small><br />";
+	if(PHP_OS_FAMILY == "Linux" AND !linux_standalone() AND !$scrt_answers) echo "<small>👉 ".scrt_linux_boot_advice_html()."</small><br />";
 	echo "<span id=\"scrt_status\">";
 	if(scrt_running()) echo scrt_owned() ? "The SuperCollider server started by the Bol Processor is running." : "A SuperCollider server is running (started by SuperCollider): it will play.";
 	else echo "The SuperCollider server will be started when you play.";
@@ -8720,7 +8731,7 @@ function save($this_file,$filename,$top_header,$save_content) {
 			}
 		else {
 			$the_warning .= "<div style=\"background-color:white; color:black; padding-bottom:6px; padding-right:6px; padding-left:1em; border-radius:12px; width:50%; word-wrap: break-word; border: 2px solid red;\"><p>⚠️ <span class=\"red-text\"><b>PROBLEM:</b> This file <span class=\"red-text\">“".$filename."”</span> has been imported and cannot be modified.</span></p>";
-			if(linux_system()) $the_warning .= "<p><b>Linux user:</b> Open your terminal and type: <span class=\"red-text\">sudo /opt/lampp/htdocs/bolprocessor/change_permissions.sh</span><br />(Your password will be required...)</p>";
+			if(linux_system()) $the_warning .= "<p><b>Linux user:</b> Open your terminal and type: <span class=\"red-text\">".linux_permissions_command()."</span><br />(Your password will be required...)</p>";
 			if(mac_system()) $the_warning .= "<p><b>Mac user:</b> In the <i>Finder info</i>, set to read-write permission the whole content of your <span class=\"red-text\">“".$current_directory."”</span> data folder</p>";
 			if(windows_system()) $the_warning .= "<p><b>Windows user:</b> I can't explain this issue.</p>";
 		// if(file_exists($backup_file)) $the_warning .= "<p>👉 Another solution is to work with the backup <span class=\"red-text\">“".$filename."_bak”</span> which has now been created. Click the <b>Workspace button</b> at the top of this page to access it.</p>";

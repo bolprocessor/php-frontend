@@ -65,6 +65,8 @@ function scrt_linux_install_html() {
 function scrt_linux_boot_advice_html() {
 	// 2026-12-13 Linux: scsynth plays through JACK (provided by PipeWire on recent systems), which runs in the session of the desktop user.
 	// Started by the web server (user 'daemon' with XAMPP), it probably can't reach it. A server booted by the user in the SuperCollider IDE is used instead.
+	// 2026-12-16 In the standalone application (no XAMPP), the web server runs in the session of the user: this is only advised when scsynth failed.
+	if(linux_standalone()) return "If this happens again, start the SuperCollider server yourself before playing: open the SuperCollider IDE and run <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span>. The Bol Processor will use it.";
 	return "On Linux, start the SuperCollider server yourself before playing: open the SuperCollider IDE and run <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span> (the recordings of the instruments need these buffers). The Bol Processor will use it. A server started by the web server may have no access to the sound of your session.";
 	}
 
@@ -223,7 +225,7 @@ function check_supercollider() {
 	if(!$installed AND !$server) {
 		if($sc_folder OR (isset($file_format) AND $file_format == "scrt")) {
 			echo "<p>".$logo."<b>SuperCollider</b> is not installed<br /><span class=\"red-text\">➡</span>&nbsp;";
-			if(PHP_OS_FAMILY == "Linux") echo "<small>".scrt_linux_install_html()."<br />".scrt_linux_boot_advice_html()."</small>";
+			if(PHP_OS_FAMILY == "Linux") echo "<small>".scrt_linux_install_html().(linux_standalone() ? '' : "<br />".scrt_linux_boot_advice_html())."</small>";
 			else echo "<a target=\"_blank\" class=\"linkdotted\" href=\"https://supercollider.github.io/downloads\">Follow this link</a> to install it";
 			echo "</p>";
 			}
