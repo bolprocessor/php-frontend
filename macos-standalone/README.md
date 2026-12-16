@@ -49,11 +49,23 @@ It makes `dist/BolProcessor-macos.zip`, to be uploaded to https://bolprocessor.o
 
 By default the application has no certificate ("ad hoc" signature). This is enough with the installer, whose downloads are not in quarantine.
 
-To distribute the zip directly, sign it with the certificate, then notarize it:
+With a certificate, the application can also be distributed directly, and MacOS recognises it from one version to the next when it applies the permissions given by the user.
+
+Save the credentials of the notarization in the keychain, once (the command asks for the Apple ID, an app-specific password and the team ID):
 
 ```sh
-SIGN_IDENTITY="Developer ID Application" ./build-standalone.sh
+xcrun notarytool store-credentials bolprocessor
 ```
+
+Then build, sign, notarize and staple the application:
+
+```sh
+SIGN_IDENTITY="Developer ID Application" NOTARY_PROFILE=bolprocessor ./build-standalone.sh
+```
+
+The zip is made again after stapling. If Apple refuses it, the zip is deleted and the script stops. Without `NOTARY_PROFILE`, the application is only signed.
+
+A certificate turns on the *hardened runtime*, which blocks some actions unless they are declared as entitlements: `launcher/launcher.entitlements` (audio input, AppleScript) and `launcher/php.entitlements` (code compiled in memory). After a change, test real-time MIDI, Csound, SuperCollider, a robot, the AI agent's terminal and `www` on an external disk with the signed application.
 
 ## Maintenance
 
