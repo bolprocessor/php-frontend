@@ -67,7 +67,9 @@ The PHP of Homebrew is compiled for recent versions of MacOS only. To support ol
 PHP_FPM=/path/to/php-fpm ./build-standalone.sh
 ```
 
-It needs the extensions curl, fileinfo, gd, mbstring, openssl, posix, session and zip, built in. An Intel version of the launcher and of the `bp` console is also needed.
+It needs the extensions curl, fileinfo, gd, mbstring, openssl, posix, session and zip, built in. For Intel processors, the launcher, Apache and the `bp` console must also be compiled for them.
+
+This is not planned: older versions of MacOS and Intel Macs use the Bol Processor with MAMP. On Intel Macs, users compile the console after the installation and after each update, because the installer supplies it for Apple silicon.
 
 #### White pages
 
