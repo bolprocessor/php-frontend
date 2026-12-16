@@ -628,10 +628,8 @@ static void MakeFolders(const char *path) {
 	mkdir(p, 0700);
 }
 
-/* Returns 1 for a new profile */
-static int PrepareProfile(void) {
+static void PrepareProfile(void) {
 	char file[PATHS + 32];
-	int is_new = !Exists(Profile);
 	MakeFolders(Profile);
 	if(Family == FIREFOX) {
 		/* No welcome pages, no question about the default browser, and no pages restored after a crash (a performance would play again) */
@@ -650,12 +648,16 @@ static int PrepareProfile(void) {
 	else {
 		snprintf(file, sizeof(file), "%s/Local State", Profile);
 		if(!Exists(file)) WriteText(file, "{\"background_mode\":{\"enabled\":false}}");
+		/* Size of the first window. Not with the option --window-size, which also applied to the small windows (produce.php, settings...) */
+		snprintf(file, sizeof(file), "%s/Default", Profile);
+		MakeFolders(file);
+		snprintf(file, sizeof(file), "%s/Default/Preferences", Profile);
+		if(!Exists(file)) WriteText(file, "{\"browser\":{\"window_placement\":{\"left\":40,\"top\":40,\"right\":1440,\"bottom\":890,\"maximized\":false}}}");
 	}
-	return is_new;
 }
 
 /* Opens the tabs of the previous run (restore), otherwise the home page */
-static pid_t OpenBrowser(int port, int is_new, int restore) {
+static pid_t OpenBrowser(int port, int restore) {
 	static char urls[TABS_MAX + 1][TABS_URL + 64], profile[PATHS + 32];
 	char *argv[TABS_MAX + 32];
 	int n = 0, count = restore ? TabCount : 0;
@@ -674,7 +676,6 @@ static pid_t OpenBrowser(int port, int is_new, int restore) {
 		argv[n++] = "--no-first-run"; argv[n++] = "--no-default-browser-check"; argv[n++] = "--disable-sync";
 		argv[n++] = "--hide-crash-restore-bubble";
 		argv[n++] = "--password-store=basic";                    /* no question about the keyring of the desktop */
-		if(is_new) argv[n++] = "--window-size=1400,850";
 	}
 	for(int i = 0; i < count; i++) {
 		snprintf(urls[i], sizeof(urls[i]), "http://127.0.0.1:%d%s", port, TabUrls[i]);
@@ -825,7 +826,7 @@ int main(int argc, char **argv) {
 			Message(0, "The Bol Processor is starting or stopping. Try again in a moment.");
 			return 0;
 		}
-		if(FindBrowser()) OpenBrowser(port, 0, 0);
+		if(FindBrowser()) OpenBrowser(port, 0);
 		return 0;
 	}
 	if(ftruncate(lock, 0) == 0) dprintf(lock, "%d\n", (int) getpid());
@@ -909,10 +910,10 @@ int main(int argc, char **argv) {
 
 	int shown = 0, ended = 0;
 	if(FindBrowser()) {
-		int is_new = PrepareProfile();
+		PrepareProfile();
 		ReadOpenTabs();
 		double started = Now();
-		pid_t browser = OpenBrowser(port, is_new, 1);
+		pid_t browser = OpenBrowser(port, 1);
 		while(browser > 0 && !Quit) {
 			Watch(browser, &ended);
 			if(ended && !BrowserRunning()) break;

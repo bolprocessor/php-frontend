@@ -70,6 +70,45 @@ function scrt_linux_boot_advice_html() {
 	return "On Linux, start the SuperCollider server yourself before playing: open the SuperCollider IDE and run <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span> (the recordings of the instruments need these buffers). The Bol Processor will use it. A server started by the web server may have no access to the sound of your session.";
 	}
 
+function scrt_linux_pipewire() {
+	// 2026-12-16 Linux: FALSE if the sound of this user isn't managed by PipeWire (PulseAudio or JACK alone, or user 'daemon' of XAMPP),
+	// otherwise the folder of PipeWire's own JACK library, '' if this library is already that of the system (Arch), or NULL if it isn't installed.
+	// PipeWire may run without managing the sound (Ubuntu 22.04: video only, with PulseAudio), hence the question to the sound server. - by Claude
+	if(PHP_OS_FAMILY <> "Linux" OR !function_exists('posix_geteuid')) return FALSE;
+	$dir = getenv('XDG_RUNTIME_DIR') ?: "/run/user/".posix_geteuid();
+	if(!@file_exists($dir."/pipewire-0")) return FALSE;
+	$output = array();
+	exec("env -u LD_LIBRARY_PATH XDG_RUNTIME_DIR=".escapeshellarg($dir)." LC_ALL=C timeout 3 pactl info 2>/dev/null",$output);
+	if(count($output) > 0) $found = (stripos(implode("\n",$output),"PipeWire") !== FALSE);
+	else { // pactl is not installed
+		exec("pgrep -x -u ".posix_geteuid()." pipewire-pulse 2>/dev/null",$output);
+		$found = (count($output) > 0);
+		}
+	if(!$found) return FALSE;
+	foreach(array("/usr/lib/".php_uname('m')."-linux-gnu","/usr/lib64","/usr/lib") as $lib) {
+		if(is_file($lib."/pipewire-0.3/jack/libjack.so.0")) return $lib."/pipewire-0.3/jack";
+		if(strpos((string)@realpath($lib."/libjack.so.0"),"libjack.so.0.3.") !== FALSE) return ''; // numbered as PipeWire: JACK has 0.1.0
+		}
+	return NULL;
+	}
+
+function scrt_linux_environment() {
+	// 2026-12-16 Linux: variables of scsynth, for command "env". It plays through JACK. On a system using PipeWire, the library of JACK started
+	// a JACK server, which took the sound card: scsynth was silent, then also Csound and all other programs. With PipeWire's library,
+	// it plays through PipeWire as they do. This library is given to scsynth only: nothing is changed in the system.
+	// SC_JACK_DEFAULT_OUTPUTS: scsynth connects its outputs only if it is set (as the SuperCollider IDE does). - by Claude
+	$environment = "SC_JACK_DEFAULT_OUTPUTS=system";
+	$pipewire = scrt_linux_pipewire();
+	if(is_string($pipewire) AND $pipewire <> '') $environment .= " LD_LIBRARY_PATH=".escapeshellarg($pipewire);
+	return $environment;
+	}
+
+function scrt_linux_pipewire_advice_html() {
+	// 2026-12-16 Linux with PipeWire, without its JACK library: commands installing it
+	$apt = "sudo apt install pipewire-jack";
+	return "The sound of this computer is managed by PipeWire, and its JACK part is missing. SuperCollider needs it. Install it in a terminal: <span class=\"green-text\" style=\"font-family:monospace;\">".$apt."</span> (Fedora: <span class=\"green-text\" style=\"font-family:monospace;\">sudo dnf install pipewire-jack-audio-connection-kit</span>), then try again.";
+	}
+
 function scrt_ready() {
 	// TRUE if real-time SuperCollider can be offered: scsynth is installed, or a server is listening (e.g. SuperCollider on another installation)
 	return (scrt_programs() !== FALSE OR scrt_ping(0.2));
@@ -358,6 +397,12 @@ function scrt_start(&$message,$sc_file = '') {
 		// Many buffers for the recordings of sample sets (see scrt_load_samples())
 		$arguments = "-u ".$port." -i 0 -o 2 -R 0 -D 0 -b ".SC_RT_BUFFERS; // -D 0: SynthDefs are loaded by the Bol Processor
 		$pid = 0;
+		// 2026-12-16 Without PipeWire's JACK library, a JACK server would be started and take the sound card from all programs
+		if(scrt_linux_pipewire() === NULL) {
+			$message = scrt_linux_pipewire_advice_html();
+			scrt_trace("PipeWire without its JACK library: scsynth is not started");
+			return FALSE;
+			}
 		scrt_trace("No server: starting ".$programs['scsynth']);
 		if(stripos(PHP_OS,"WIN") === 0) {
 			$pid = windows_start_program($programs['scsynth'],$arguments,dirname($programs['scsynth']),$files['log'],TRUE);
@@ -370,7 +415,11 @@ function scrt_start(&$message,$sc_file = '') {
 			$detach = (PHP_OS_FAMILY == "Darwin") ? "/usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' " : "nohup ";
 			// 2026-12-14 On Linux, XAMPP's Apache sets LD_LIBRARY_PATH=/opt/lampp/lib, whose old libstdc++ replaced that of the system:
 			// scsynth stopped with "version `GLIBCXX_3.4.29' not found (required by /lib/libscsynth.so.1)" (see oscrt_robot_start())
-			if(PHP_OS_FAMILY == "Linux") $detach = "env -u LD_LIBRARY_PATH ".$detach;
+			if(PHP_OS_FAMILY == "Linux") {
+				$environment = scrt_linux_environment();
+				scrt_trace("Environment: ".$environment);
+				$detach = "env -u LD_LIBRARY_PATH ".$environment." ".$detach;
+				}
 			exec("cd ".escapeshellarg(dirname($programs['scsynth']))."; ".$detach.escapeshellarg($programs['scsynth'])." ".$arguments." > ".escapeshellarg($files['log'])." 2>&1 < /dev/null & echo $!",$output);
 			$pid = intval(trim(implode('',$output)));
 			}

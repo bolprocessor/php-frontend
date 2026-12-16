@@ -4,6 +4,8 @@ The launcher `BolProcessor` runs the Bol Processor on Linux without XAMPP. It is
 
 Users' documentation: https://bolprocessor.org/quick-install-linux/
 
+How it works, for programmers: https://bolprocessor.org/tech-linux-standalone/
+
 Copyright (c) 2026 by Bernard Bel and contributors. Distributed under the BSD licence of the Bol Processor (`License.txt` at the root).
 
 ## No package to build
@@ -27,6 +29,9 @@ The header of `launcher/BolProcessor.c` describes each step.
 - **`php-cgi` rather than PHP-FPM:** on Debian and Ubuntu, the package of PHP-FPM starts a service of the system. `php-cgi` exists everywhere and starts nothing.
 - **`apache2-bin` rather than `apache2`** on Debian and Ubuntu: the same program without its service, which would take the port 80 of XAMPP.
 - **Not the web server of `php -S`:** its processes may accept a request while they are busy with a performance, and it can't send parts of sound files.
+
+- **SuperCollider with PipeWire:** `scsynth` gets PipeWire's JACK library (`scrt_linux_environment()` in `php/_scrt.php`), otherwise it starts a JACK server that takes the sound card from all programs. The installer offers to install this library.
+- **No `--window-size`:** Chromium also applies it to the windows of `window.open()`. The first size is written in the new profile.
 
 ## Files
 
