@@ -969,7 +969,7 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 	echo "</table>";
 
 	if($content <> '') {
-		if($page_type == "grammar" OR $page_type == "alphabet" OR $page_type == "glossary" OR $page_type == "interaction") {
+		if($page_type == "grammar" OR $page_type == "alphabet") { // Not on glossary and interaction pages: the help has no entries for their instructions
 			if(isset($_POST['show_help_entries'])) {
 				$entries = display_help_entries($content);
 				echo $entries."<br />";
