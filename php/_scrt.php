@@ -66,8 +66,19 @@ function scrt_linux_boot_advice_html() {
 	// 2026-12-13 Linux: scsynth plays through JACK (provided by PipeWire on recent systems), which runs in the session of the desktop user.
 	// Started by the web server (user 'daemon' with XAMPP), it probably can't reach it. A server booted by the user in the SuperCollider IDE is used instead.
 	// 2026-12-16 In the standalone application (no XAMPP), the web server runs in the session of the user: this is only advised when scsynth failed.
-	if(linux_standalone()) return "If this happens again, start the SuperCollider server yourself before playing: open the SuperCollider IDE and run <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span>. The Bol Processor will use it.";
-	return "On Linux, start the SuperCollider server yourself before playing: open the SuperCollider IDE and run <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span> (the recordings of the instruments need these buffers). The Bol Processor will use it. A server started by the web server may have no access to the sound of your session.";
+	// 2026-12-17 With PipeWire, the IDE started from the menu gives its server the library of JACK itself, which starts a JACK server (jackd or jackdbus):
+	// silent, or taking the sound card from the other programs (seen on Linux Lite 7). Started with "pw-jack", it plays through PipeWire.
+	$ide = scrt_linux_pipewire_running() ? "close the SuperCollider IDE, start it again from a terminal with <span class=\"green-text\" style=\"font-family:monospace;\">pw-jack scide</span> (package <span style=\"font-family:monospace;\">pipewire-jack</span>), and run" : "open the SuperCollider IDE and run";
+	if(linux_standalone()) return "If this happens again, start the SuperCollider server yourself before playing: ".$ide." <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span>. The Bol Processor will use it.";
+	return "On Linux, start the SuperCollider server yourself before playing: ".$ide." <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span> (the recordings of the instruments need these buffers). The Bol Processor will use it. A server started by the web server may have no access to the sound of your session.";
+	}
+
+function scrt_linux_pipewire_running() {
+	// 2026-12-17 Linux: TRUE if PipeWire stands in for PulseAudio in the session of any user (the web server of XAMPP runs as 'daemon', which has none)
+	if(PHP_OS_FAMILY <> "Linux") return FALSE;
+	$output = array();
+	exec("pgrep -x pipewire-pulse 2>/dev/null",$output);
+	return (count($output) > 0);
 	}
 
 function scrt_linux_pipewire() {
