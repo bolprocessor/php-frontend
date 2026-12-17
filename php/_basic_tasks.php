@@ -6996,6 +6996,31 @@ function midi_input_declared() {
 	return FALSE;
 	}
 
+function interaction_has_controller($path) {
+	// 2026-12-17 TRUE if the interaction file ("-in") assigns a MIDI controller to a task (volume, pan, reverb of an instrument, K value, tempo), comments ignored
+	$content = @file_get_contents($path);
+	if($content === FALSE) return FALSE;
+	foreach(preg_split('/\R/',$content) as $line) {
+		$line = preg_replace('#//.*$#','',$line);
+		if(preg_match('/controller\s*#?\s*[0-9]/i',$line) OR preg_match('/set\s+tempo\s+controller/i',$line)) return TRUE;
+		}
+	return FALSE;
+	}
+
+function midiport_has_input($thefile) {
+	// 2026-12-17 TRUE if the MIDI settings file of a performance ("_midiport") declares an input with a number or a name (as midi_input_declared())
+	if(!file_exists($thefile)) return FALSE;
+	foreach(file($thefile) as $line) {
+		$table = explode("\t",rtrim($line,"\r\n"));
+		if(count($table) < 3 OR trim($table[0]) <> "MIDIinput") continue;
+		$number = trim($table[2]);
+		$name = isset($table[3]) ? trim($table[3]) : '';
+		if($number <> '' AND $number <> '-1') return TRUE;
+		if($name <> '' AND $name <> "new input") return TRUE;
+		}
+	return FALSE;
+	}
+
 function enter_notes_button($filename,$NumberMIDIinputs,$dir,$settings_file) {
 	if(!isset($NumberMIDIinputs) OR $NumberMIDIinputs < 1) return;
 	$window_name = "capture";

@@ -265,6 +265,11 @@ else {
 	// 2026-12-04 The interaction file only acts on the MIDI input, so it is given with real-time MIDI (also real-time Csound, SuperCollider and OSC with MIDI ports)
 	if($interaction_path <> '' AND file_exists($interaction_path) AND strpos($command," --rtmidi") !== FALSE)
 		$command .= " -in ".quote_if_spaces($interaction_path);
+	// 2026-12-17 Start in pause when the interaction file assigns MIDI controllers (volume, pan, reverb of instruments, K values, tempo) and a MIDI input is declared, so that they can be set before the performance: the "Continue" button is then named "Play"
+	// Only in real-time Csound, SuperCollider and OSC, where the console waits before sending the first line and moves its clock (CsRTFlush())
+	$start_paused = FALSE;
+	if(strpos($command," -in ") !== FALSE AND in_array($instruction,["produce","play","play-all"]) AND in_array($file_format,["csoundrt","scrt","osc"]))
+		$start_paused = interaction_has_controller($interaction_path) AND midiport_has_input($midiport);
 	if($instruction == "produce-all" OR $instruction == "templates" OR ($plays_or_produces AND $file_format == "data"))
 		$command .= " -o ".quote_if_spaces($output);
 	$command .= " --traceout ".$tracefile;
@@ -374,14 +379,40 @@ if($instruction <> "help") {
 		echo "<small>To silence them, uncheck “Play ticks of the time base” on the page of the project</small></p>\n";
 		}
 
+	// 2026-12-17 Problems of the interaction file (lines ignored): the console writes them to the "_interaction" file instead of the trace (InteractionProblem() in Interaction.c).
+	// They are shown here by the polling of time_poll.php, and again after the run in case it ended before a poll
+	if(strpos($command," -in ") !== FALSE) {
+		echo "<div id=\"interactionProblems\" style=\"display:none;\"></div>";
+		echo "<script>
+		function showInteractionProblems(text) {
+			// Colours given here: the stylesheet bp.css, which defines red-text, is only loaded at the end of the run
+			const box = document.getElementById('interactionProblems');
+			if(!box || text === '' || box.dataset.text === text) return;
+			box.dataset.text = text;
+			const esc = function(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+			let html = '<p><span style=\"color:red;\">➡ Interaction file</span> <span style=\"color:seagreen;\">‘' + esc(".json_encode(basename($interaction_path)).") + '’</span>: lines ignored<br />';
+			text.split('\\n').forEach(function(line) { if(line !== '') html += '<span style=\"color:red;\">=> ' + esc(line) + '</span><br />'; });
+			box.innerHTML = html + '</p>';
+			box.style.display = 'block';
+			}
+		</script>";
+		}
 	echo "<p id=\"wait\" style=\"text-align:center; background-color:yellow; color:black;\"><br /><big><b><span class=\"blinking\" style=\"animation-duration:2.4s;\">… Bol Processor console is working …</span></b></big><br />(Don't close this window!)<br /><br />";
 
 	if($instruction == "templates") echo "👉 Creating/updating templates<br /><br />";
 	if($instruction == "enter_notes") echo "👉 Entering notes from the MIDI input device.<br /><br />Notes are displayed at the insertion point of your grammar or data.<br />The note convention is chosen in the settings file.<br /><br />👉 You can close this window when done.<br /><br />If it doesn't work, click STOP, then SHOW process, and check connected devices<br />&nbsp;&nbsp;to update the MIDI input.<br /><br />Read <a target=\"_blank\" href=\"https://bolprocessor.org/enter-notes/\">https://bolprocessor.org/enter-notes/</a> for details.<br /><br />";
 	echo "<button id=\"stopBtn\" type=\"button\" class=\"produce\" onclick=\"stopProcess();\">Click to STOP</button>";
 	if(($file_format == "rtmidi" OR $file_format == "csoundrt" OR $file_format == "scrt" OR $file_format == "osc") AND $instruction <> "enter_notes") {
-		echo "&nbsp;<button id=\"pauseBtn\" type=\"button\" class=\"produce\" onclick=\"pauseProcess();\">Pause</button>";
-		echo "&nbsp;<button id=\"continueBtn\" type=\"button\" class=\"produce disabled\" disabled onclick=\"continueProcess();\">Continue</button>";
+		if(!empty($start_paused)) {
+			// 2026-12-17 The console starts in pause (see $start_paused): "Continue" is a bigger "PLAY" button until it is clicked
+			echo "&nbsp;<button id=\"pauseBtn\" type=\"button\" class=\"produce disabled\" disabled onclick=\"pauseProcess();\">Pause</button>";
+			echo "&nbsp;<button id=\"continueBtn\" type=\"button\" class=\"produce\" style=\"font-size:115%; font-weight:bold;\" onclick=\"this.textContent = 'Continue'; this.removeAttribute('style'); document.getElementById('startPaused').style.display = 'none'; continueProcess();\">PLAY</button>";
+			echo "<span id=\"startPaused\"><br /><br /><b>👉 Set the MIDI controllers, then click <span style=\"color:red;\">PLAY</span></b></span>";
+			}
+		else {
+			echo "&nbsp;<button id=\"pauseBtn\" type=\"button\" class=\"produce\" onclick=\"pauseProcess();\">Pause</button>";
+			echo "&nbsp;<button id=\"continueBtn\" type=\"button\" class=\"produce disabled\" disabled onclick=\"continueProcess();\">Continue</button>";
+			}
 		// Display the date of the performance, written by the console to the "_time" file every 200 ms
 		// The console removes from the trace path the characters not accepted by remove_spaces()
 		$timefile = preg_replace('/[^A-Za-z0-9():_.,-]/','',"trace_".my_session_id()."_".$project_fullname."_time");
@@ -394,7 +425,7 @@ if($instruction <> "help") {
 		// Other waits (a note, MIDI Start, Continue or Stop, forever): the console writes their description to the "_wait" file (see ShowWait() in ConsoleMain.c) (2026-11-28)
 		echo "<span id=\"otherWait\" style=\"display:none;\"><br /><br /><big><b>👉 Waiting for <span id=\"otherWaitText\"></span></b></big></span>";
 		// Messages received from the MIDI input and performed (interaction files): the console writes the latest one to the "_received" file at most once every 2 seconds (see ShowInteractionReceived() in ConsoleMain.c) (2026-12-04)
-		echo "<span id=\"received\" style=\"display:none;\"><br /><br /><big>📩 Received: <b><span id=\"receivedText\" style=\"transition:background-color 1.5s;\"></span></b></big></span>";
+		echo "<span id=\"received\" style=\"display:none;\"><br /><br /><small>📩 Received: <b><span id=\"receivedText\"></span></b></small></span>";
 		echo "<script>
 		function pressSpace() {
 			createFile(".json_encode($spacefile).");
@@ -416,6 +447,16 @@ if($instruction <> "help") {
 			const display = document.getElementById('perfTime');
 			const displayEnd = document.getElementById('perfEnd');
 			let lastReceived = 0;
+			function colourReceived(text) {
+				// 2026-12-17 What was done in red, its source (controller, key, MIDI message: the last parentheses) in black, the names of instruments in blue
+				const esc = function(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+				const red = function(t) { return '<span style=\"color:red;\">' + esc(t) + '</span>'; };
+				let m = text.match(/^(Volume|Reverb|Pan) of instrument ([0-9]+)( \\((.*?)\\))? = ([0-9]+), (.*) (\\(controller [^()]*\\))\$/);
+				if(m) return red(m[1]) + ' of instrument ' + m[2] + (m[3] ? ' (<span style=\"color:blue;\">' + esc(m[4]) + '</span>)' : '') + ' = ' + m[5] + ', ' + red(m[6]) + ' ' + esc(m[7]);
+				m = text.match(/^(.*?) (\\([^()]*\\))\$/);
+				if(m) return red(m[1]) + ' ' + esc(m[2]);
+				return red(text); // e.g. Executing “...”
+				}
 			function format(ms) {
 				const tenths = Math.floor(ms / 100);
 				const minutes = Math.floor(tenths / 600);
@@ -440,19 +481,13 @@ if($instruction <> "help") {
 							document.getElementById('otherWaitText').textContent = text;
 							otherWait.style.display = (text !== '') ? 'inline' : 'none';
 							}
+						if(typeof result.interaction === 'string' && typeof showInteractionProblems === 'function') showInteractionProblems(result.interaction);
 						const received = document.getElementById('received');
 						if(received && typeof result.received_n === 'number' && result.received_n !== lastReceived && result.received !== '') {
-							// A new message: displayed until the next one, highlighted for a moment
+							// A new message: displayed until the next one (2026-12-17 no longer highlighted)
 							lastReceived = result.received_n;
-							const receivedText = document.getElementById('receivedText');
-							receivedText.textContent = result.received;
+							document.getElementById('receivedText').innerHTML = colourReceived(result.received);
 							received.style.display = 'inline';
-							receivedText.style.transition = 'none';
-							receivedText.style.backgroundColor = 'orange';
-							window.setTimeout(function() {
-								receivedText.style.transition = 'background-color 1.5s';
-								receivedText.style.backgroundColor = 'transparent';
-								}, 300);
 							}
 						}
 					}
@@ -501,6 +536,7 @@ if(isset($data_path) AND $data_path <> '' AND ($content = @file_get_contents($da
 	}
 @unlink($stopfile);
 @unlink($panicfile); @unlink($pausefile); @unlink($continuefile);
+if(!empty($start_paused)) @file_put_contents($pausefile,"pause"); // 2026-12-17 Read by the console from its start (stop(), ConsoleMain.c)
 session_abort();
 while(file_exists($stopfile)) { // Probably useless because the file will be deleted when starting the console, see remove(StopfileName) in ConsoleMain.c
 	usleep(200000); // 0.2 sec
@@ -802,6 +838,13 @@ $terminated = (file_exists($stopfile) OR file_exists($panicfile));
 @unlink($pausefile); @unlink($continuefile);
 @unlink($stopfile);
 $time_stopped = '';
+if(isset($timefile)) {
+	// 2026-12-17 Problems of the interaction file, in case the performance ended before they were polled
+	$interactionfile = $temp_dir.preg_replace('/_time$/','_interaction',$timefile);
+	$interaction_problems = trim((string)@file_get_contents($interactionfile));
+	if($interaction_problems <> '') echo "<script>if(typeof showInteractionProblems === 'function') showInteractionProblems(".json_encode($interaction_problems).");</script>";
+	@unlink($interactionfile);
+	}
 if(isset($timefile)) {
 	// When the performance is stopped, the console keeps the "_time" file with the date at which it stopped
 	// It contains the date and the expected end (milliseconds)

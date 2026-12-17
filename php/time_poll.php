@@ -4,6 +4,7 @@
 // "end" is 0 or -1 when the end is unknown.
 // "space" is true while the console waits for the space bar (_script(Wait for Space)): it then creates the "_waitspace" file (see CheckSpaceBar() in ConsoleMain.c)
 // "received" is the latest message received from the MIDI input and performed (interaction files), written by the console to the "_received" file as "NUMBER<tab>TEXT" at most once every 2 seconds, otherwise "" (see ShowInteractionReceived() in ConsoleMain.c); "received_n" is NUMBER, which changes with each message (2026-12-04)
+// "interaction" lists the problems of the interaction file (lines ignored), one per line, written by the console to the "_interaction" file (see InteractionProblem() in Interaction.c) (2026-12-17)
 // "wait" is the description of the other waits (a note, MIDI Start, Continue or Stop, forever) written by the console to the "_wait" file, otherwise "" (see ShowWait() in ConsoleMain.c) (2026-11-28)
 session_write_close();
 
@@ -13,7 +14,7 @@ header("Cache-Control: no-store");
 $file = $_GET['file'] ?? '';
 // Only accept a plain file name created by the console in the temp folder
 if($file === '' OR !preg_match('/^trace_[A-Za-z0-9():_.,-]+_time$/',$file) OR strpos($file,'..') !== FALSE) {
-	echo json_encode(["ms" => null, "end" => null, "space" => false, "wait" => "", "received" => "", "received_n" => 0]);
+	echo json_encode(["ms" => null, "end" => null, "space" => false, "wait" => "", "received" => "", "received_n" => 0, "interaction" => ""]);
 	exit;
 	}
 $path = "../temp_bolprocessor/".$file;
@@ -43,4 +44,7 @@ if(is_file($receivedfile)) {
 		$received = $match[2];
 		}
 	}
-echo json_encode(["ms" => $ms, "end" => $end, "space" => is_file($waitspace), "wait" => $wait, "received" => $received, "received_n" => $received_n],JSON_INVALID_UTF8_SUBSTITUTE);
+$interactionfile = "../temp_bolprocessor/".preg_replace('/_time$/','_interaction',$file);
+clearstatcache(true,$interactionfile);
+$interaction = is_file($interactionfile) ? trim((string)@file_get_contents($interactionfile)) : "";
+echo json_encode(["ms" => $ms, "end" => $end, "space" => is_file($waitspace), "wait" => $wait, "received" => $received, "received_n" => $received_n, "interaction" => $interaction],JSON_INVALID_UTF8_SUBSTITUTE);
