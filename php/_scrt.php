@@ -313,8 +313,8 @@ function scrt_trace($text,$start = FALSE) {
 	return;
 	}
 
-function scrt_pid_alive($pid) {
-	// TRUE if process $pid is running
+function scrt_pid_alive($pid,$starting = FALSE) {
+	// TRUE if process $pid is running. $starting: it was just started by a command such as "env ... nohup scsynth", and may not be scsynth yet.
 	$pid = intval($pid);
 	if($pid <= 0) return FALSE;
 	if(stripos(PHP_OS,"WIN") === 0) {
@@ -324,7 +324,9 @@ function scrt_pid_alive($pid) {
 		}
 	$output = array();
 	exec("ps -p ".$pid." -o comm= 2>/dev/null",$output);
-	return (stripos(implode(" ",$output),"scsynth") !== FALSE);
+	$name = trim(implode(" ",$output));
+	if($starting AND in_array(basename($name),array("env","nohup","perl","sh"))) return TRUE; // MacOS gives the path
+	return (stripos($name,"scsynth") !== FALSE);
 	}
 
 function scrt_pid_ours($pid) {
@@ -434,15 +436,23 @@ function scrt_start(&$message,$sc_file = '') {
 			exec("cd ".escapeshellarg(dirname($programs['scsynth']))."; ".$detach.escapeshellarg($programs['scsynth'])." ".$arguments." > ".escapeshellarg($files['log'])." 2>&1 < /dev/null & echo $!",$output);
 			$pid = intval(trim(implode('',$output)));
 			}
-		$end = microtime(TRUE) + 10.;
+		$start = microtime(TRUE);
+		$end = $start + 10.;
 		$ok = FALSE;
+		$why = "no answer to /status in 10 s";
 		while(microtime(TRUE) < $end) {
 			if(scrt_ping(0.3)) {
 				$ok = TRUE;
 				break;
 				}
-			if($pid > 0 AND !scrt_pid_alive($pid)) break; // scsynth has given up
+			// 2026-12-17 Just after the start, process $pid may still be "env" or "nohup", which then run scsynth: it was taken for a scsynth
+			// that had given up, and a server about to answer was reported as "did not start" (seen on Linux Lite after a reboot)
+			if($pid > 0 AND !scrt_pid_alive($pid,TRUE)) {
+				$why = "process ".$pid." ended after ".sprintf("%.2f",microtime(TRUE) - $start)." s";
+				break; // scsynth has given up
+				}
 			}
+		scrt_trace($ok ? "Server answering after ".sprintf("%.2f",microtime(TRUE) - $start)." s" : "Waiting stopped: ".$why);
 		if(!$ok) {
 			if($pid > 0 AND scrt_pid_alive($pid)) {
 				if(stripos(PHP_OS,"WIN") === 0) exec("taskkill /PID ".$pid." /F");
