@@ -872,6 +872,13 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 	if($error) {
 		echo "<td style=\"vertical-align:middle;\"><big><span class=\"red-text blinking\">➡</span></big></td>";
 		}
+	if($settings_file <> '') { // 2026-12-17 First button, with a gear smaller than the text so that the button is no higher than the others
+		$url_this_page = "settings.php?file=".urlencode($dir.$settings_file);
+		if($test) echo "url_this_page = ".$url_this_page."<br />";
+		echo "<td>";
+		echo "<button class=\"edit\" style=\"float:right; margin:2px;\" type=\"submit\" name=\"editsettings\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".$url_this_page."','".$settings_file."','width=800,height=800,left=100'); return false;}\"><span style=\"font-size:75%; line-height:1;\">⚙️</span> ‘".begin_with(20,$settings_file)."’</button>";
+		echo "</td>";
+		}
 	if($alphabet_file <> '') {
 		$url_this_page = "alphabet.php?file=".urlencode($dir.$alphabet_file);
 		if($test) echo "url_this_page = ".$url_this_page."<br />";
@@ -920,13 +927,6 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 		$url_this_page = "tonality.php?file=".urlencode(tonality_resource_folder($tonality_file).SLASH.$tonality_file);
 		echo "<td>";
 		echo "<input class=\"edit\" type=\"submit\" formtarget=\"_blank\" formaction=\"".$url_this_page."\" value=\"EDIT ‘".begin_with(20,$tonality_file)."’\">&nbsp;";
-		echo "</td>";
-		}
-	if($settings_file <> '') {
-		$url_this_page = "settings.php?file=".urlencode($dir.$settings_file);
-		if($test) echo "url_this_page = ".$url_this_page."<br />";
-		echo "<td>";
-		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".$url_this_page."','".$settings_file."','width=800,height=800,left=100'); return false;}\" value=\"EDIT ‘".begin_with(20,$settings_file)."’\">";
 		echo "</td>";
 		}
 	if($orchestra_file <> '') {

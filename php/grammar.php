@@ -683,7 +683,7 @@ if($true_bp_grammar) {
 	}
 echo "<div style=\"padding:1em; width:680px; background-color:transparent;\" class=\"thinborder2\">";
 if($settings_file <> '' AND file_exists($dir.$settings_file)) {
-	echo "<input class=\"edit\"  style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".nice_url($url_settings)."','".$settings_file."','width=800,height=800,left=100'); return false;}\" value=\"EDIT ‘".$settings_file."’\">";
+	echo "<input class=\"edit\"  style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".nice_url($url_settings)."','".$settings_file."','width=800,height=800,left=100'); return false;}\" value=\"⚙️ EDIT ‘".$settings_file."’\">";
 //	echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".nice_url($url_settings)."','".$settings_file."','width=800,height=800,left=100'); \" value=\"EDIT ‘".$settings_file."’\">";
 	}
 if($settings_file == '' OR !file_exists($dir.$settings_file)) {

@@ -1569,7 +1569,7 @@ if(!isset($_POST['analyze_tonal'])) {
 		echo "•&nbsp;No quantization<br />";
 		}
 	else {
-		echo "<input class=\"edit\"  style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".nice_url($url_settings)."','".$settings_file."','width=800,height=800,left=100'); return false;}\" value=\"EDIT ‘".begin_with(20,$settings_file)."’\">";
+		echo "<input class=\"edit\"  style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".nice_url($url_settings)."','".$settings_file."','width=800,height=800,left=100'); return false;}\" value=\"⚙️ EDIT ‘".begin_with(20,$settings_file)."’\">";
 		if($p_clock > 0 AND $q_clock > 0) {
 			$metronome_settings = 60 * $q_clock / $p_clock;
 			}
