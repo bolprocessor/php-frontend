@@ -73,6 +73,21 @@ function scrt_linux_boot_advice_html() {
 	return "On Linux, start the SuperCollider server yourself before playing: ".$ide." <span class=\"green-text\" style=\"font-family:monospace;\">s.options.numBuffers = ".SC_RT_BUFFERS."; s.boot;</span> (the recordings of the instruments need these buffers). The Bol Processor will use it. A server started by the web server may have no access to the sound of your session.";
 	}
 
+function scrt_linux_other_csound() {
+	// 2026-12-17 Linux: Csound processes of other users (pid, user), which may hold the sound card
+	$found = array();
+	if(PHP_OS_FAMILY <> "Linux" OR !function_exists('posix_geteuid')) return $found;
+	$output = array();
+	exec("ps -eo pid=,uid=,user=,comm= 2>/dev/null",$output);
+	foreach($output as $line) {
+		$fields = preg_split('/\s+/',trim($line));
+		if(count($fields) < 4 OR $fields[3] <> "csound") continue;
+		if(intval($fields[1]) === posix_geteuid()) continue;
+		$found[] = array('pid' => intval($fields[0]),'user' => $fields[2]);
+		}
+	return $found;
+	}
+
 function scrt_linux_pipewire_running() {
 	// 2026-12-17 Linux: TRUE if PipeWire stands in for PulseAudio in the session of any user (the web server of XAMPP runs as 'daemon', which has none)
 	if(PHP_OS_FAMILY <> "Linux") return FALSE;
@@ -476,6 +491,17 @@ function scrt_start(&$message,$sc_file = '') {
 			if($tail <> '') $message .= "<br />It said:<br /><small><span class=\"green-text\">".nl2br(htmlspecialchars($tail))."</span></small>";
 			// 2026-12-13 Linux: the audio server (JACK, or PipeWire's) belongs to the session of the desktop user
 			if(PHP_OS_FAMILY == "Linux") {
+				$holders = (stripos($tail,"server ready") !== FALSE) ? scrt_linux_other_csound() : array();
+				if(count($holders) > 0) {
+					// 2026-12-17 The server started, but never answered: it executes commands in its audio callback, which PipeWire didn't run, the sound card
+					// being held by a real-time Csound of another user, e.g. that of the Bol Processor used with XAMPP (user 'daemon'), which opens the card
+					// directly and keeps it 15 minutes after its last performance (seen on Linux Lite with both installations). - by Claude
+					$users = array_unique(array_column($holders,'user'));
+					scrt_trace("Real-time Csound of another user: ".json_encode($holders));
+					$message .= "<br />The server started, but the sound card is used by Csound of user ".implode(", ",$users).", for instance the real-time Csound of the Bol Processor used with XAMPP, which keeps the card 15 minutes after its last performance.";
+					$message .= "<br />👉 Stop it in a terminal: <span class=\"green-text\" style=\"font-family:monospace;\">sudo pkill -u ".implode(",",$users)." -x csound</span>, then try again.";
+					return FALSE;
+					}
 				if(preg_match('/World_New.*Permission denied/i',$tail))
 					// 2026-12-14 Shared memory left by a scsynth of another user (e.g. booted in the IDE and stopped by "could not initialize audio")
 					$message .= "<br />A SuperCollider server of another user left its shared memory. Delete it in a terminal: <span class=\"green-text\" style=\"font-family:monospace;\">sudo rm /dev/shm/SuperColliderServer_".$port."</span>";
