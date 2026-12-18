@@ -254,6 +254,17 @@ function oscrt_program_line($python_file) {
 	return;
 	}
 
+function oscrt_project_program($project_path) {
+	// 2026-12-18 The Python program named by a grammar or data ('-py.NAME' line, read in the saved file): "NAME.py", '' if none, FALSE if the file can't be read
+	$content = @file_get_contents($project_path);
+	if($content === FALSE) return FALSE;
+	foreach(preg_split("/\r\n|\n|\r/u",$content) as $line) {
+		$line = trim($line);
+		if(str_starts_with($line,"-py.") AND !is_integer(strpos($line,"<"))) return substr($line,4).".py"; // As in extract_data()
+		}
+	return '';
+	}
+
 function oscrt_record_program($project_path) {
 	// 2026-11-24 Record in _settings.php the Python program named by a grammar or data played in real-time OSC ('-py.NAME' line),
 	// e.g. $grammar_python_file["-gr.robot_dance"] = "dancer.py", or $data_python_file["-da.robot_semaphore"] = "dancer-with-flags.py".
@@ -265,16 +276,8 @@ function oscrt_record_program($project_path) {
 	if(preg_match("/^-gr\./u",$project) OR preg_match("/\.bpgr$/u",$project)) $variable = "grammar_python_file";
 	else if(preg_match("/^-da\./u",$project) OR preg_match("/\.bpda$/u",$project)) $variable = "data_python_file";
 	else return;
-	$content = @file_get_contents($project_path);
-	if($content === FALSE) return;
-	$python_file = '';
-	foreach(preg_split("/\r\n|\n|\r/u",$content) as $line) {
-		$line = trim($line);
-		if(str_starts_with($line,"-py.") AND !is_integer(strpos($line,"<"))) { // As in extract_data()
-			$python_file = substr($line,4).".py";
-			break;
-			}
-		}
+	$python_file = oscrt_project_program($project_path);
+	if($python_file === FALSE) return;
 	$recorded = ($variable == "grammar_python_file") ? $grammar_python_file : $data_python_file;
 	if(isset($recorded[$project])) {
 		if($recorded[$project] == $python_file) return;

@@ -248,7 +248,8 @@ else {
 				break;
 			case "osc": // Real-time OSC (Max, Pd...), see _oscrt.php
 				$command .= oscrt_option();
-				oscrt_record_program(($here <> '' AND basename($grammar_path) == basename($here)) ? $grammar_path : $here); // 2026-11-24 Python program of the project to _settings.php
+				$osc_project_path = ($here <> '' AND basename($grammar_path) == basename($here)) ? $grammar_path : $here;
+				oscrt_record_program($osc_project_path); // 2026-11-24 Python program of the project to _settings.php
 				if($csoundrt_midi) {
 					$command .= " --rtmidi"; // MIDI ports for interaction
 					$command .= " --csoundrt-delay 0"; // Messages are sent at their dates, as are silent MIDI notes
@@ -594,6 +595,24 @@ if(($file_format == "csoundrt" OR ($file_format == "osc" AND $osc_csound_orchest
 		}
 	if(ob_get_level() > 0) ob_flush();
 	flush();
+	}
+// 2026-12-18 Real-time OSC: the Python program of the project ("-py.NAME", e.g. the robot horse) is started if it is not running, as START THE ROBOT does.
+// A failure is shown and the performance goes on (the messages may also be received by another program). The project page is told, so that its STOP button appears.
+if($file_format == "osc" AND in_array($instruction,["produce","produce-all","play","play-all"]) AND !empty($osc_project_path)) {
+	$robot_program = oscrt_project_program($osc_project_path);
+	if(is_string($robot_program) AND $robot_program <> '' AND oscrt_robot_running() <> $robot_program AND file_exists(resource_path("osc",$robot_program)) AND oscrt_local_destination()) {
+		$robot_message = '';
+		echo "<p id=\"robot_starting\"><small><b><span class=\"red-text\">Robot ➡</span></b> Starting ‘".htmlspecialchars($robot_program)."’…</small></p>\n";
+		if(ob_get_level() > 0) ob_flush();
+		flush();
+		$robot_ok = oscrt_robot_start($robot_program,$robot_message);
+		echo "<script>var rs = document.getElementById('robot_starting'); if(rs) rs.style.display = 'none';</script>";
+		if($robot_ok) echo "<p><small><b><span class=\"red-text\">Robot ➡</span></b> ".$robot_message."</small></p>\n";
+		else echo "<p><span class=\"red-text\">➡ The robot could not start:</span> ".$robot_message."</p>\n";
+		echo "<script>try { if(window.opener && !window.opener.closed) { var om = window.opener.document.getElementById('oscrt_robot_message'); var os = window.opener.document.getElementById('oscrt_robot_stop'); if(om) om.innerHTML = ".json_encode($robot_message)."; if(os) os.style.display = ".($robot_ok ? "''" : "'none'")."; } } catch(e) {}</script>\n";
+		if(ob_get_level() > 0) ob_flush();
+		flush();
+		}
 	}
 // Real-time SuperCollider: start the server if none is running, and load the SynthDefs (2026-11-20)
 if($file_format == "scrt" AND $instruction <> "help") {
