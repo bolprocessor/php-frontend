@@ -177,6 +177,7 @@ _chan(10) {BassDrum1 - AcousticSnare -, ClosedHiHat ClosedHiHat ClosedHiHat Clos
 - The glossary is applied after the grammar, to the variables left in the item; the output text keeps their names, so check the MIDI file (`bptest.sh --notes`) to hear the result.
 - Errors (a variable defined twice, a left argument that is not a single variable, an empty definition, a definition referring to itself) are reported with `=>`, and nothing is played until they are fixed.
 - A new glossary: write it in the folder of the project under a name that overwrites no file, e.g. `-gl.MySounds`, and name it on top of the project. Program changes are sent on the current channel (`_chan()`), default 1.
+- A variable defined as a single number (`Green --> 21`) may also be written in the interaction file (`-in`) of the project, where it is replaced by its number: `../ctests/-gl.AKAI_APCmini` names the pad colours (`colour Green`) and faders (`controller #Fader1` = #48) of the Akai APC mini mk2 (see `files.md`).
 
 ## Items produced
 
