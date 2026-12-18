@@ -499,7 +499,7 @@ function scrt_start(&$message,$sc_file = '') {
 					$users = array_unique(array_column($holders,'user'));
 					scrt_trace("Real-time Csound of another user: ".json_encode($holders));
 					$message .= "<br />The server started, but the sound card is used by Csound of user ".implode(", ",$users).", for instance the real-time Csound of the Bol Processor used with XAMPP, which keeps the card 15 minutes after its last performance.";
-					$message .= "<br />👉 Stop it in a terminal: <span class=\"green-text\" style=\"font-family:monospace;\">sudo pkill -u ".implode(",",$users)." -x csound</span>, then try again.";
+					$message .= "<br />👉 Stop it in a terminal: <span class=\"green-text\" style=\"font-family:monospace;\">sudo pkill -u ".implode(",",$users)." -x csound</span> then try again.";
 					return FALSE;
 					}
 				if(preg_match('/World_New.*Permission denied/i',$tail))
