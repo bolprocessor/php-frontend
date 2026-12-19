@@ -263,14 +263,17 @@ else {
 				break;
 			}
 		}
-	// 2026-12-04 The interaction file only acts on the MIDI input, so it is given with real-time MIDI (also real-time Csound, SuperCollider and OSC with MIDI ports)
-	if($interaction_path <> '' AND file_exists($interaction_path) AND strpos($command," --rtmidi") !== FALSE)
+	// 2026-12-19 OSC input (set for this machine below the MIDI ports, see oscin_line() in _oscrt.php): messages /bp/... act as a MIDI input
+	if($plays_or_produces AND $instruction <> "enter_notes" AND in_array($file_format,["rtmidi","csoundrt","scrt","osc"])) $command .= oscin_option();
+	// 2026-12-04 The interaction file only acts on the MIDI input, so it is given with real-time MIDI (also real-time Csound, SuperCollider and OSC with MIDI ports), 2026-12-19 or with OSC input
+	if($interaction_path <> '' AND file_exists($interaction_path) AND (strpos($command," --rtmidi") !== FALSE OR strpos($command," --osc-in ") !== FALSE))
 		$command .= " -in ".quote_if_spaces($interaction_path);
 	// 2026-12-17 Start in pause when the interaction file assigns MIDI controllers (volume, pan, reverb of instruments, K values, tempo) and a MIDI input is declared, so that they can be set before the performance: the "Continue" button is then named "Play"
 	// Only in real-time Csound, SuperCollider and OSC, where the console waits before sending the first line and moves its clock (CsRTFlush())
 	$start_paused = FALSE;
 	if(strpos($command," -in ") !== FALSE AND in_array($instruction,["produce","play","play-all"]) AND in_array($file_format,["csoundrt","scrt","osc"]))
-		$start_paused = interaction_has_controller($interaction_path) AND midiport_has_input($midiport);
+		// 2026-12-19 "&&": with "AND", whose priority is below that of "=", the condition on the input was ignored - fixed by Claude
+		$start_paused = (interaction_has_controller($interaction_path) && (midiport_has_input($midiport) || strpos($command," --osc-in ") !== FALSE));
 	if($instruction == "produce-all" OR $instruction == "templates" OR ($plays_or_produces AND $file_format == "data"))
 		$command .= " -o ".quote_if_spaces($output);
 	$command .= " --traceout ".$tracefile;

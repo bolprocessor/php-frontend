@@ -16,7 +16,7 @@ $url_this_page = "oscresource.php?file=".urlencode($file);
 $this_file = $bp_application_path.$file;
 $dir = str_replace($filename,'',$this_file);
 $read_only = read_only_resource_folder($dir);
-$is_text = !str_ends_with($filename,".amxd"); // A Max for Live device is a binary container
+$is_text = !str_ends_with($filename,".amxd") && !str_ends_with($filename,".tosc"); // A Max for Live device is a binary container, as is a TouchOSC layout (compressed XML)
 
 require_once("_header.php");
 display_darklight();
@@ -24,7 +24,7 @@ display_darklight();
 echo "<p><small>Current directory = <a class=\"linkdotted\" href=\"index.php?path=".urlencode($kind_dirs['fixed_name'])."\">".$dir."</a></small></p>";
 echo link_to_help();
 
-$what = str_ends_with($filename,".py") ? "Python program" : (str_ends_with($filename,".pd") ? "Pd patch" : (str_ends_with($filename,".maxpat") ? "Max patch" : "Max for Live device"));
+$what = str_ends_with($filename,".py") ? "Python program" : (str_ends_with($filename,".pd") ? "Pd patch" : (str_ends_with($filename,".maxpat") ? "Max patch" : (str_ends_with($filename,".tosc") ? "TouchOSC layout" : "Max for Live device")));
 echo "<h2>".$what." <big>“<span class=\"turquoise-text\">".htmlspecialchars($filename)."</span>”</big>";
 if(same_folder($dir,$kind_dirs['fixed'])) echo " <small>(fixed)</small>";
 echo "</h2>";

@@ -75,6 +75,65 @@ function oscrt_panel($sc_file,$csound_file,$python_file = '',$kind = '',$filenam
 	return;
 	}
 
+// ------------ OSC input (2026-12-19, by Claude) ------------
+// The console, with option "--osc-in PORT[@0.0.0.0]", receives OSC messages /bp/note, /bp/cc, /bp/K, /bp/script... which act as a MIDI input
+// (interaction files, waits, pads, controls of instruments), see OSCInput.c. The port is set for each machine with the form of oscin_line(),
+// shown below the MIDI ports of real-time formats (display_midi_ports()), saved by oscin_settings.php in _settings.php
+// ($osc_input_port: '' = off; $osc_input_network: "1" to accept messages from other computers). produce.php adds the option (oscin_option()).
+
+if(!defined("OSC_IN_DEFAULT_PORT")) define("OSC_IN_DEFAULT_PORT",7401);
+
+function oscin_settings() {
+	global $osc_input_port, $osc_input_network;
+	$port = (isset($osc_input_port) AND intval($osc_input_port) > 0 AND intval($osc_input_port) < 65536) ? intval($osc_input_port) : 0;
+	$network = (isset($osc_input_network) AND $osc_input_network == "1");
+	return array('port' => $port,'network' => $network);
+	}
+
+function oscin_option() {
+	// Option of the console, '' if OSC input is off
+	$o = oscin_settings();
+	if($o['port'] == 0) return '';
+	return " --osc-in ".$o['port'].($o['network'] ? "@0.0.0.0" : '');
+	}
+
+function oscin_line() {
+	// Line below the MIDI ports of real-time formats: OSC input, its port and a form to change it (no reload)
+	$o = oscin_settings();
+	$state = oscin_state_html();
+	echo "<p style=\"clear:both;\">OSC input: <span id=\"oscin_state\">".$state."</span>&nbsp;";
+	echo "<button type=\"button\" class=\"edit\" style=\"font-size:small;\" title=\"Receive OSC messages acting as a MIDI input\" onclick=\"oscinToggle(); return false;\">Settings</button>";
+	echo "<span id=\"oscin_box\" style=\"display:none;\"><br /><small>Messages <i>/bp/note key velocity [channel]</i>, <i>/bp/off key [channel]</i>, <i>/bp/cc controller value [channel]</i>, <i>/bp/bend</i>, <i>/bp/pressure</i>, <i>/bp/start</i>, <i>/bp/continue</i>, <i>/bp/stop</i> act as MIDI messages received (interaction file, waits…);<br />";
+	echo "<i>/bp/K index value</i> sets a parameter K, <i>/bp/script \"instruction\"</i> executes a script instruction, <i>/bp/space</i> ends a wait for the space bar, <i>/bp/quit</i> stops, <i>/bp/ping</i> is answered with <i>/bp/pong</i>.<br />Example: the TouchOSC layout <a class=\"linkdotted\" href=\"../osc_resources/BP_TouchOSC_controller.tosc\" download>BP_TouchOSC_controller.tosc</a> (faders and pads as the AKAI APC mini mk2), see the <a class=\"linkdotted\" target=\"_blank\" href=\"../osc_resources/ReadMe.txt\">ReadMe</a></small><br />";
+	// The fields have no 'name', so that they are not sent with the form of the page
+	echo "Port <input type=\"text\" id=\"oscin_port\" size=\"5\" value=\"".($o['port'] > 0 ? $o['port'] : '')."\" placeholder=\"".OSC_IN_DEFAULT_PORT."\"> (empty = off)&nbsp;";
+	echo "<input type=\"checkbox\" id=\"oscin_network\"".($o['network'] ? " checked" : "")."> also from other computers (e.g. a phone)&nbsp;";
+	echo "<button type=\"button\" class=\"edit\" style=\"font-size:small;\" onclick=\"oscinSave(); return false;\">SAVE</button>";
+	echo "<br /><span id=\"oscin_message\" class=\"red-text\"></span></span></p>";
+	echo "<script>
+	function oscinToggle() {
+		var box = document.getElementById('oscin_box');
+		box.style.display = (box.style.display == 'none') ? '' : 'none';
+		}
+	function oscinSave() {
+		var data = new FormData();
+		data.append('port',document.getElementById('oscin_port').value);
+		data.append('network',document.getElementById('oscin_network').checked ? '1' : '0');
+		var message = document.getElementById('oscin_message');
+		fetch('oscin_settings.php',{method:'POST',body:data,cache:'no-store',credentials:'same-origin'}).then(function(r) {return r.json();}).then(function(d) {
+			message.textContent = d.error ? d.error : 'Saved for this computer.';
+			if(!d.error) document.getElementById('oscin_state').innerHTML = d.state;
+			}).catch(function() {message.textContent = 'These values could not be saved.';});
+		}
+	</script>";
+	return;
+	}
+
+function oscin_state_html() {
+	$o = oscin_settings();
+	return ($o['port'] > 0) ? "UDP port <b>".$o['port']."</b> of ".($o['network'] ? "this computer and the network" : "this computer") : "off";
+	}
+
 function oscrt_format_notes() {
 	// Displayed below the SAVE format button when the output is real-time OSC: the messages, the destination (saved for this machine by oscrt_settings.php), the examples
 	$d = oscrt_destination();

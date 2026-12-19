@@ -42,6 +42,17 @@ Messages
     of the note, from 0 to the duration of the note. 'parameter' is the name used in /bp/note (vol, bend, press, mod, pan,
     or the name of an additional parameter). A parameter going straight from its start value to its end value gets no /bp/env.
 
+/bp/gain  instrument name value
+/bp/pan  instrument name value
+/bp/reverb  instrument name value
+    Sent when an interaction file (-in) assigns a MIDI controller to the volume, pan or reverb of an instrument:
+    for every controlled instrument at the start of the performance, then each time the controller moves (at most
+    every 20 ms). They act on the notes sounding as well as on the following ones. 'value' (float):
+    gain: multiplier of the level, 1 = unchanged (controller at 90), about 4 = +12 dB (127), 0 = silence
+          (an interaction file may give the controller another range in dB);
+    pan: -1 = fully left (controller at 0), 0 = unchanged (64), 1 = fully right (127);
+    reverb: multiplier of the part of the sound sent to the reverb, 1 = unchanged (64), about 4 (127), 0 = dry.
+
 /bp/stop
     The performance is stopped or paused, or PANIC: silence all notes.
 
@@ -73,6 +84,7 @@ holding a semaphore flag in each hand. The Bol Processor itself needs nothing mo
   2. Open one of the examples of the ctests folder and choose the output "Real-time OSC" (host 127.0.0.1, port 7400).
      Its line "-py.dancer" (or "-py.dancer-with-flags") on top names the robot: the page shows it with a START THE ROBOT button,
      which opens the robot's window. Closing the window stops the robot. The "Change" button chooses another program.
+     PRODUCE ITEM(S), or PLAY on a data page, also starts the robot if it is not running.
        -gr.robot_dance:      movements written as notes, with _cont() and _value(); four figures chosen at random (dancer.py).
        -gr.robot_objects:    gestures as time-objects (sound-objects) of -so.robot_objects, named in -al.robot_objects:
                              a clap whose impact falls on the beat at any tempo, a cyclic wave, a nod with limited speed.
@@ -117,7 +129,8 @@ The joints of horse.py are the instruments of -cs.Horse: body (pitch, positive w
 foreleft, foreright, hindleft, hindright (upper part of the legs: 0 vertical, positive forward), foreleftknee,
 forerightknee, hindlefthock, hindrighthock (flexion in degrees), lift (height of the lowest hoof above the ground, in pixels)
 and pace (speed of the ground in pixels per second). The horse keeps its lowest hoof on the ground unless 'lift' raises it.
-See https://bolprocessor.org/robot-puppet/
+See https://bolprocessor.org/robot-horse/ (also: riding it with the pads and faders of a MIDI controller, -gr.robot_horse_pads)
+See also https://bolprocessor.org/robot-puppet/ for the dancers,
 and https://bolprocessor.org/usage-in-robotics/
 
 Ableton Live
@@ -151,3 +164,45 @@ BP_OSC_to_Live.amxd is a MIDI effect that plays the messages above on the instru
   To control other parameters, open the device in the Max editor: [zl iter 2] -> [route vol pan mod] gives
   the named values of each note, which can be sent, for example, to [live.remote~] or to Live's API.
   This device has not been tested yet.
+
+OSC input and TouchOSC
+----------------------
+The Bol Processor also receives OSC messages, in real-time MIDI, Csound, SuperCollider and OSC.
+Set the port on the project page, below the MIDI ports: "OSC input", then "Settings" (e.g. 7401).
+Check "also from other computers" to receive messages from a phone or tablet. The console option is: --osc-in port[@address]
+
+These messages act as MIDI messages received (interaction file "-in", waits, groups of pads...):
+/bp/note key velocity [channel]       a key pressed (velocity 0: released)
+/bp/off key [channel]                 a key released
+/bp/cc controller value [channel]     a controller (fader, knob...)
+/bp/bend value [channel]              pitch bend, 0 to 16383 (8192 = centre)
+/bp/pressure value [channel]          channel pressure
+/bp/midi status data1 data2           any MIDI message
+/bp/start  /bp/continue  /bp/stop     MIDI Start, Continue, Stop
+Keys, controllers and values are 0 to 127, channels 1 to 16 (1 if missing). Decimals are rounded.
+
+Other messages:
+/bp/K index value                     sets a parameter K, as "Set parameter K9 = 38"
+/bp/script "instruction"              executes a script instruction (only from this computer)
+/bp/space                             ends _script(Wait for Space)
+/bp/quit                              stops the performance, as the STOP button
+/bp/ping                              answered with /bp/pong
+
+BP_TouchOSC_controller.tosc is a layout for TouchOSC (https://hexler.net/touchosc, MacOS, Windows, Linux,
+iOS, Android) imitating the AKAI APC mini mk2 of the examples:
+    9 faders    /bp/cc 48 to 56, value 0 to 127, channel 1
+                (as -in.robot_horse and -in.robot_horse_pads: volume, pan, reverb of hoofs, head, tail)
+    24 pads     /bp/note key 0 to 23, velocity 127 when pressed and 0 when released, channel 1
+                (keys 0 to 7: gait, 8 to 10: head, 16 and 17: tail of -gr.robot_horse_pads)
+    SPACE       /bp/space
+    STOP        /bp/quit
+To use it:
+1. Download it from the OSC resource folder of the interface, and open it in TouchOSC.
+2. In TouchOSC, Connections > OSC: connection 1, UDP, host = the IP address of the computer running
+   the Bol Processor (127.0.0.1 if TouchOSC runs on the same computer), send port = the port of OSC input (7401).
+3. On the project page, set "OSC input" to this port (check "also from other computers" for a phone or tablet).
+4. Play the project (e.g. -gr.robot_horse_pads in real-time OSC with the robot horse.py).
+The pads are not lit: lights are sent to MIDI outputs only.
+To change it, edit the layout in TouchOSC's editor, or change the script that made it:
+docs-developer/touchosc/make_touchosc_layout.py of the source code.
+This layout was written by a script and has not yet been tried in TouchOSC.

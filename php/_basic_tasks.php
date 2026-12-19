@@ -3754,7 +3754,8 @@ function type_of_file($thisfile) {
 		case "py": // 2026-11-24 Programs receiving real-time OSC: Python (robots), Max, Pd, Max for Live
 		case "maxpat":
 		case "pd":
-		case "amxd": $type = "oscresource"; $found = TRUE; break;
+		case "amxd":
+		case "tosc": $type = "oscresource"; $found = TRUE; break; // 2026-12-19 TouchOSC layout
 	/*	case "sco": $type = "csorchestra"; $found = TRUE; break;
 		case "aiff": $type = "csorchestra"; $found = TRUE; break;
 		case "wav": $type = "csorchestra"; $found = TRUE; break; */
@@ -7032,8 +7033,9 @@ function display_midi_ports($filename,$interaction_file = '') {
 		}
 	echo "<input class=\"save\" style=\"float:right;\" type=\"submit\" name=\"create_input\" value=\"Add an input\">";
 	midi_ports_list_button();
-	if($interaction_file <> '' AND !midi_input_declared()) // 2026-12-12 An interaction file acts only on events received from a MIDI input
-		echo "<p style=\"clear:both;\">⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> needs a MIDI input:<br />use ‘Add an input’, enter its number or name, then SAVE MIDI ports</p>";
+	oscin_line(); // 2026-12-19 OSC input, acting as a MIDI input (_oscrt.php)
+	if($interaction_file <> '' AND !midi_input_declared() AND oscin_option() == '') // 2026-12-12 An interaction file acts only on events received from a MIDI input (2026-12-19 or OSC input)
+		echo "<p style=\"clear:both;\">⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> needs a MIDI input:<br />use ‘Add an input’, enter its number or name, then SAVE MIDI ports<br />(or set an OSC input)</p>";
 	return;
 	}
 
@@ -8112,12 +8114,12 @@ function csound_sample_option() {
 function new_version_name($filename) {
 	// 2026-11-19 Name given to a fixed resource whose name is that of a file of the user folder: "-cs.NAME_new", "NAME_new.orc", "-to.NAME_new", "NAME_new.bpto"... Returns '' for other files - by Claude
 	if(preg_match("/^-(cs|to|sc)\./",$filename)) return $filename."_new";
-	if(preg_match("/^(.+)\.(orc|bpcs|bpto|scd|py|maxpat|pd|amxd)$/",$filename,$m)) return $m[1]."_new.".$m[2];
+	if(preg_match("/^(.+)\.(orc|bpcs|bpto|scd|py|maxpat|pd|amxd|tosc)$/",$filename,$m)) return $m[1]."_new.".$m[2];
 	return '';
 	}
 
 function is_new_version_name($filename) {
-	return (preg_match("/^-(cs|to|sc)\./",$filename) AND str_ends_with($filename,"_new")) OR preg_match("/_new\.(orc|bpcs|bpto|scd|py|maxpat|pd|amxd)$/",$filename);
+	return (preg_match("/^-(cs|to|sc)\./",$filename) AND str_ends_with($filename,"_new")) OR preg_match("/_new\.(orc|bpcs|bpto|scd|py|maxpat|pd|amxd|tosc)$/",$filename);
 	}
 
 function rename_new_fixed_resources() {
