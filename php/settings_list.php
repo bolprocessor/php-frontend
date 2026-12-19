@@ -11,6 +11,7 @@ foreach($dircontent as $file) {
 	$prefix = $table[0];
 	$extension = end($table);
 	if($extension == "bpse" OR $prefix == "-se")
-		echo "<a target=\"_blank\" href=\"".$url_this_page."&newsettings=".urlencode($file)."\">".$file."</a><br />";
+		// 2026-12-19 The choice reloads the page of the project in its own tab (window.opener), then closes this list; a new tab only if that page was closed
+		echo "<a target=\"_blank\" href=\"".$url_this_page."&newsettings=".urlencode($file)."&newtab=1\" onclick=\"if(window.opener && !window.opener.closed) { window.opener.location.replace(".htmlspecialchars(json_encode($url_this_page."&newsettings=".urlencode($file)),ENT_QUOTES)."); window.close(); return false; }\">".$file."</a><br />";
 	}
 ?>

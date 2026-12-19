@@ -88,6 +88,7 @@ if(isset($data_file_format[$filename])) $file_format = $data_file_format[$filena
 if(!isset($_POST['analyze_tonal'])) display_console_state();
 
 echo "&nbsp;".workspace_button($current_directory,TRUE,TRUE);
+echo "&nbsp;".new_project_button("da",$current_directory,$filename);
 
 echo link_to_help();
 
@@ -1120,14 +1121,16 @@ if(isset($_GET['newsettings'])) {
 	$settings_file = urldecode($_GET['newsettings']);
 	$content = @file_get_contents($this_file,TRUE);
 	$extract_data = extract_data(FALSE,TRUE,$content);
-	$newcontent = $extract_data['content'];
-	$newcontent = preg_replace("/\-se\.[a-zA-Z0-9]+\s/u",'',$newcontent);
-	$newcontent = preg_replace("/\-se\.:\s?[a-zA-Z0-9]+\.bpse\s/u",'',$newcontent);
-	$_POST['thistext'] = $settings_file."\n\n".$newcontent;
+	// 2026-12-19 add_settings_to_content() also removes a former "-se" line whose name contains '-' (the regular expressions used before didn't)
+	$_POST['thistext'] = add_settings_to_content($extract_data['content'],basename($settings_file));
 	$no_save_midiresources = TRUE;
 	$need_to_save = TRUE;
-	$error_mssg .= "<br /><span class=\"red-text\">WARNING: this is a new tag/window. Close the previous one to avoid mixing versions!</span><br />";
-	$error = TRUE;
+	// Since 2026-12-19 settings_list.php reloads the page in its own tab; "newtab" only if that tab had been closed
+	if(isset($_GET['newtab'])) {
+		$error_mssg .= "<br /><span class=\"red-text\">WARNING: this is a new tab/window. Close the previous one to avoid mixing versions!</span><br />";
+		$error = TRUE;
+		}
+	echo "<script>history.replaceState(null,'',".json_encode($url_this_page).");</script>";
 	}
 
 if(isset($_POST['use_convention'])) {

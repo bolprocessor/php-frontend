@@ -64,6 +64,7 @@ $temp_midi_ressources = $temp_dir."trace_".my_session_id()."_".$filename."_";
 
 echo "<p>";
 echo "&nbsp;".workspace_button($current_directory,TRUE,TRUE);
+echo "&nbsp;".new_project_button("gr",$current_directory,$filename);
 
 $hide = $need_to_save = FALSE;
 $no_save_midiresources = FALSE;
@@ -165,13 +166,15 @@ if(isset($_POST['create_settings_file']) AND isset($_POST['new_settings_file']) 
 	}
 
 if(isset($_GET['newsettings']) AND $_GET['newsettings'] <> '') {
-	// Chosen in settings_list.php, which opens this page in a new tab
+	// Chosen in settings_list.php, which reloads this page in its own tab (since 2026-12-19; in a new tab, with "newtab", only if that tab had been closed)
 	$content = @file_get_contents($this_file,TRUE);
 	$extract_data = extract_data(TRUE,TRUE,$content);
 	$_POST['thistext'] = add_settings_to_content($extract_data['content'],basename(urldecode($_GET['newsettings'])));
 	$no_save_midiresources = TRUE;
 	$need_to_save = TRUE;
-	echo "<div class=\"warning\"><span class=\"red-text\">WARNING: this is a new tab/window. Close the previous one to avoid mixing versions!</span></div>";
+	if(isset($_GET['newtab'])) echo "<div class=\"warning\"><span class=\"red-text\">WARNING: this is a new tab/window. Close the previous one to avoid mixing versions!</span></div>";
+	// The address no longer carries the choice, so that REFRESH THIS PAGE doesn't apply it again
+	echo "<script>history.replaceState(null,'',".json_encode($url_this_page).");</script>";
 	}
 
 $refresh_file = $temp_dir."trace_".my_session_id()."_".$filename."_midiport_refresh";

@@ -16,7 +16,7 @@ require_once("_header.php");
 display_darklight();
 
 echo "<p>";
-echo "&nbsp;".workspace_button($current_directory);
+echo "&nbsp;".workspace_button($current_directory,TRUE,TRUE);
 
 echo link_to_help();
 

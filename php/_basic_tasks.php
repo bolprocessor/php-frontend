@@ -1112,7 +1112,7 @@ function compile_help($text_help_file,$html_help_file) {
 
 function workspace_button($directory,$check_saved = TRUE,$refresh = FALSE) {
 	// 2026-11-28 "Workspace = DIRECTORY" button listing the folder of the page. $check_saved: ask checksaved() first (pages editing a project).
-	// $refresh: followed by REFRESH THIS PAGE, reloading the page from its address (never sending a form again), e.g. after the AI agent changed the project
+	// $refresh: followed by REFRESH THIS PAGE, reloading the page from its address (never sending a form again), e.g. after the AI agent changed the project. It cancels unsaved changes, so it doesn't call checksaved() (2026-12-19)
 	$url = "index.php?path=".urlencode($directory);
 	$check = $check_saved ? "if(checksaved()) " : '';
 	$button = "Workspace = <input title=\"List this workspace\" class=\"edit\" name=\"workspace\" type=\"submit\"".($check_saved ? " onmouseover=\"checksaved();\"" : '')." onclick=\"".$check."window.open('".$url."','_self');\" value=\"".$directory."\">";
@@ -1225,14 +1225,29 @@ function saved_file_alert($file) {
 	return saved_alert("Saved “".$file."” file…");
 	}
 
-function refresh_button($url = '',$parent_url = '',$check_saved = FALSE) {
+function refresh_button($url = '',$parent_url = '',$clear_saved = FALSE) {
 	// 2026-11-29 REFRESH THIS PAGE, e.g. after the AI agent changed a file. Reloads $url (the address of the page if ''), never sending a form again.
 	// $parent_url: page loaded first in the background, which rebuilds from the file the temporary copy shown by this page (tonality.php for scale.php, objects.php for prototype.php)
 	$target = ($url == '') ? "window.location.href.split('#')[0]" : "'".str_replace("'","\\'",$url)."'";
 	$reload = "window.location.replace(".$target.");";
 	if($parent_url <> '') $reload = "fetch('".str_replace("'","\\'",$parent_url)."',{cache:'no-store',credentials:'same-origin'}).then(function(){".$reload."},function(){".$reload."});";
-	$check = $check_saved ? "if(checksaved()) " : '';
-	return "<button type=\"button\" class=\"edit\" title=\"Reload this page, e.g. after the AI agent changed the file\" onclick=\"".$check.$reload."\">REFRESH THIS PAGE</button>";
+	// $clear_saved: page whose changes are flagged by tellsave(); refreshing cancels them, so the flag is cleared (clearsave()) instead of asking checksaved() (2026-12-19)
+	$clear = $clear_saved ? "clearsave(); " : '';
+	return "<button type=\"button\" class=\"edit\" title=\"Reload this page from its file, cancelling unsaved changes (e.g. after the AI agent changed the file)\" onclick=\"".$clear.$reload."\">REFRESH THIS PAGE</button>";
+	}
+
+function new_project_button($type,$directory,$filename) {
+	// 2026-12-19 CREATE A NEW PAGE, after REFRESH THIS PAGE on grammar.php ($type "gr") and data.php ("da"): asks for a name (suggesting one not used in $directory, the folder of the page, written with '/'), then opens in a new tab new_project.php, which creates the file from the template, as index.php does, and opens its page
+	$kind = ($type == "gr") ? "grammar" : "data";
+	$mode = (substr($filename,-5) == ".bp".$type) ? "extension" : "prefix";
+	global $bp_application_path;
+	$folder = $bp_application_path.str_replace('/',SLASH,$directory).SLASH;
+	$suggestion = "new";
+	for($i = 2; file_exists($folder.good_name($type,$suggestion,$mode)); $i++) $suggestion = "new_".$i;
+	$url = "new_project.php?type=".$type."&mode=".$mode."&folder=".urlencode($directory)."&name=";
+	$question = "Name of the new ".$kind." file in ‘".$directory."’:";
+	$onclick = "var n = prompt(".htmlspecialchars(json_encode($question,JSON_UNESCAPED_UNICODE),ENT_QUOTES).",".htmlspecialchars(json_encode($suggestion),ENT_QUOTES)."); if(n != null && n.trim() != '') window.open('".$url."' + encodeURIComponent(n.trim()),'_blank');";
+	return "<button type=\"button\" class=\"save\" title=\"Create a new ".$kind." file in this workspace and open it in a new tab\" onclick=\"".$onclick."\">CREATE A NEW PAGE</button>";
 	}
 
 function link_to_help() {
