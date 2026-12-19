@@ -6939,6 +6939,11 @@ function display_midi_ports($filename,$interaction_file = '') {
 				}
 			}
 		}
+	if($NumberMIDIinputs == 0) { // 2026-12-19 Real-time formats: an empty input line is shown even when no input is used (not saved while left empty, see save_midiport())
+		$MIDIinput[0] = -1;
+		$MIDIinputname[0] = $MIDIinputcomment[0] = '';
+		$NumberMIDIinputs = 1;
+		}
 	echo "<input type=\"hidden\" name=\"NumberMIDIinputs\" value=\"".$NumberMIDIinputs."\">";
 	echo "<input type=\"hidden\" name=\"NumberMIDIoutputs\" value=\"".$NumberMIDIoutputs."\">";
 	$text_over_number = "Port number";
@@ -6979,8 +6984,72 @@ function display_midi_ports($filename,$interaction_file = '') {
 		echo "<br />";
 		}
 	echo "<input class=\"save\" style=\"float:right;\" type=\"submit\" name=\"create_input\" value=\"Add an input\">";
+	midi_ports_list_button();
 	if($interaction_file <> '' AND !midi_input_declared()) // 2026-12-12 An interaction file acts only on events received from a MIDI input
 		echo "<p style=\"clear:both;\">⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> needs a MIDI input:<br />use ‘Add an input’, enter its number or name, then SAVE MIDI ports</p>";
+	return;
+	}
+
+function midi_ports_list_button() {
+	// 2026-12-19 Button "Show/hide MIDI ports": lists the MIDI outputs and inputs of this computer (midi_ports.php, console option --list-midi) before a performance
+	echo "<button type=\"button\" id=\"midi_ports_button\" class=\"edit\" onclick=\"toggleMidiPortsList(); return false;\">Show/hide MIDI ports</button>";
+	echo "<div id=\"midi_ports_list\" style=\"display:none; clear:both; margin-top:6px;\"></div>";
+	echo "<script>
+function midiPortsEscape(text) {
+	return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+	}
+function midiPortsTable(title,ports) {
+	var html = '<p style=\"margin-bottom:2px;\"><b>' + title + '</b></p>';
+	if(ports.length == 0) return html + '<p style=\"margin-top:0;\"><i>none</i></p>';
+	html += '<table style=\"border-spacing:6px 0; margin-bottom:6px;\">';
+	for(var i = 0; i < ports.length; i++)
+		html += '<tr><td style=\"text-align:right;\">' + midiPortsEscape(ports[i].number) + '</td><td><span class=\"green-text\">' + midiPortsEscape(ports[i].name) + '</span></td><td><button type=\"button\" class=\"edit\" style=\"font-size:small;\" data-name=\"' + midiPortsEscape(ports[i].name).replace(/\"/g,'&quot;') + '\" onclick=\"copyMidiPortName(this); return false;\">copy</button></td></tr>';
+	return html + '</table>';
+	}
+function copyMidiPortName(button) {
+	var name = button.getAttribute('data-name');
+	var done = function() {
+		button.textContent = 'copied';
+		setTimeout(function() { button.textContent = 'copy'; },1500);
+		};
+	if(navigator.clipboard && window.isSecureContext) {
+		navigator.clipboard.writeText(name).then(done,function() { copyMidiPortNameOld(name); done(); });
+		}
+	else {
+		copyMidiPortNameOld(name);
+		done();
+		}
+	}
+function copyMidiPortNameOld(name) {
+	var area = document.createElement('textarea');
+	area.value = name;
+	area.style.position = 'fixed';
+	area.style.opacity = '0';
+	document.body.appendChild(area);
+	area.select();
+	try { document.execCommand('copy'); } catch(e) {}
+	document.body.removeChild(area);
+	}
+function toggleMidiPortsList() {
+	var box = document.getElementById('midi_ports_list');
+	if(box.style.display != 'none') {
+		box.style.display = 'none';
+		return;
+		}
+	box.style.display = 'block';
+	box.innerHTML = '<p><i>Looking for MIDI ports…</i></p>';
+	fetch('midi_ports.php',{cache:'no-store'}).then(function(response) { return response.json(); }).then(function(answer) {
+		if(!answer.ok) {
+			box.innerHTML = '<p>⚠️ ' + answer.message + '</p>';
+			return;
+			}
+		box.innerHTML = midiPortsTable('MIDI outputs available',answer.outputs) + midiPortsTable('MIDI inputs available',answer.inputs)
+			+ '<p style=\"margin-top:0;\"><small>👉 Type a number or name in a ‘MIDI output’ or ‘MIDI input’ line, then click SAVE MIDI ports</small></p>';
+		}).catch(function() {
+		box.innerHTML = '<p>⚠️ The list of MIDI ports could not be obtained</p>';
+		});
+	}
+</script>";
 	return;
 	}
 
