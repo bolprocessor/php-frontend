@@ -402,6 +402,10 @@ for($i = 0; $i < 7; $i++) {
 if(!file_exists('latest_version.cache') OR filemtime('latest_version.cache') < (time() - 259200)) {
 	$latest = getLatestTaggedVersion(); // This shouldn't be called more than once in 3 days
 	if($latest !== false) file_put_contents('latest_version.cache',$latest);
+	else { // 2026-12-19 GitHub not reached (e.g. offline): try again in an hour, not at every page, keeping the version found before (an empty file if none) - by Claude
+		if(!file_exists('latest_version.cache')) @file_put_contents('latest_version.cache','');
+		@touch('latest_version.cache',time() - 259200 + 3600);
+		}
 	}
 
 // ------ SCRIPTS ------
@@ -4307,6 +4311,8 @@ function watchdog_start() {
 	// It touches temp_bolprocessor/watchdog.txt at every check (every minute, plus up to 30 s of waiting), so a recent date means it is running.
 	// Only when this page is served by the Apache of MAMP or XAMPP: not by the standalone application (PHP Desktop, own server and PHP) even if MAMP is installed
 	if(PHP_SAPI == "cli" OR !isset($_SERVER['SERVER_PORT']) OR isset($_SERVER['PHPDESKTOP_VERSION'])) return;
+	// 2026-12-19 Nor by the standalone applications of 2026-12-14..16 (own Apache and PHP): their PHP placed in the MAMP folder was taken for MAMP's - by Claude
+	if(isset($_SERVER['BOLPROCESSOR_STANDALONE'])) return;
 	if(!isset($_SERVER['SERVER_SOFTWARE']) OR stripos($_SERVER['SERVER_SOFTWARE'],"Apache") === FALSE) return;
 	if(PHP_OS_FAMILY == "Darwin" AND str_starts_with(PHP_BINARY,"/Applications/MAMP/") AND file_exists("/Applications/MAMP/Library/bin/apachectl")) $server = "mamp";
 	else if(PHP_OS_FAMILY == "Linux" AND str_starts_with((string)realpath(__DIR__),"/opt/lampp/") AND file_exists("/opt/lampp/lampp")) $server = "xampp";
@@ -4860,12 +4866,17 @@ function display_console_state() {
 	 $output = check_console();
 	 if($output <> '') {
 		echo "Bol Processor ‘<span class=\"green-text\"><b>".$console."</b></span>’ console is responding<br />Version ".$output;
-		$latest = trim(@file_get_contents('latest_version.cache'));
-		if($latest !== false) {
+		$latest = trim((string)@file_get_contents('latest_version.cache'));
+		// 2026-12-19 Nothing is said when the latest version is unknown (file missing or empty: GitHub not reached), which showed "(latest)" - by Claude
+		if(preg_match('/^v?[0-9]+(\.[0-9]+)*$/',$latest)) {
 			$version_clean = ltrim($output,'v');
 			$latest_clean  = ltrim($latest,'v');
 	//		echo "<p>".$latest." -> ".$latest_clean."</p>";
-			if(version_compare($latest_clean,$version_clean,'>')) echo " <span class=\"red-text\">➡</span> <a class=\"linkdotted\" target=\"_blanl\" href=\"https://bolprocessor.org/install/\">upgrade to ".$latest_clean."</a>&nbsp;!";
+			// 2026-12-19 Link to the update instructions of the system, which also cover the standalone applications - by Claude
+			if(PHP_OS_FAMILY == "Windows") $update_page = "https://bolprocessor.org/quick-install-windows/#updating-to-new-versions";
+			else if(PHP_OS_FAMILY == "Linux") $update_page = "https://bolprocessor.org/quick-install-linux/#update-the-standalone-application";
+			else $update_page = "https://bolprocessor.org/quick-install-macos/#updating-to-new-versions";
+			if(version_compare($latest_clean,$version_clean,'>')) echo " <span class=\"red-text\">➡</span> <a class=\"linkdotted\" target=\"_blank\" href=\"".$update_page."\">upgrade to ".$latest_clean."</a>&nbsp;!";
 			else echo " (latest)";
 			}
 		$panicfile = str_replace(SLASH,'/',$panicfile);
