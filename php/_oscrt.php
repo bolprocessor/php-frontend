@@ -70,7 +70,7 @@ function oscrt_panel($sc_file,$csound_file,$python_file = '',$kind = '',$filenam
 		change_instruments_form("osc");
 		echo "<br />";
 		}
-	echo "The MIDI ports below are used for interaction,<br />e.g. <i>_script(wait for C3 channel 1)</i>, once saved.";
+	echo "The MIDI ports below are used for interaction, once saved.<br />e.g. <i>_script(wait for C3 channel 1)</i>";
 	echo "</p>";
 	return;
 	}

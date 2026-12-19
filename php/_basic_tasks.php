@@ -8551,7 +8551,7 @@ function csoundrt_panel($orchestra,$csound_file = 'none') {
 		}
 	else echo "Csound will be started when you play.";
 	echo "</span><br />";
-	echo "The MIDI ports below are used for interaction,<br />e.g. <i>_script(wait for C3 channel 1)</i>, once saved.";
+	echo "The MIDI ports below are used for interaction, once saved.<br />e.g. <i>_script(wait for C3 channel 1)</i>";
 	echo "</p>";
 	return;
 	}
@@ -8734,7 +8734,7 @@ function scrt_panel($sc_file,$csound_file = '') {
 	// Missing SynthDefs are mentioned even when the details are hidden
 	if($missing > 0) echo " <span class=\"red-text\">".$missing." SynthDef".($missing > 1 ? "s are" : " is")." not defined</span>";
 	echo "<br /><div id=\"scrt_details\" style=\"display:none;\">".$details."<br /></div>";
-	echo "The MIDI ports below are used for interaction,<br />e.g. <i>_script(wait for C3 channel 1)</i>, once saved.";
+	echo "The MIDI ports below are used for interaction, once saved.<br />e.g. <i>_script(wait for C3 channel 1)</i>";
 	echo "</p>";
 	return;
 	}
