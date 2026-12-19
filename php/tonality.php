@@ -31,6 +31,7 @@ display_darklight();
 
 echo "<p>";
 echo "&nbsp;".workspace_button($current_directory,TRUE,TRUE)." ";
+echo new_project_button("to",$current_directory,$filename)." ";
 echo "  <span id='message3' style=\"margin-bottom:1em;\"></span>";
 
 echo link_to_help();
@@ -226,6 +227,7 @@ for($i_scale = 1; $i_scale <= $max_scales; $i_scale++) {
 if(isset($_GET['scalefilename'])) $scalefilename = urldecode($_GET['scalefilename']);
 
 $duplicated_scale = FALSE;
+if(isset($_POST['cancel_copy'])) unset($_POST['copy_this_scale']); // 2026-12-19 CANCEL submits the form of the copy, with its destination if one was ticked
 if(isset($_POST['copy_this_scale'])) {
 	if(isset($_POST['file_choice']) OR (isset($_POST['duplicate_name']) AND trim($_POST['duplicate_name']) <> '')) {
 		if(isset($_POST['file_choice'])) $destination = $_POST['file_choice'];
@@ -301,12 +303,15 @@ if(isset($_POST['copy_this_scale'])) {
 		}
 	}
 echo "<input type=\"hidden\" name=\"max_scales\" value=\"".$max_scales."\">";
+$copy_dialog = FALSE;
 for($i_scale = 1; $i_scale <= $max_scales; $i_scale++) {
 	if(isset($_POST['copy_scale_'.$i_scale])) {
-		echo "<p><span class=\"red-text\">➡ The destination file should be closed to make sure that the export takes place</span></p>";
+		$copy_dialog = TRUE;
+		// 2026-12-19 The copy writes the destination file on disk and leaves "_lock3", which stops an open page of that file from overwriting it (its autosave asks to reload, its SAVE reloads the file)
+		echo "<p><span class=\"red-text\">➡ If the destination file is open in another tab, reload that tab after the copy; changes not yet saved there will be lost</span></p>";
 		echo "<form method=\"post\" action=\"".$url_this_page."&scalefilename=".urlencode($scalefilename)."\" enctype=\"multipart/form-data\">";
 		echo "<input type=\"hidden\" name=\"temp_folder\" value=\"".$temp_folder."\">";
-		echo "<input class=\"cancel\" type=\"submit\" onclick=\"this.form.target='_self';return true;\" name=\"\" value=\"CANCEL\">&nbsp;<input type=\"submit\" style=\"background-color:aquamarine; font-size:large;\" name=\"\" onclick=\"this.form.target='_self';return true;\" value=\"Click to copy scale ‘".$scalefilename."’ to:\"><br />";
+		echo "<input class=\"cancel\" type=\"submit\" onclick=\"this.form.target='_self';return true;\" name=\"cancel_copy\" value=\"CANCEL\">&nbsp;<input type=\"submit\" style=\"background-color:aquamarine; font-size:large;\" name=\"\" onclick=\"this.form.target='_self';return true;\" value=\"Click to copy scale ‘".$scalefilename."’ to:\"><br />";
 		echo "<blockquote>";
 		echo "<input type=\"hidden\" name=\"copy_this_scale\" value=\"1\">";
 		// 2026-11-19 Files of both tonality resource folders, except fixed ones
@@ -366,6 +371,11 @@ if($need_to_save OR isset($_POST['savealldata']) OR file_exists($dir_scales."_ch
 		}
 	}
 else if(!$duplicated_scale) @unlink($lock3);
+// 2026-12-19 While the destination of a copied scale is chosen, the page stops here (pending changes having been saved): the file is displayed again once the copy is done or cancelled
+if($copy_dialog) {
+	echo "</body></html>";
+	die();
+	}
 
 try_create_new_file($this_file,$filename);
 $content = @file_get_contents($this_file);

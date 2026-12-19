@@ -1238,16 +1238,35 @@ function refresh_button($url = '',$parent_url = '',$clear_saved = FALSE) {
 
 function new_project_button($type,$directory,$filename) {
 	// 2026-12-19 CREATE A NEW GRAMMAR PAGE / CREATE A NEW DATA PAGE, after REFRESH THIS PAGE on grammar.php ($type "gr") and data.php ("da"): asks for a name (suggesting one not used in $directory, the folder of the page, written with '/'), then opens in a new tab new_project.php, which creates the file from the template, as index.php does, and opens its page
-	$kind = ($type == "gr") ? "grammar" : "data";
-	$mode = (substr($filename,-5) == ".bp".$type) ? "extension" : "prefix";
+	// $type "to" (tonality.php) or "cs" (csound.php): CREATE NEW TONALITY RESOURCE PAGE or CREATE NEW CSOUND RESOURCE PAGE, the file being created in "tonality_resources_private" or "csound_resources_private" with a name used in neither folder of its kind, as CREATE NEW ... RESOURCE FILE of index.php?path=tonality_resources or csound_resources
 	global $bp_application_path;
-	$folder = $bp_application_path.str_replace('/',SLASH,$directory).SLASH;
+	$mode = (substr($filename,-5) == ".bp".$type AND $type <> "sc") ? "extension" : "prefix"; // "-sc" files have no ".bpsc" form
+	$resource_kinds = array("to" => "tonality","cs" => "csound","sc" => "supercollider"); // "sc" (2026-12-19): supercollider.php, CREATE NEW SUPERCOLLIDER RESOURCE PAGE
+	if(isset($resource_kinds[$type])) {
+		$d = resource_dirs($resource_kinds[$type]);
+		$folders = array($d['my'],$d['fixed']);
+		$directory = $d['my_name'];
+		$kind_names = array("to" => "tonality","cs" => "Csound","sc" => "SuperCollider");
+		$kind = $kind_names[$type]." resource";
+		$label = "CREATE NEW ".strtoupper($kind)." PAGE";
+		}
+	else {
+		$folders = array($bp_application_path.str_replace('/',SLASH,$directory).SLASH);
+		$kind = ($type == "gr") ? "grammar" : "data";
+		$label = "CREATE A NEW ".strtoupper($kind)." PAGE";
+		}
 	$suggestion = "new";
-	for($i = 2; file_exists($folder.good_name($type,$suggestion,$mode)); $i++) $suggestion = "new_".$i;
+	for($i = 2; ; $i++) {
+		$taken = FALSE;
+		foreach($folders as $folder) if(file_exists($folder.good_name($type,$suggestion,$mode))) $taken = TRUE;
+		if(!$taken) break;
+		$suggestion = "new_".$i;
+		}
 	$url = "new_project.php?type=".$type."&mode=".$mode."&folder=".urlencode($directory)."&name=";
 	$question = "Name of the new ".$kind." file in ‘".$directory."’:";
 	$onclick = "var n = prompt(".htmlspecialchars(json_encode($question,JSON_UNESCAPED_UNICODE),ENT_QUOTES).",".htmlspecialchars(json_encode($suggestion),ENT_QUOTES)."); if(n != null && n.trim() != '') window.open('".$url."' + encodeURIComponent(n.trim()),'_blank');";
-	return "<button type=\"button\" class=\"save\" title=\"Create a new ".$kind." file in this workspace and open it in a new tab\" onclick=\"".$onclick."\">CREATE A NEW ".strtoupper($kind)." PAGE</button>";
+	// "read-only-keep": not hidden by read_only_page_script() on the read-only page of a fixed file, since the new file goes to the user's folder
+	return "<button type=\"button\" class=\"save read-only-keep\" title=\"Create a new ".$kind." file and open it in a new tab\" onclick=\"".$onclick."\">".$label."</button>";
 	}
 
 function link_to_help() {

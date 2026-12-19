@@ -33,6 +33,7 @@ require_once("_header.php");
 display_darklight();
 
 echo "<p>".workspace_button($current_directory,FALSE,TRUE);
+echo "&nbsp;".new_project_button($sc_page ? "sc" : "cs",$current_directory,$filename); // 2026-12-19 CREATE NEW CSOUND (or SUPERCOLLIDER) RESOURCE PAGE
 echo "</a>   <span id='message2' style=\"margin-bottom:1em;\"></span>";
 echo "</p>";
 echo link_to_help();
