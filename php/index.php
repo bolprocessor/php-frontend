@@ -781,6 +781,7 @@ if(!is_integer(strpos($path,"csound_resources")) AND !is_integer(strpos($path,"t
 		echo "</td>";
 		echo "<td>";
 		if($n2 > 0) display_directory(FALSE,$dir,"data");
+		orphan_settings_to_trash();
 		echo "</td>";
 		echo "<td style=\"padding-bottom:6px;\">";
 		if($n3 > 0) display_directory(FALSE,$dir,"alphabet");
@@ -889,7 +890,7 @@ function display_timebases($test,$dir) {
 function display_directory($test,$dir,$filter) {
 	global $path,$move_files,$move_checked_files,$new_file,$csound_resources,$tonality_resources,$delete_checked_files,$rename_checked_files,$delete_files,$download_files,$rename_files,$show_dependencies,$trash_backups,$trash_folder,$this_page,$url_this_page,$dir_trash_folder,$bp_application_path,$dest_folder,$done,$seen,$dir_csound_resources,$dir_tonality_resources,$last_grammar_name,$last_data_name;
 
-	global $absolute_application_path, $error_opening;
+	global $absolute_application_path, $error_opening, $settings_of_deleted;
 	global $csound_folder,$csound_resources_private,$dir_csound_resources_private,$i_am_designer,$resource_folder,$resource_kind,$tonality_resources_private,$dir_tonality_resources_private;
 	
 	$dir = preg_replace('/'.preg_quote(SLASH,'/').'+$/','',$dir);
@@ -1064,6 +1065,11 @@ function display_directory($test,$dir,$filter) {
 				$renamed = FALSE;
 				if(!$test AND $delete_checked_files AND isset($_POST['delete_'.$i_file]) AND !$locked) {
 					echo "<p><span class=\"red-text\">➡</span> Deleted ‘<span class=\"green-text\">".$thisfile."</span>’ (moved to <a target=\"_blank\" href=\"index.php?path=".$trash_folder."\">trash folder</a>)</p>";
+					// 2026-12-19 The "-se" file of a deleted grammar or data goes to the trash as well if no other project of the folder uses it (orphan_settings_to_trash())
+					if($type == "grammar" OR $type == "data") {
+						$settings_name = project_settings_name((string)@file_get_contents($dir.SLASH.$thisfile));
+						if($settings_name <> '') $settings_of_deleted[$dir.SLASH.$settings_name] = array($dir,$settings_name);
+						}
 					rename($dir.SLASH.$thisfile,$dir_trash_folder.$thisfile);
 					delete_settings($thisfile);
 					continue;
@@ -1194,6 +1200,19 @@ function display_directory($test,$dir,$filter) {
 	return $files_shown;
 	}
 
+function orphan_settings_to_trash() {
+	// 2026-12-19 Called once the grammars and data checked have been deleted: moves to the trash the "-se" files they declared that no remaining project of their folder declares
+	global $settings_of_deleted,$dir_trash_folder,$trash_folder;
+	if(empty($settings_of_deleted)) return;
+	foreach($settings_of_deleted as $path_settings => $item) {
+		list($dir,$settings_name) = $item;
+		if(!is_file($path_settings) OR settings_used_in_folder($dir,$settings_name)) continue;
+		$target = $dir_trash_folder.$settings_name;
+		if(@rename($path_settings,$target)) echo "<p><span class=\"red-text\">➡</span> Deleted ‘<span class=\"green-text\">".$settings_name."</span>’, used by no other project (moved to <a target=\"_blank\" href=\"index.php?path=".$trash_folder."\">trash folder</a>)</p>";
+		}
+	$settings_of_deleted = array();
+	}
+
 function folder_list($dir,$list,$path) {
 	global $bp_application_path;
 	if(!is_array($list)) $list = [];
@@ -1204,6 +1223,11 @@ function folder_list($dir,$list,$path) {
 	foreach($dircontent as $thisfile) {
 		if($thisfile[0] == '.') continue;
 		if(!is_dir($dir.$thisfile)) continue;
+		// 2026-12-19 Not targets of MOVE, at any level, nor their subfolders: folders whose name starts with one of these (resource folders, private ones included, are filled by their own pages; the trash adds the private ones itself)
+		$not_target = FALSE;
+		foreach(array("AI_recognition","csound_resources","tonality_resources","BolProcessor.app","Csound examples") as $prefix)
+			if(str_starts_with($thisfile,$prefix)) $not_target = TRUE;
+		if($not_target) continue;
 		$new_path = $path.SLASH.$thisfile;
 		if($dir == $bp_application_path) {
 		//	echo $thisfile." ?<br />";

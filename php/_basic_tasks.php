@@ -1237,7 +1237,7 @@ function refresh_button($url = '',$parent_url = '',$clear_saved = FALSE) {
 	}
 
 function new_project_button($type,$directory,$filename) {
-	// 2026-12-19 CREATE A NEW PAGE, after REFRESH THIS PAGE on grammar.php ($type "gr") and data.php ("da"): asks for a name (suggesting one not used in $directory, the folder of the page, written with '/'), then opens in a new tab new_project.php, which creates the file from the template, as index.php does, and opens its page
+	// 2026-12-19 CREATE A NEW GRAMMAR PAGE / CREATE A NEW DATA PAGE, after REFRESH THIS PAGE on grammar.php ($type "gr") and data.php ("da"): asks for a name (suggesting one not used in $directory, the folder of the page, written with '/'), then opens in a new tab new_project.php, which creates the file from the template, as index.php does, and opens its page
 	$kind = ($type == "gr") ? "grammar" : "data";
 	$mode = (substr($filename,-5) == ".bp".$type) ? "extension" : "prefix";
 	global $bp_application_path;
@@ -1247,7 +1247,7 @@ function new_project_button($type,$directory,$filename) {
 	$url = "new_project.php?type=".$type."&mode=".$mode."&folder=".urlencode($directory)."&name=";
 	$question = "Name of the new ".$kind." file in ‘".$directory."’:";
 	$onclick = "var n = prompt(".htmlspecialchars(json_encode($question,JSON_UNESCAPED_UNICODE),ENT_QUOTES).",".htmlspecialchars(json_encode($suggestion),ENT_QUOTES)."); if(n != null && n.trim() != '') window.open('".$url."' + encodeURIComponent(n.trim()),'_blank');";
-	return "<button type=\"button\" class=\"save\" title=\"Create a new ".$kind." file in this workspace and open it in a new tab\" onclick=\"".$onclick."\">CREATE A NEW PAGE</button>";
+	return "<button type=\"button\" class=\"save\" title=\"Create a new ".$kind." file in this workspace and open it in a new tab\" onclick=\"".$onclick."\">CREATE A NEW ".strtoupper($kind)." PAGE</button>";
 	}
 
 function link_to_help() {
@@ -8380,6 +8380,44 @@ function add_csound_resource_to_content($content,$csound_file,$for_osc = FALSE) 
 	if($insert_at < 0) array_unshift($out,$csound_file);
 	else array_splice($out,$insert_at,0,array($csound_file));
 	return implode(chr(10),$out);
+	}
+
+function project_settings_name($content) {
+	// 2026-12-19 Name of the "-se" file (or "NAME.bpse") declared at the top of a grammar or data, '' if none
+	$content = str_replace(chr(13).chr(10),chr(10),$content);
+	foreach(explode(chr(10),$content) as $line) {
+		$trimmed = trim($line);
+		if($trimmed == '' OR str_starts_with($trimmed,"//")) continue;
+		if(str_starts_with($trimmed,"-se.") OR str_ends_with($trimmed,".bpse")) return $trimmed;
+		if(!preg_match("/^-[a-zA-Z]{2}\.\S/u",$trimmed) AND !preg_match("/^\S+\.bp[a-z]{2}$/u",$trimmed)) break;
+		}
+	return '';
+	}
+
+function settings_used_in_folder($dir,$settings_file) {
+	// 2026-12-19 TRUE if a grammar or data project of $dir (backups "_bak" excluded) declares $settings_file
+	$dircontent = @scandir($dir);
+	if(!$dircontent) return FALSE;
+	foreach($dircontent as $file) {
+		if($file[0] == '.' OR str_ends_with($file,"_bak") OR !is_file($dir.SLASH.$file)) continue;
+		$type = type_of_file($file)['type'];
+		if($type <> "grammar" AND $type <> "data") continue;
+		if(project_settings_name((string)@file_get_contents($dir.SLASH.$file)) == $settings_file) return TRUE;
+		}
+	return FALSE;
+	}
+
+function create_settings_file_from_template($dir,$settings_file) {
+	// 2026-12-19 CREATE of settings_choose_create_form() and data.php: creates the "-se" file in $dir (folder of the project) from settings_template, unless it exists, so that the page doesn't ask again to CREATE IT. Returns TRUE if it was created
+	global $permissions;
+	$path = $dir.$settings_file;
+	if(file_exists($path)) return FALSE;
+	$settings = json_decode(@file_get_contents("settings_template"),TRUE);
+	if(!is_array($settings)) return FALSE;
+	$settings['header'] = "// Bol Processor BP3\n// Settings file saved as '".$settings_file."'. Date: ".gmdate('Y-m-d H:i:s');
+	if(@file_put_contents($path,json_encode($settings,JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) === FALSE) return FALSE;
+	@chmod($path,$permissions);
+	return TRUE;
 	}
 
 function add_settings_to_content($content,$settings_file) {

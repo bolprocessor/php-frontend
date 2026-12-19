@@ -160,7 +160,9 @@ if(isset($_POST['set_python_file']) AND isset($_POST['new_python_file'])) {
 if(isset($_POST['create_settings_file']) AND isset($_POST['new_settings_file']) AND trim($_POST['new_settings_file']) <> '') {
 	$content = @file_get_contents($this_file,TRUE);
 	$extract_data = extract_data(TRUE,TRUE,$content);
-	$_POST['thistext'] = add_settings_to_content($extract_data['content'],good_name("se",trim($_POST['new_settings_file']),''));
+	$new_settings = good_name("se",trim($_POST['new_settings_file']),'');
+	create_settings_file_from_template($dir,$new_settings);
+	$_POST['thistext'] = add_settings_to_content($extract_data['content'],$new_settings);
 	$no_save_midiresources = TRUE;
 	$need_to_save = TRUE;
 	}

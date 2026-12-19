@@ -1108,10 +1108,8 @@ if(isset($_POST['create_settings_file']) AND isset($_POST['new_settings_file']) 
 		$settings_file = good_name("se",$new_settings_file,'');
 		$content = @file_get_contents($this_file,TRUE);
 		$extract_data = extract_data(FALSE,TRUE,$content);
-		$newcontent = $extract_data['content'];
-		$newcontent = preg_replace("/\-se\.[a-zA-Z0-9]+\s/u",'',$newcontent);
-		$newcontent = preg_replace("/\-se\.:\s?[a-zA-Z0-9]+\.bpse\s/u",'',$newcontent);
-		$_POST['thistext'] = $settings_file."\n\n".$newcontent;
+		create_settings_file_from_template($dir,$settings_file);
+		$_POST['thistext'] = add_settings_to_content($extract_data['content'],$settings_file);
 		$no_save_midiresources = TRUE;
 		$need_to_save = TRUE;
 		}
