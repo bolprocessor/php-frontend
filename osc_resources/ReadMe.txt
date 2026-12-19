@@ -196,13 +196,22 @@ iOS, Android) imitating the AKAI APC mini mk2 of the examples:
                 (keys 0 to 7: gait, 8 to 10: head, 16 and 17: tail of -gr.robot_horse_pads)
     SPACE       /bp/space
     STOP        /bp/quit
+TouchOSC is not part of the Bol Processor: it is a commercial app by Hexler. Install it on a phone or tablet
+(App Store, Google Play) or on a computer (download from https://hexler.net/touchosc).
 To use it:
-1. Download it from the OSC resource folder of the interface, and open it in TouchOSC.
-2. In TouchOSC, Connections > OSC: connection 1, UDP, host = the IP address of the computer running
-   the Bol Processor (127.0.0.1 if TouchOSC runs on the same computer), send port = the port of OSC input (7401).
+1. Download it with the link "TouchOSC layout" of the line "OSC input", below the MIDI ports of a project page
+   in a real-time format (MIDI, Csound, SuperCollider, OSC), and open it in TouchOSC.
+2. In TouchOSC, open the window "Connections" with the chain icon of the toolbar, tab "OSC":
+   - check "Connection 1" and choose "UDP";
+   - Host: the IP address of the computer running the Bol Processor (127.0.0.1 if TouchOSC runs on the same computer);
+   - Send Port: the port of OSC input (7401);
+   - Receive Port: leave it empty;
+   - click "Done".
 3. On the project page, set "OSC input" to this port (check "also from other computers" for a phone or tablet).
 4. Play the project (e.g. -gr.robot_horse_pads in real-time OSC with the robot horse.py).
+In this setup, the MIDI input and output settings of the project are not used: TouchOSC sends OSC messages
+to the Bol Processor, which sends OSC messages to the robot (and its sounds to Csound). No MIDI device is needed,
+and the MIDI ports may be left as they are.
 The pads are not lit: lights are sent to MIDI outputs only.
 To change it, edit the layout in TouchOSC's editor, or change the script that made it:
 docs-developer/touchosc/make_touchosc_layout.py of the source code.
-This layout was written by a script and has not yet been tried in TouchOSC.
