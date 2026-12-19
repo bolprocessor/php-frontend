@@ -399,12 +399,14 @@ for($i = 0; $i < 7; $i++) {
 	$x_three = $x_three * 3;
 	}
 
-if(!file_exists('latest_version.cache') OR filemtime('latest_version.cache') < (time() - 259200)) {
-	$latest = getLatestTaggedVersion(); // This shouldn't be called more than once in 3 days
+// 2026-12-19 The latest version tagged on GitHub is read again after 6 hours (formerly 3 days, so a new release was announced up to 3 days late) - by Claude
+define('LATEST_VERSION_DELAY',21600);
+if(!file_exists('latest_version.cache') OR filemtime('latest_version.cache') < (time() - LATEST_VERSION_DELAY)) {
+	$latest = getLatestTaggedVersion(); // GitHub allows 60 requests per hour without authentication
 	if($latest !== false) file_put_contents('latest_version.cache',$latest);
 	else { // 2026-12-19 GitHub not reached (e.g. offline): try again in an hour, not at every page, keeping the version found before (an empty file if none) - by Claude
 		if(!file_exists('latest_version.cache')) @file_put_contents('latest_version.cache','');
-		@touch('latest_version.cache',time() - 259200 + 3600);
+		@touch('latest_version.cache',min(time(),time() - LATEST_VERSION_DELAY + 3600));
 		}
 	}
 
