@@ -252,11 +252,13 @@ To use it:
    "also from other computers" is not needed, even for a phone: the messages come from Open Stage Control,
    on the computer.
 3. Download the session with the link "Open Stage Control session", below the line "OSC input".
-4. Start Open Stage Control. In its launcher:
+4. Start Open Stage Control. Its launcher fields can only be changed while the server is stopped:
+   if a square (stop button) is shown at the top left, click it first. Then:
    - send: 127.0.0.1:7401 (the port of OSC input);
    - load: the session file downloaded;
    - leave "port" (8080) and "osc-port" (empty) as they are;
-   - click the start button (triangle).
+   - click the start button (triangle);
+   - keep these settings with the menu ⋮ > Save, otherwise they are lost when the program quits.
    The controls appear in a window. On a phone or tablet, open in a browser the address shown by the launcher
    (http://IP_ADDRESS_OF_THE_COMPUTER:8080).
 5. Play the project.
@@ -265,4 +267,3 @@ receives the lights on the port it sends from. Every browser showing the session
 To change the session, use the editor of Open Stage Control, or change the interaction file of the project.
 The sessions are made by php/_openstagecontrol.php; "php touchosc_layout.php --generic-ostc FILE", run in the folder
 php, writes BP_OpenStageControl_controller.json.
-This session has not been tested in Open Stage Control yet.
