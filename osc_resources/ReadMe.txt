@@ -219,7 +219,7 @@ To use it:
    - check "Connection 1" and choose "UDP";
    - Host: the IP address of the computer running the Bol Processor (127.0.0.1 if TouchOSC runs on the same computer);
    - Send Port: the same port (7401);
-   - Receive Port: the port of OSC input + 1 (7402), to light the pads;
+   - Receive Port: leave it empty (type the port of OSC input + 1, 7402, only if the pads don't light up);
    - click "Done".
 4. Play the project (e.g. -gr.robot_horse_pads in real-time OSC with the robot horse.py).
 In this setup, the MIDI input and output settings of the project are not used: TouchOSC sends OSC messages
@@ -230,7 +230,8 @@ The pads of the groups of the interaction file ("IN Choose ... = pads ...") are 
     - a pad pressed blinks until its option is heard;
     - the other pads of its group are dim.
 The Bol Processor sends "/bp/light KEY STATE COLOUR" (STATE 0 off, 1 dim, 2 lit, 3 blinking) to the programs
-that sent it OSC input, at the port they send from and at the port of OSC input + 1. A script of the layout
+that sent it OSC input, at the port they send from (where TouchOSC listens when its Receive Port is empty)
+and at the port of OSC input + 1. A script of the layout
 sends /bp/ping every 2 seconds, so that the Bol Processor knows where to send the lights.
 At the end of the performance, the pads get back the colours of the layout.
 To change it, edit the layout in TouchOSC's editor, or change the interaction file of the project.
