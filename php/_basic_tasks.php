@@ -90,6 +90,7 @@ require_once("_csoundrt.php");
 require_once("_scrt.php");
 // Real-time OSC (Max, Pd...): destination and project panel (2026-11-21)
 require_once("_oscrt.php");
+require_once("_touchosc.php"); // 2026-12-20 TouchOSC layouts made from interaction files
 // AI agent: Claude Code with the knowledge package of "AI_Claude" (2026-11-27)
 require_once("_ai_agent.php");
 // $csound_path is the absolute path of the folder containing Csound on all systems
@@ -7033,7 +7034,10 @@ function display_midi_ports($filename,$interaction_file = '') {
 		}
 	echo "<input class=\"save\" style=\"float:right;\" type=\"submit\" name=\"create_input\" value=\"Add an input\">";
 	midi_ports_list_button();
-	oscin_line(); // 2026-12-19 OSC input, acting as a MIDI input (_oscrt.php)
+	global $dir, $glossary_file; // 2026-12-20 Variables of grammar.php and data.php, for the TouchOSC layout of the project
+	$tosc_in = ($interaction_file <> '' AND isset($dir)) ? $dir.$interaction_file : '';
+	$tosc_gl = (isset($glossary_file) AND $glossary_file <> '' AND isset($dir)) ? $dir.$glossary_file : '';
+	oscin_line($filename,$tosc_in,$tosc_gl); // 2026-12-19 OSC input, acting as a MIDI input (_oscrt.php)
 	if($interaction_file <> '' AND !midi_input_declared() AND oscin_option() == '') // 2026-12-12 An interaction file acts only on events received from a MIDI input (2026-12-19 or OSC input)
 		echo "<p style=\"clear:both;\">⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> needs a MIDI input:<br />use ‘Add an input’, enter its number or name, then SAVE MIDI ports<br />(or set an OSC input)</p>";
 	return;

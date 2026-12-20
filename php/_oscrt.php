@@ -97,14 +97,23 @@ function oscin_option() {
 	return " --osc-in ".$o['port'].($o['network'] ? "@0.0.0.0" : '');
 	}
 
-function oscin_line() {
+function oscin_line($project = '',$interaction_path = '',$glossary_path = '') {
 	// Line below the MIDI ports of real-time formats: OSC input, its port and a form to change it (no reload)
+	// 2026-12-20 A project whose glossary names the numbers of the AKAI APC mini mk2 (-gl.AKAI_APCmini) and which has an interaction file
+	// gets its own TouchOSC layout, made from these files by touchosc_layout.php (_touchosc.php) and named after the project
 	$o = oscin_settings();
 	$state = oscin_state_html();
 	echo "<p style=\"clear:both;\">OSC input: <span id=\"oscin_state\">".$state."</span>&nbsp;";
 	echo "<button type=\"button\" class=\"edit\" style=\"font-size:small;\" title=\"Receive OSC messages acting as a MIDI input\" onclick=\"oscinToggle(); return false;\">Settings</button>";
 	// 2026-12-19 Visible in all real-time formats: the OSC resource folder is not listed on the home page, and project pages link to it only in real-time OSC
-	echo "<br /><small>⬇️ <a class=\"linkdotted\" href=\"../osc_resources/BP_TouchOSC_controller.tosc\" download>TouchOSC layout</a> (faders and pads as the AKAI APC mini mk2, for the app <a class=\"linkdotted\" target=\"_blank\" href=\"https://hexler.net/touchosc\">TouchOSC</a>, to be installed on a phone, tablet or computer) — <a class=\"linkdotted\" target=\"_blank\" href=\"../osc_resources/ReadMe.txt\">how to use it</a> — <a class=\"linkdotted\" target=\"_blank\" href=\"index.php?path=osc_resources\">OSC resource folder</a></small>";
+	if($project <> '' AND $interaction_path <> '' AND is_file($interaction_path) AND tosc_uses_apc_glossary($glossary_path)) {
+		$tosc_name = tosc_project_name($project).".tosc";
+		$link = "touchosc_layout.php?name=".urlencode($project)."&in=".urlencode($interaction_path)."&gl=".urlencode($glossary_path);
+		echo "<span id=\"oscin_tosc\"".($o['port'] > 0 ? "" : " style=\"display:none;\"")."><br /><small>⬇️ <a class=\"linkdotted\" href=\"".htmlspecialchars($link)."\" download=\"".htmlspecialchars($tosc_name)."\">TouchOSC layout ‘".htmlspecialchars($tosc_name)."’</a> (the faders and pads of ‘".htmlspecialchars(basename($interaction_path))."’, as on the AKAI APC mini mk2, for the app";
+		}
+	// 2026-12-20 The layouts are shown only when OSC input is on (also once it is turned on by SAVE, see oscinSave())
+	else echo "<span id=\"oscin_tosc\"".($o['port'] > 0 ? "" : " style=\"display:none;\"")."><br /><small>⬇️ <a class=\"linkdotted\" href=\"../osc_resources/BP_TouchOSC_controller.tosc\" download>TouchOSC layout</a> (faders and pads as the AKAI APC mini mk2, for the app";
+	echo " <a class=\"linkdotted\" target=\"_blank\" href=\"https://hexler.net/touchosc\">TouchOSC</a>, to be installed on a phone, tablet or computer) — <a class=\"linkdotted\" target=\"_blank\" href=\"../osc_resources/ReadMe.txt\">how to use it</a> — <a class=\"linkdotted\" target=\"_blank\" href=\"index.php?path=osc_resources\">OSC resource folder</a></small></span>";
 	echo "<span id=\"oscin_box\" style=\"display:none;\"><br /><small>Messages <i>/bp/note key velocity [channel]</i>, <i>/bp/off key [channel]</i>, <i>/bp/cc controller value [channel]</i>, <i>/bp/bend</i>, <i>/bp/pressure</i>, <i>/bp/start</i>, <i>/bp/continue</i>, <i>/bp/stop</i> act as MIDI messages received (interaction file, waits…);<br />";
 	echo "<i>/bp/K index value</i> sets a parameter K, <i>/bp/script \"instruction\"</i> executes a script instruction, <i>/bp/space</i> ends a wait for the space bar, <i>/bp/quit</i> stops, <i>/bp/ping</i> is answered with <i>/bp/pong</i>.</small><br />";
 	// The fields have no 'name', so that they are not sent with the form of the page
@@ -124,7 +133,10 @@ function oscin_line() {
 		var message = document.getElementById('oscin_message');
 		fetch('oscin_settings.php',{method:'POST',body:data,cache:'no-store',credentials:'same-origin'}).then(function(r) {return r.json();}).then(function(d) {
 			message.textContent = d.error ? d.error : 'Saved for this computer.';
-			if(!d.error) document.getElementById('oscin_state').innerHTML = d.state;
+			if(!d.error) {
+				document.getElementById('oscin_state').innerHTML = d.state;
+				document.getElementById('oscin_tosc').style.display = (document.getElementById('oscin_port').value.trim() == '') ? 'none' : '';
+				}
 			}).catch(function() {message.textContent = 'These values could not be saved.';});
 		}
 	</script>";
