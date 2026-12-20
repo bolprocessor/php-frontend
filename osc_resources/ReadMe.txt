@@ -237,3 +237,32 @@ At the end of the performance, the pads get back the colours of the layout.
 To change it, edit the layout in TouchOSC's editor, or change the interaction file of the project.
 The layouts are made by php/_touchosc.php; "php touchosc_layout.php --generic FILE", run in the folder php,
 writes BP_TouchOSC_controller.tosc.
+
+OSC input and Open Stage Control
+--------------------------------
+BP_OpenStageControl_controller.json is the same layout for Open Stage Control (https://openstagecontrol.ammd.net/),
+a free program for MacOS, Windows and Linux. It runs on the computer, and its controls are shown in a window,
+or in the browser of a phone or tablet connected to the same network: nothing is installed on the phone.
+A project with its own TouchOSC layout also gets its own session, e.g. robot_horse_pads_OpenStageControl.json.
+Open Stage Control recognises sessions by their extension ".json"; the Bol Processor lists them in this folder
+when their name contains "OpenStageControl".
+To use it:
+1. Download Open Stage Control from https://openstagecontrol.ammd.net/download/ and install it.
+2. On the project page, turn on "OSC input" (e.g. port 7401), as for TouchOSC.
+   "also from other computers" is not needed, even for a phone: the messages come from Open Stage Control,
+   on the computer.
+3. Download the session with the link "Open Stage Control session", below the line "OSC input".
+4. Start Open Stage Control. In its launcher:
+   - send: 127.0.0.1:7401 (the port of OSC input);
+   - load: the session file downloaded;
+   - leave "port" (8080) and "osc-port" (empty) as they are;
+   - click the start button (triangle).
+   The controls appear in a window. On a phone or tablet, open in a browser the address shown by the launcher
+   (http://IP_ADDRESS_OF_THE_COMPUTER:8080).
+5. Play the project.
+The pads are lit as with TouchOSC: a script of the session sends /bp/ping every 2 seconds, and Open Stage Control
+receives the lights on the port it sends from. Every browser showing the session gets them.
+To change the session, use the editor of Open Stage Control, or change the interaction file of the project.
+The sessions are made by php/_openstagecontrol.php; "php touchosc_layout.php --generic-ostc FILE", run in the folder
+php, writes BP_OpenStageControl_controller.json.
+This session has not been tested in Open Stage Control yet.

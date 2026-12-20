@@ -24,7 +24,7 @@ display_darklight();
 echo "<p><small>Current directory = <a class=\"linkdotted\" href=\"index.php?path=".urlencode($kind_dirs['fixed_name'])."\">".$dir."</a></small></p>";
 echo link_to_help();
 
-$what = str_ends_with($filename,".py") ? "Python program" : (str_ends_with($filename,".pd") ? "Pd patch" : (str_ends_with($filename,".maxpat") ? "Max patch" : (str_ends_with($filename,".tosc") ? "TouchOSC layout" : "Max for Live device")));
+$what = str_ends_with($filename,".py") ? "Python program" : (str_ends_with($filename,".pd") ? "Pd patch" : (str_ends_with($filename,".maxpat") ? "Max patch" : (str_ends_with($filename,".tosc") ? "TouchOSC layout" : (str_ends_with($filename,".json") ? "Open Stage Control session" : "Max for Live device"))));
 echo "<h2>".$what." <big>“<span class=\"turquoise-text\">".htmlspecialchars($filename)."</span>”</big>";
 if(same_folder($dir,$kind_dirs['fixed'])) echo " <small>(fixed)</small>";
 echo "</h2>";

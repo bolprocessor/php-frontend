@@ -1,19 +1,26 @@
 <?php
-// 2026-12-20 TouchOSC layout of a project (see _touchosc.php), made from its interaction file and glossary, downloaded as NAME.tosc
+// 2026-12-20 TouchOSC layout of a project (see _touchosc.php), made from its interaction file and glossary, downloaded as NAME.tosc,
+// or (GET 'format' = 'ostc') Open Stage Control session (see _openstagecontrol.php), downloaded as NAME_OpenStageControl.json
 // GET 'in' (path of the '-in' file), 'gl' (path of the '-gl' file, optional), 'name' (name of the grammar or data).
-// From a terminal: "php touchosc_layout.php --generic FILE" writes the layout without interaction file (osc_resources/BP_TouchOSC_controller.tosc).
+// From a terminal, the layouts without interaction file:
+//   "php touchosc_layout.php --generic FILE" (osc_resources/BP_TouchOSC_controller.tosc)
+//   "php touchosc_layout.php --generic-ostc FILE" (osc_resources/BP_OpenStageControl_controller.json)
 if(PHP_SAPI == "cli") {
-	require_once("_touchosc.php");
-	if(($argv[1] ?? '') <> "--generic" OR ($argv[2] ?? '') == '') {
-		fwrite(STDERR,"Usage: php touchosc_layout.php --generic FILE\n");
+	require_once("_openstagecontrol.php");
+	$option = $argv[1] ?? '';
+	if(($option <> "--generic" AND $option <> "--generic-ostc") OR ($argv[2] ?? '') == '') {
+		fwrite(STDERR,"Usage: php touchosc_layout.php --generic|--generic-ostc FILE\n");
 		exit(1);
 		}
-	file_put_contents($argv[2],tosc_layout_file(tosc_generic_layout(),"Bol Processor — OSC input (send to port 7401 of the computer)"));
+	$title = "Bol Processor — OSC input (send to port 7401 of the computer)";
+	if($option == "--generic") file_put_contents($argv[2],tosc_layout_file(tosc_generic_layout(),$title));
+	else file_put_contents($argv[2],ostc_session_file(tosc_generic_layout(),$title));
 	echo "Written: ".$argv[2]."\n";
 	exit(0);
 	}
 ob_start(); // _basic_tasks.php must not add anything to the file
 require_once("_basic_tasks.php");
+require_once("_openstagecontrol.php");
 ob_end_clean();
 session_write_close();
 
@@ -42,9 +49,16 @@ if($interaction == '' OR $name == '') {
 $o = oscin_settings();
 $port = ($o['port'] > 0) ? $o['port'] : OSC_IN_DEFAULT_PORT;
 $title = "Bol Processor — ".$name." — OSC input (send to port ".$port." of the computer)";
-$data = tosc_layout_file(tosc_read_interaction($interaction,$glossary),$title);
-header("Content-Type: application/octet-stream");
-header("Content-Disposition: attachment; filename=\"".$name.".tosc\"");
+if(($_GET['format'] ?? '') == "ostc") {
+	$data = ostc_session_file(tosc_read_interaction($interaction,$glossary),$title);
+	header("Content-Type: application/json; charset=utf-8");
+	header("Content-Disposition: attachment; filename=\"".ostc_file_name($name)."\"");
+	}
+else {
+	$data = tosc_layout_file(tosc_read_interaction($interaction,$glossary),$title);
+	header("Content-Type: application/octet-stream");
+	header("Content-Disposition: attachment; filename=\"".$name.".tosc\"");
+	}
 header("Content-Length: ".strlen($data));
 header("Cache-Control: no-store");
 echo $data;

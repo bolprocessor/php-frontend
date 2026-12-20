@@ -1,0 +1,915 @@
+{
+    "createdWith": "Open Stage Control",
+    "version": "1.31.2",
+    "type": "session",
+    "content": {
+        "type": "root",
+        "colorBg": "rgb(20,20,26)",
+        "widgets": [
+            {
+                "type": "text",
+                "id": "title",
+                "left": "1.562%",
+                "top": "0.625%",
+                "width": "84.375%",
+                "height": "5%",
+                "default": "Bol Processor — OSC input (send to port 7401 of the computer)",
+                "colorText": "rgb(255,255,255)",
+                "align": "left"
+            },
+            {
+                "type": "fader",
+                "id": "fader1",
+                "left": "1.562%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    48
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader1_label",
+                "left": "1.172%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#48",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "fader",
+                "id": "fader2",
+                "left": "10.938%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    49
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader2_label",
+                "left": "10.547%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#49",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "fader",
+                "id": "fader3",
+                "left": "20.312%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    50
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader3_label",
+                "left": "19.922%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#50",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "fader",
+                "id": "fader4",
+                "left": "29.688%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    51
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader4_label",
+                "left": "29.297%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#51",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "fader",
+                "id": "fader5",
+                "left": "39.062%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    52
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader5_label",
+                "left": "38.672%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#52",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "fader",
+                "id": "fader6",
+                "left": "48.438%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    53
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader6_label",
+                "left": "48.047%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#53",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "fader",
+                "id": "fader7",
+                "left": "57.812%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    54
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader7_label",
+                "left": "57.422%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#54",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "fader",
+                "id": "fader8",
+                "left": "67.188%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    55
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader8_label",
+                "left": "66.797%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#55",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "fader",
+                "id": "fader9",
+                "left": "76.562%",
+                "top": "6.875%",
+                "width": "7.812%",
+                "height": "47.5%",
+                "colorWidget": "rgb(140,140,153)",
+                "range": {
+                    "min": 0,
+                    "max": 127
+                },
+                "decimals": 0,
+                "address": "/bp/cc",
+                "preArgs": [
+                    56
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "text",
+                "id": "fader9_label",
+                "left": "76.172%",
+                "top": "55%",
+                "width": "8.594%",
+                "height": "8.75%",
+                "default": "#56",
+                "colorText": "rgb(255,255,255)"
+            },
+            {
+                "type": "button",
+                "id": "pad0",
+                "left": "1.562%",
+                "top": "89.375%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "0",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[0] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[0] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    0
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad1",
+                "left": "12.109%",
+                "top": "89.375%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "1",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[1] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[1] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    1
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad2",
+                "left": "22.656%",
+                "top": "89.375%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "2",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[2] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[2] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    2
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad3",
+                "left": "33.203%",
+                "top": "89.375%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "3",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[3] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[3] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    3
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad4",
+                "left": "43.75%",
+                "top": "89.375%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "4",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[4] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[4] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    4
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad5",
+                "left": "54.297%",
+                "top": "89.375%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "5",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[5] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[5] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    5
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad6",
+                "left": "64.844%",
+                "top": "89.375%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "6",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[6] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[6] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    6
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad7",
+                "left": "75.391%",
+                "top": "89.375%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "7",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[7] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[7] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    7
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad8",
+                "left": "1.562%",
+                "top": "77.5%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "8",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[8] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[8] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    8
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad9",
+                "left": "12.109%",
+                "top": "77.5%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "9",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[9] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[9] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    9
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad10",
+                "left": "22.656%",
+                "top": "77.5%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "10",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[10] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[10] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    10
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad11",
+                "left": "33.203%",
+                "top": "77.5%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "11",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[11] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[11] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    11
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad12",
+                "left": "43.75%",
+                "top": "77.5%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "12",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[12] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[12] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    12
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad13",
+                "left": "54.297%",
+                "top": "77.5%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "13",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[13] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[13] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    13
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad14",
+                "left": "64.844%",
+                "top": "77.5%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "14",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[14] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[14] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    14
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad15",
+                "left": "75.391%",
+                "top": "77.5%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "15",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[15] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[15] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    15
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad16",
+                "left": "1.562%",
+                "top": "65.625%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "16",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[16] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[16] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    16
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad17",
+                "left": "12.109%",
+                "top": "65.625%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "17",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[17] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[17] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    17
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad18",
+                "left": "22.656%",
+                "top": "65.625%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "18",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[18] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[18] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    18
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad19",
+                "left": "33.203%",
+                "top": "65.625%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "19",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[19] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[19] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    19
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad20",
+                "left": "43.75%",
+                "top": "65.625%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "20",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[20] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[20] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    20
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad21",
+                "left": "54.297%",
+                "top": "65.625%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "21",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[21] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[21] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    21
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad22",
+                "left": "64.844%",
+                "top": "65.625%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "22",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[22] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[22] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    22
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "pad23",
+                "left": "75.391%",
+                "top": "65.625%",
+                "width": "9.375%",
+                "height": "10%",
+                "label": "23",
+                "wrap": "soft",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "colorTextOn": "rgb(255,255,255)",
+                "colorFill": "JS{ var lights = @{lights}; var light = lights ? lights[23] : null; return (light && light[0] > 0) ? light[1] : 'rgb(89,89,89)'; }",
+                "alphaFillOff": "JS{ var lights = @{lights}; var light = lights ? lights[23] : null; if(!light || light[0] == 0) return 0.6; if(light[0] == 1) return 0.25; if(light[0] == 2) return 1; return @{blink} ? 1 : 0.1; }",
+                "alphaFillOn": 1,
+                "mode": "push",
+                "on": 127,
+                "off": 0,
+                "address": "/bp/note",
+                "preArgs": [
+                    23
+                ],
+                "typeTags": "ii"
+            },
+            {
+                "type": "button",
+                "id": "space",
+                "left": "86.719%",
+                "top": "65.625%",
+                "width": "11.719%",
+                "height": "10%",
+                "label": "SPACE",
+                "colorWidget": "rgb(89,89,89)",
+                "colorText": "rgb(255,255,255)",
+                "alphaFillOff": 0.6,
+                "alphaFillOn": 1,
+                "mode": "tap",
+                "on": 1,
+                "address": "/bp/space",
+                "typeTags": "i"
+            },
+            {
+                "type": "button",
+                "id": "stop",
+                "left": "86.719%",
+                "top": "89.375%",
+                "width": "11.719%",
+                "height": "10%",
+                "label": "STOP",
+                "colorWidget": "rgb(204,51,51)",
+                "colorText": "rgb(255,255,255)",
+                "alphaFillOff": 0.6,
+                "alphaFillOn": 1,
+                "mode": "tap",
+                "on": 1,
+                "address": "/bp/quit",
+                "typeTags": "i"
+            },
+            {
+                "type": "variable",
+                "id": "lights",
+                "comments": "Lights of the pads: {KEY: [STATE, colour]}"
+            },
+            {
+                "type": "variable",
+                "id": "blink",
+                "comments": "Phase of the blinking pads"
+            },
+            {
+                "type": "variable",
+                "id": "light_in",
+                "address": "/bp/light",
+                "onValue": "// Lights of the pads sent by the Bol Processor: /bp/light KEY STATE COLOUR (STATE 0 off, 1 dim, 2 lit, 3 blinking)\nvar PALETTE = [\"rgb(89,89,89)\",\"rgb(230,230,230)\",\"rgb(230,230,230)\",\"rgb(230,230,230)\",\"rgb(230,230,230)\",\"rgb(217,38,38)\",\"rgb(217,38,38)\",\"rgb(217,38,38)\",\"rgb(242,140,26)\",\"rgb(242,140,26)\",\"rgb(242,140,26)\",\"rgb(242,140,26)\",\"rgb(242,217,38)\",\"rgb(242,217,38)\",\"rgb(242,217,38)\",\"rgb(242,217,38)\",\"rgb(242,217,38)\",\"rgb(242,217,38)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,179,77)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(51,115,230)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\",\"rgb(204,64,191)\"];\nif(!Array.isArray(value) || value.length < 3) return;\nvar key = Math.round(value[0]), state = Math.round(value[1]), colour = Math.round(value[2]);\nvar lights = Object.assign({}, get('lights') || {});\nlights[key] = [state, PALETTE[colour] || PALETTE[21]];\nset('lights', lights, {send: false});",
+                "comments": "Receives /bp/light KEY STATE COLOUR from the Bol Processor"
+            },
+            {
+                "type": "script",
+                "id": "timer",
+                "onCreate": "// /bp/ping every 2 seconds tells the Bol Processor where to send the lights; blinking pads change every 250 ms\nvar ticks = 0;\nsetInterval(function() {\n  if(ticks % 8 == 0) send('/bp/ping');\n  ticks++;\n  var lights = get('lights') || {}, blinking = false;\n  for(var key in lights) if(lights[key][0] == 3) blinking = true;\n  set('blink', blinking ? (ticks % 2) : 1, {send: false});\n}, 250);"
+            }
+        ]
+    }
+}
