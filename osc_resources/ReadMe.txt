@@ -188,30 +188,51 @@ Other messages:
 /bp/quit                              stops the performance, as the STOP button
 /bp/ping                              answered with /bp/pong
 
+Sent by the Bol Processor to the programs of the OSC input (at their port, and at the port of OSC input + 1):
+/bp/light key state colour            light of a pad of a group "IN Choose ... = pads ..."
+                                      (state 0 off, 1 dim, 2 lit, 3 blinking)
+
 BP_TouchOSC_controller.tosc is a layout for TouchOSC (https://hexler.net/touchosc, MacOS, Windows, Linux,
 iOS, Android) imitating the AKAI APC mini mk2 of the examples:
     9 faders    /bp/cc 48 to 56, value 0 to 127, channel 1
-                (as -in.robot_horse and -in.robot_horse_pads: volume, pan, reverb of hoofs, head, tail)
     24 pads     /bp/note key 0 to 23, velocity 127 when pressed and 0 when released, channel 1
-                (keys 0 to 7: gait, 8 to 10: head, 16 and 17: tail of -gr.robot_horse_pads)
     SPACE       /bp/space
     STOP        /bp/quit
+Its faders and pads are named by their numbers.
+A project whose glossary is -gl.AKAI_APCmini and which has an interaction file (-in) gets its own layout,
+named after it (e.g. robot_horse_pads.tosc for -gr.robot_horse_pads). It is made from its interaction file
+when it is downloaded:
+    - the faders and pads are those of the interaction file, with their controllers, keys and channels;
+    - their names are taken from its comments, e.g. "// gait: stand, walk, trot..." after a group of pads
+      (one name per pad, separated by commas), or "// hoofbeats: ..." after a volume, pan or reverb;
+    - the pads have the colours of their groups.
+A change of the interaction file gives a new layout, to be downloaded again.
 TouchOSC is not part of the Bol Processor: it is a commercial app by Hexler. Install it on a phone or tablet
 (App Store, Google Play) or on a computer (download from https://hexler.net/touchosc).
 To use it:
-1. Download it with the link "TouchOSC layout" of the line "OSC input", below the MIDI ports of a project page
-   in a real-time format (MIDI, Csound, SuperCollider, OSC), and open it in TouchOSC.
-2. In TouchOSC, open the window "Connections" with the chain icon of the toolbar, tab "OSC":
+1. On a project page in a real-time format (MIDI, Csound, SuperCollider, OSC), click "Settings" on the line
+   "OSC input", below the MIDI ports, type a port (e.g. 7401) and click SAVE
+   (check "also from other computers" for a phone or tablet).
+2. Download the layout with the link "TouchOSC layout", shown below the line "OSC input" once it is on,
+   and open it in TouchOSC. This is the layout of the project if it has one, otherwise BP_TouchOSC_controller.tosc.
+3. In TouchOSC, open the window "Connections" with the chain icon of the toolbar, tab "OSC":
    - check "Connection 1" and choose "UDP";
    - Host: the IP address of the computer running the Bol Processor (127.0.0.1 if TouchOSC runs on the same computer);
-   - Send Port: the port of OSC input (7401);
-   - Receive Port: leave it empty;
+   - Send Port: the same port (7401);
+   - Receive Port: the port of OSC input + 1 (7402), to light the pads;
    - click "Done".
-3. On the project page, set "OSC input" to this port (check "also from other computers" for a phone or tablet).
 4. Play the project (e.g. -gr.robot_horse_pads in real-time OSC with the robot horse.py).
 In this setup, the MIDI input and output settings of the project are not used: TouchOSC sends OSC messages
 to the Bol Processor, which sends OSC messages to the robot (and its sounds to Csound). No MIDI device is needed,
 and the MIDI ports may be left as they are.
-The pads are not lit: lights are sent to MIDI outputs only.
-To change it, edit the layout in TouchOSC's editor, or change the script that made it:
-docs-developer/touchosc/make_touchosc_layout.py of the source code.
+The pads of the groups of the interaction file ("IN Choose ... = pads ...") are lit as on the APC mini mk2:
+    - the option heard is lit;
+    - a pad pressed blinks until its option is heard;
+    - the other pads of its group are dim.
+The Bol Processor sends "/bp/light KEY STATE COLOUR" (STATE 0 off, 1 dim, 2 lit, 3 blinking) to the programs
+that sent it OSC input, at the port they send from and at the port of OSC input + 1. A script of the layout
+sends /bp/ping every 2 seconds, so that the Bol Processor knows where to send the lights.
+At the end of the performance, the pads get back the colours of the layout.
+To change it, edit the layout in TouchOSC's editor, or change the interaction file of the project.
+The layouts are made by php/_touchosc.php; "php touchosc_layout.php --generic FILE", run in the folder php,
+writes BP_TouchOSC_controller.tosc.

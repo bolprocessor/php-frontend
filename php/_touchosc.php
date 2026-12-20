@@ -5,6 +5,7 @@
 //   pads    /bp/note KEY VELOCITY CHANNEL        (127 when pressed, 0 when released)
 //   SPACE   /bp/space                            (ends _script(Wait for Space))
 //   STOP    /bp/quit                             (same as the STOP button)
+// and lighting its pads with the messages "/bp/light KEY STATE COLOUR" of the console (2026-12-20, see tosc_lights_script()).
 // The layout of a project is made from its interaction file ('-in'), whose names of numbers (Fader1, Green...) are those of its glossary ('-gl'):
 // its faders and pads get the names written in the comments of the interaction file, e.g. "// gait: stand, walk, trot..." after a group of pads.
 // Without an interaction file, the layout has 9 faders (#48 to #56) and 24 pads (keys 0 to 23), named by their numbers only:
@@ -188,6 +189,75 @@ function tosc_label($name,$text,$frame,$size = 14,$colour = array(1,1,1)) {
 	return tosc_node("LABEL",$name,$frame,NULL,$properties,$values,'');
 	}
 
+function tosc_lights_script($positions,$pads) {
+	// 2026-12-20 Lua script of the root of the layout: lights of the pads sent by the console (PadLightToOSC(), source/BP3/PadGroups.c)
+	// as "/bp/light KEY STATE COLOUR": STATE 0 off (the pad gets its colour of the layout back), 1 dim, 2 lit, 3 blinking;
+	// COLOUR is the velocity lighting a pad of the APC mini mk2, shown with the colours of tosc_apc_colour().
+	// The console sends them to the programs that sent OSC input, at the port of the OSC input + 1 (Receive Port of the connection),
+	// so the script sends /bp/ping every 2 seconds: the console then knows where to send them, even if TouchOSC started after it.
+	$base = array();
+	foreach($positions as $key => $p) {
+		$c = tosc_apc_colour(isset($pads[$key]) ? $pads[$key]['colour'] : 0);
+		$base[] = "[".$key."]={".tosc_float($c[0]).",".tosc_float($c[1]).",".tosc_float($c[2])."}";
+		}
+	$palette = array();
+	for($v = 1; $v < 128; $v++) {
+		$c = tosc_apc_colour($v);
+		$palette[] = "{".tosc_float($c[0]).",".tosc_float($c[1]).",".tosc_float($c[2])."}";
+		}
+	return "-- Lights of the pads sent by the Bol Processor: /bp/light KEY STATE COLOUR
+-- STATE 0 off, 1 dim, 2 lit, 3 blinking. /bp/ping tells the Bol Processor where to send them.
+local BASE = {".implode(",",$base)."}
+local PALETTE = {".implode(",",$palette)."}
+local ALPHA = {[1] = 0.3, [2] = 1.0}
+local DARK = 0.12
+local state, colour = {}, {}
+local lastPing, blinkOn = -10000, true
+
+local function paint(key, alpha)
+  local pad = self.children['pad' .. key]
+  if pad == nil or BASE[key] == nil then return end
+  local c = BASE[key]
+  if state[key] ~= 0 then
+    if colour[key] ~= nil and PALETTE[colour[key]] ~= nil then c = PALETTE[colour[key]] end
+  end
+  pad.color = Color(c[1], c[2], c[3], alpha)
+end
+
+local function show(key)
+  local st = state[key]
+  if st == 3 then paint(key, blinkOn and 1.0 or DARK)
+  elseif st == 0 then paint(key, 1.0)
+  else paint(key, ALPHA[st] or 1.0) end
+end
+
+function onReceiveOSC(message, connections)
+  if message[1] ~= '/bp/light' then return end
+  local args = message[2]
+  if args == nil or #args < 3 then return end
+  local key = math.floor(args[1].value)
+  state[key] = math.floor(args[2].value)
+  colour[key] = math.floor(args[3].value)
+  show(key)
+end
+
+function update()
+  local now = getMillis()
+  if now - lastPing >= 2000 then
+    lastPing = now
+    sendOSC('/bp/ping')
+  end
+  local on = (math.floor(now / 250) % 2) == 0
+  if on ~= blinkOn then
+    blinkOn = on
+    for key, st in pairs(state) do
+      if st == 3 then show(key) end
+    end
+  end
+end
+";
+	}
+
 function tosc_layout_xml($layout,$title) {
 	// Faders on top, pads below as on the APC mini mk2 (keys 0 to 7 on the bottom row), SPACE and STOP on the right
 	$faders = $layout['faders'];
@@ -245,7 +315,8 @@ function tosc_layout_xml($layout,$title) {
 		$children .= tosc_node("BUTTON",$b[0],array(1110,$b[2],150,80),$b[3],tosc_property("i","buttonType",0),'',tosc_osc($b[1],'',"RISE"));
 		$children .= tosc_label($b[0]."_label",strtoupper($b[0]),array(1110,$b[2],150,80),18);
 		}
-	$top = tosc_node("GROUP","BolProcessor",array(0,0,1280,$height),array(0.08,0.08,0.10),'','','',$children);
+	$script = (count($positions) > 0) ? tosc_property("s","script",tosc_lights_script($positions,$pads)) : '';
+	$top = tosc_node("GROUP","BolProcessor",array(0,0,1280,$height),array(0.08,0.08,0.10),$script,'','',$children);
 	return "<lexml version=\"3\">".$top."</lexml>";
 	}
 
