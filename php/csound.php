@@ -316,6 +316,9 @@ if(!is_array($csound_json)) {
 	die();
 	}
 $csound_values = cs_values($csound_json);
+// 2026-12-21 Distribution notice (e.g. licence of the recordings), on top of the page - by Claude
+$notice = (string) cs_get($csound_values,"DistributionNotice",'');
+if(trim($notice) <> '') echo "<div style=\"border:2px solid DarkOrange; border-radius:6px; padding:0.6em 1em; margin:0.8em 0; max-width:60em; text-align:left;\"><p style=\"margin:0;\"><b>Distribution notice</b></p><p style=\"margin:0.4em 0 0 0;\">".csound_notice_html($notice)."</p></div>";
 echo "<p class=\"green-text\">".str_replace("\n","<br />",cs_get($csound_json,'header',''))."</p>";
 
 echo "<form method=\"post\" action=\"".$url_this_page."\" enctype=\"multipart/form-data\">";

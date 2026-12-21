@@ -1824,6 +1824,7 @@ function SaveCsoundInstruments($verbose,$dir,$filename,$temp_folder,$force,$page
 		return "error";
 		}
 	$data['tables'] = $page['tables'];
+	$data['notice'] = csound_resource_notice(@file_get_contents($dir.$filename)); // 2026-12-21 Kept from the file being replaced
 	$json = csound_data_to_json($file_header,$data);
 	@unlink($dir.$filename);
 	file_put_contents($dir.$filename,$json);
@@ -2160,6 +2161,8 @@ function csound_data_to_json($file_header,$data) {
 	// Returns the JSON text of a Csound resource. To add a value to the file, add it here and read it by its key in csound.php.
 	$json = array();
 	$json['header'] = $file_header;
+	// 2026-12-21 Distribution notice of the resource (e.g. the licence of its recordings), shown on top of its page and kept by every save - by Claude
+	if(isset($data['notice']) AND trim($data['notice']) <> '') $json["Distribution notice"] = cs_item("DistributionNotice",$data['notice']);
 	$json["Csound orchestra file"] = cs_item("CsoundOrchestraName",$data['orchestra']);
 	foreach($data['channels'] as $ch => $index)
 		$json["Index of the instrument associated with MIDI channel ".$ch." (-1 means none)"] = cs_item("WhichCsoundInstrumentForChannel[".$ch."]",$index); // 2026-11-12 Same name as in the console
@@ -2231,6 +2234,19 @@ function convert_csound_resources_to_json($dir,$dir_trash) {
 		else @unlink($temp_file);
 		}
 	return $converted;
+	}
+
+function csound_resource_notice($content) {
+	// 2026-12-21 Returns the distribution notice of a Csound or SuperCollider resource (key "DistributionNotice"), or '' - by Claude
+	if(!is_string($content) OR !csound_is_json($content)) return '';
+	$json = csound_json_decode($content);
+	return is_array($json) ? (string) cs_get(cs_values($json),"DistributionNotice",'') : '';
+	}
+
+function csound_notice_html($notice) {
+	// 2026-12-21 HTML of a distribution notice: lines kept, web addresses made links - by Claude
+	$html = nl2br(htmlspecialchars(trim($notice)));
+	return preg_replace('~(https?://[^\s<]+[^\s<.,;:)])~','<a href="$1" target="_blank" rel="noreferrer noopener">$1</a>',$html);
 	}
 
 function csound_read_resource($content) {
