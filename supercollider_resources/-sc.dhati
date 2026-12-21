@@ -1,0 +1,3958 @@
+{
+    "header": "// Bol Processor BP3\n// SuperCollider resource file \"-sc.dhati\": spoken bols (Piper, voice pratham, licence CC BY-NC-SA 4.0)",
+    "Distribution notice": {
+        "key": "DistributionNotice",
+        "value": "The spoken syllables played by these instruments (folder csound_resources/bols_pratham/) were cut from phrases spoken by the neural speech synthesiser Piper (https://github.com/rhasspy/piper) with the voice hi_IN-pratham-medium (https://huggingface.co/rhasspy/piper-voices, trained by https://github.com/PravalX).\nThe licence of this voice is Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0): http://creativecommons.org/licenses/by-nc-sa/4.0/\nChanges: the phrases were cut into syllables, one occurrence of each syllable was kept, its level was normalised, and it was resampled from 22050 to 44100 Hz.\nThese sound files are distributed under the same licence: they may be shared and adapted for non-commercial purposes, giving the same credit, and works made from them must be shared under the same licence."
+    },
+    "Csound orchestra file": {
+        "key": "CsoundOrchestraName",
+        "value": "dhati.scd"
+    },
+    "Index of the instrument associated with MIDI channel 1 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[1]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 2 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[2]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 3 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[3]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 4 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[4]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 5 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[5]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 6 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[6]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 7 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[7]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 8 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[8]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 9 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[9]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 10 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[10]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 11 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[11]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 12 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[12]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 13 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[13]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 14 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[14]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 15 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[15]",
+        "value": -1
+    },
+    "Index of the instrument associated with MIDI channel 16 (-1 means none)": {
+        "key": "WhichCsoundInstrumentForChannel[16]",
+        "value": -1
+    },
+    "Csound instruments": {
+        "key": "CsInstruments",
+        "value": [
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "reed"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 1
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Lahra melody"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": -1.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_dha"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 11
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable dha (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_ti"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 12
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable ti (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_ge"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 13
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable ge (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_na"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 14
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable na (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_dhee"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 15
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable dhee (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_ra"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 16
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable: r of tir (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_ki"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 17
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable: ki of kiṭ (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_ta"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 18
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable ta (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_ke"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 19
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable ke (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_tee"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 20
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable tee (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_tir_ti"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 21
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable: ti of tir (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            },
+            {
+                "Name of this instrument": {
+                    "key": "CsInstrumentName",
+                    "value": "bol_kit_t"
+                },
+                "Index of this instrument": {
+                    "key": "CsInstrumentIndex",
+                    "value": 22
+                },
+                "Comment on this instrument": {
+                    "key": "CsInstrumentComment",
+                    "value": "Spoken syllable: ṭ of kiṭ (Piper, voice pratham)"
+                },
+                "Number of arguments": {
+                    "key": "iargmax",
+                    "value": 10
+                },
+                "Argument of dilation ratio (-1 means empty)": {
+                    "key": "CsDilationRatioIndex",
+                    "value": -1
+                },
+                "Argument of attack velocity (-1 means empty)": {
+                    "key": "CsAttackVelocityIndex",
+                    "value": -1
+                },
+                "Argument of release velocity (-1 means empty)": {
+                    "key": "CsReleaseVelocityIndex",
+                    "value": -1
+                },
+                "Argument of pitch": {
+                    "key": "CsPitchIndex",
+                    "value": 4
+                },
+                "CsPitchFormat": {
+                    "key": "CsPitchFormat",
+                    "value": "OPPC",
+                    "unit": "enum"
+                },
+                "Argument of start pitchbend": {
+                    "key": "CsPitchBendStartIndex",
+                    "value": 8
+                },
+                "Argument of end pitchbend": {
+                    "key": "CsPitchBendEndIndex",
+                    "value": 9
+                },
+                "Argument of start volume": {
+                    "key": "CsVolumeStartIndex",
+                    "value": 5
+                },
+                "Argument of end volume": {
+                    "key": "CsVolumeEndIndex",
+                    "value": 6
+                },
+                "Argument of start pressure": {
+                    "key": "CsPressureStartIndex",
+                    "value": -1
+                },
+                "Argument of end pressure": {
+                    "key": "CsPressureEndIndex",
+                    "value": -1
+                },
+                "Argument of start modulation": {
+                    "key": "CsModulationStartIndex",
+                    "value": -1
+                },
+                "Argument of end modulation": {
+                    "key": "CsModulationEndIndex",
+                    "value": -1
+                },
+                "Argument of start panoramic": {
+                    "key": "CsPanoramicStartIndex",
+                    "value": -1
+                },
+                "Argument of end panoramic": {
+                    "key": "CsPanoramicEndIndex",
+                    "value": -1
+                },
+                "pitchbendrange": {
+                    "key": "pitchbendrange",
+                    "value": 1200.0,
+                    "unit": "cents"
+                },
+                "Argument of pitchbend table (-1 means empty)": {
+                    "key": "pitchbendtable",
+                    "value": 10
+                },
+                "Argument of volume table (-1 means empty)": {
+                    "key": "volumetable",
+                    "value": 7
+                },
+                "Argument of pressure table (-1 means empty)": {
+                    "key": "pressuretable",
+                    "value": -1
+                },
+                "Argument of modulation table (-1 means empty)": {
+                    "key": "modulationtable",
+                    "value": -1
+                },
+                "Argument of panoramic table (-1 means empty)": {
+                    "key": "panoramictable",
+                    "value": -1
+                },
+                "Pitchbend GEN type": {
+                    "key": "pitchbendGEN",
+                    "value": 7
+                },
+                "Volume GEN type": {
+                    "key": "volumeGEN",
+                    "value": 7
+                },
+                "Pressure GEN type": {
+                    "key": "pressureGEN",
+                    "value": 7
+                },
+                "Modulation GEN type": {
+                    "key": "modulationGEN",
+                    "value": 7
+                },
+                "Panoramic GEN type": {
+                    "key": "panoramicGEN",
+                    "value": 7
+                },
+                "MIDI pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogx",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "Csound pitchbend is logarithmic": {
+                    "key": "rPitchBend.islogy",
+                    "value": 1,
+                    "unit": "boolean"
+                },
+                "MIDI volume is logarithmic": {
+                    "key": "rVolume.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound volume is logarithmic": {
+                    "key": "rVolume.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI pressure is logarithmic": {
+                    "key": "rPressure.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound pressure is logarithmic": {
+                    "key": "rPressure.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI modulation is logarithmic": {
+                    "key": "rModulation.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound modulation is logarithmic": {
+                    "key": "rModulation.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI panoramic is logarithmic": {
+                    "key": "rPanoramic.islogx",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "Csound panoramic is logarithmic": {
+                    "key": "rPanoramic.islogy",
+                    "value": 0,
+                    "unit": "boolean"
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #1": {
+                    "key": "CsPitchBend[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #2": {
+                    "key": "CsPitchBend[1]",
+                    "value": 8191.5
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #3": {
+                    "key": "CsPitchBend[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #4": {
+                    "key": "CsPitchBend[3]",
+                    "value": -1200.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #5": {
+                    "key": "CsPitchBend[4]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pitchbend conversion (number > 100000 means no mapping) #6": {
+                    "key": "CsPitchBend[5]",
+                    "value": 1200.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsVolume[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsVolume[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsVolume[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsVolume[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsVolume[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound volume mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsVolume[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPressure[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPressure[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPressure[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPressure[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPressure[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound pressure mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPressure[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsModulation[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsModulation[1]",
+                    "value": 8192.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsModulation[2]",
+                    "value": 16383.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsModulation[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsModulation[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound modulation mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsModulation[5]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #1": {
+                    "key": "CsPanoramic[0]",
+                    "value": 0.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #2": {
+                    "key": "CsPanoramic[1]",
+                    "value": 64.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #3": {
+                    "key": "CsPanoramic[2]",
+                    "value": 127.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #4": {
+                    "key": "CsPanoramic[3]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #5": {
+                    "key": "CsPanoramic[4]",
+                    "value": 2147483647.0
+                },
+                "MIDI to Csound panoramic mapping (number > 100000 means no mapping) #6": {
+                    "key": "CsPanoramic[5]",
+                    "value": 2147483647.0
+                },
+                "Number of additional parameters": {
+                    "key": "ipmax",
+                    "value": 0
+                }
+            }
+        ]
+    },
+    "Associated tonality file": {
+        "key": "TonalityFileName",
+        "value": ""
+    }
+}

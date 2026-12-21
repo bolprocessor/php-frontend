@@ -44,7 +44,7 @@ if(same_folder($dir,$kind_dirs['fixed'])) echo " <small>(fixed)</small>";
 echo "</h2>";
 if($sc_page) {
 	echo "<p>Instruments of this file are played in <b>real-time SuperCollider</b> by the SynthDefs of the same names (e.g. <i>_ins(violin)</i> by SynthDef <i>violin</i>).<br />";
-	echo "Their fields (pitch, volume, velocity, panoramic…) are sent to the SynthDef by name: ‘freq’ (always in Hz), ‘vol’ and ‘vol2’, ‘vel’, ‘pan’ and ‘pan2’, ‘mod’ and ‘mod2’, ‘press’ and ‘press2’, ‘bend’ and ‘bend2’,<br />and each additional parameter under its own name (e.g. ‘splash’ and ‘splash2’). Field numbers only need to be different from each other. Function tables (GEN 7) of continuous parameters are sent as envelopes, e.g. ‘bendenv’ or ‘slideenv’ (see ‘0-default.scd’).</p>";
+	echo "Their fields (pitch, volume, velocity, panoramic…) are sent to the SynthDef by name: ‘freq’ (always in Hz), ‘vol’ and ‘vol2’, ‘vel’, ‘pan’ and ‘pan2’, ‘mod’ and ‘mod2’, ‘press’ and ‘press2’, ‘bend’ and ‘bend2’, and each additional parameter under its own name (e.g. ‘splash’ and ‘splash2’). Field numbers only need to be different from each other. Function tables (GEN 7) of continuous parameters are sent as envelopes, e.g. ‘bendenv’ or ‘slideenv’ (see ‘0-default.scd’).</p>";
 	}
 save_settings("last_name",$filename);
 if($read_only) {

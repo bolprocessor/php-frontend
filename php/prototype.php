@@ -453,11 +453,11 @@ if(isset($_POST['savethisprototype']) OR isset($_POST['suppress_pressure']) OR i
 	fwrite($handle,$CyclicAfter."\n");
 	if(isset($_POST['ForceIntegerCycles'])) $ForceIntegerCycles = 1;
 	else $ForceIntegerCycles = 0;
-/*	if(isset($_POST['DiscardNoteOffs'])) $DiscardNoteOffs = 1;
-	else $DiscardNoteOffs = 0; */
-	$DiscardNoteOffs = 0;
+	// 2026-12-20 The line of the obsolete "Discard NoteOffs" holds "Spoken" (see so_temp_lines())
+	if(isset($_POST['Spoken'])) $Spoken = 1;
+	else $Spoken = 0;
 	fwrite($handle,$ForceIntegerCycles."\n");
-	fwrite($handle,$DiscardNoteOffs."\n");
+	fwrite($handle,$Spoken."\n");
 	
 	if(isset($_POST['StrikeAgain']))
 		$StrikeAgain = $_POST['StrikeAgain'];
@@ -834,7 +834,7 @@ $CyclicMode = $object_param[$j++];
 if($CyclicMode == -2) $CyclicMode = 1;
 $CyclicAfter = $object_param[$j++];
 $ForceIntegerCycles = $object_param[$j++];
-$DiscardNoteOffs = $object_param[$j++]; // Obsolete
+$Spoken = $object_param[$j++]; // 2026-12-20 Formerly DiscardNoteOffs (obsolete)
 
 $StrikeAgain = $object_param[$j++];
 
@@ -960,6 +960,12 @@ echo "> Accept key expand and mapping<br />";
 echo "<input type=\"checkbox\" name=\"OkVelocity\"";
 if($OkVelocity) echo " checked";
 echo "> Accept velocity changes<br />";
+
+// 2026-12-20 Prosody of spoken objects (bols): accents and intonation computed by the console from the _tala() of the item
+echo "<p>SPEECH (Csound, SuperCollider)</p>";
+echo "<input type=\"checkbox\" name=\"Spoken\"";
+if($Spoken) echo " checked";
+echo "> Spoken (apply prosody: accents and intonation from <span class=\"green-text\">_tala()</span>)<br />";
 
 echo "<p>LOCATION</p>";
 echo "<input type=\"radio\" name=\"OkRelocate\" value=\"1\"";

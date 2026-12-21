@@ -2333,6 +2333,7 @@ function so_prototype_fields() {
 	$f["CyclicMode"] = array("Cyclic mode","enum:mode",1,'');
 	$f["CyclicAfter"] = array("Cyclic after","float",0.,"ms or percent");
 	$f["ForceIntegerCycles"] = array("Force integer number of cycles","bool",0,"boolean");
+	$f["Spoken"] = array("Spoken (apply prosody)","bool",0,"boolean"); // 2026-12-20 Accents and intonation computed by the console from _tala() (Prosody.c)
 	$f["StrikeAgain"] = array("Strike again NoteOn's","enum:strike",-1,'');
 	$f["CsoundInstrumentMode"] = array("Csound instrument mode","enum:csound",-1,'');
 	$f["CsoundInstr"] = array("Csound instrument #","int",-1,'');
@@ -2364,7 +2365,8 @@ function so_bits() {
 function so_temp_lines() {
 	// Values of a prototype in the order of the temporary files edited by prototype.php, which is that of the former line format.
 	// "#bits" is the line of digits (see so_bits()), the other "#..." lines are no longer used and get a constant value.
-	return array("Type","Resolution","DefaultChannel","Tref","Quan","#bits","RescaleMode","AlphaMin","AlphaMax","DelayMode","MaxDelay","ForwardMode","MaxForward","#notused","division","ContBegMode","MaxBegGap","ContEndMode","MaxEndGap","CoverBegMode","MaxCoverBeg","CoverEndMode","MaxCoverEnd","TruncBegMode","MaxTruncBeg","TruncEndMode","MaxTruncEnd","PivMode","PivPos","AlphaCtrlNr","AlphaCtrlChan","OkTransp","OkArticul","OkVolume","OkPan","OkMap","OkVelocity","Preroll","Postroll","PreRollMode","PostRollMode","CyclicMode","CyclicAfter","ForceIntegerCycles","#discardnoteoffs","StrikeAgain","CsoundInstrumentMode","CsoundInstr","Tpict","#color","#color","#color");
+	// 2026-12-20 "Spoken" takes the line of the obsolete "Discard NoteOffs" (always 0), so temporary files keep their length.
+	return array("Type","Resolution","DefaultChannel","Tref","Quan","#bits","RescaleMode","AlphaMin","AlphaMax","DelayMode","MaxDelay","ForwardMode","MaxForward","#notused","division","ContBegMode","MaxBegGap","ContEndMode","MaxEndGap","CoverBegMode","MaxCoverBeg","CoverEndMode","MaxCoverEnd","TruncBegMode","MaxTruncBeg","TruncEndMode","MaxTruncEnd","PivMode","PivPos","AlphaCtrlNr","AlphaCtrlChan","OkTransp","OkArticul","OkVolume","OkPan","OkMap","OkVelocity","Preroll","Postroll","PreRollMode","PostRollMode","CyclicMode","CyclicAfter","ForceIntegerCycles","Spoken","StrikeAgain","CsoundInstrumentMode","CsoundInstr","Tpict","#color","#color","#color");
 	}
 
 function so_type_of($type) {
@@ -9296,6 +9298,7 @@ function is_performance_control($text) {
 		case "_articulcont":
 		case "_articulfixed":
 		case "_breath":
+		case "_tala": // 2026-12-20
 		case "_articulstep":
 		case "_capture":
 		case "_chan":

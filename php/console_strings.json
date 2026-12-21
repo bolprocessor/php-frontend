@@ -235,7 +235,8 @@
         "65 2 _scale",
         "66 1 _capture",
         "67 1 _part",
-        "68 0 _breath"
+        "68 0 _breath",
+        "69 1 _tala"
     ],
     "HTMLdiacritical": [
         "amp",

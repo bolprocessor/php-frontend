@@ -1,0 +1,139 @@
+{
+ "description": "Spoken bols: syllables cut from phrases of the Piper voice hi_IN-pratham-medium (licence CC BY-NC-SA 4.0, see csound_resources/bols_pratham/README.txt). One layer per syllable, in the order of instruments 11 to 22 of -sc.dhati; every key plays the syllable of its layer, recorded at key 60 (C4). Each recording is played at a peak of 1 (gain = 1 / peak), as GEN01 tables are normalised in dhati.orc.",
+ "channels": 1,
+ "layers": 12,
+ "samples": [
+  {
+   "file": "bols_pratham/dha.wav",
+   "pitch": 60,
+   "layer": 0,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 1.2535
+  },
+  {
+   "file": "bols_pratham/ti.wav",
+   "pitch": 60,
+   "layer": 1,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 1.4986
+  },
+  {
+   "file": "bols_pratham/ge.wav",
+   "pitch": 60,
+   "layer": 2,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 1.6808
+  },
+  {
+   "file": "bols_pratham/na.wav",
+   "pitch": 60,
+   "layer": 3,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 1.478
+  },
+  {
+   "file": "bols_pratham/dhee.wav",
+   "pitch": 60,
+   "layer": 4,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 2.4468
+  },
+  {
+   "file": "bols_pratham/ra.wav",
+   "pitch": 60,
+   "layer": 5,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 2.9719
+  },
+  {
+   "file": "bols_pratham/ki.wav",
+   "pitch": 60,
+   "layer": 6,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 1.7351
+  },
+  {
+   "file": "bols_pratham/ta.wav",
+   "pitch": 60,
+   "layer": 7,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 1.5436
+  },
+  {
+   "file": "bols_pratham/ke.wav",
+   "pitch": 60,
+   "layer": 8,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 1.6037
+  },
+  {
+   "file": "bols_pratham/tee.wav",
+   "pitch": 60,
+   "layer": 9,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 2.4224
+  },
+  {
+   "file": "bols_pratham/tir_ti.wav",
+   "pitch": 60,
+   "layer": 10,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 1.2665
+  },
+  {
+   "file": "bols_pratham/kit_t.wav",
+   "pitch": 60,
+   "layer": 11,
+   "key": 60,
+   "loopstart": 0,
+   "loopend": 0,
+   "xfade": 0,
+   "attack": 0,
+   "gain": 9.5256
+  }
+ ]
+}
