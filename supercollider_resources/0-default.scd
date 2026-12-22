@@ -8,7 +8,7 @@
 //    bowed_string    _ins(4)  cello-like, vibrato depth set by parameter "splash" (|splash| / 10 cents)
 //    plucked_string  _ins(5)  plucked string with echo
 //    flute           _ins(6)  recordings of sample set 2 (University of Iowa), vibrato set by _mod()
-//    guitar          _ins(7)  acoustic guitar: strings excited by the body response of sample set 3 (2026-12-22),
+//    guitar          _ins(7)  acoustic guitar: a string (two waveguides, its two polarisations) excited by the body response of sample set 3 (2026-12-22),
 //                             defined in guitar.scd (SynthDef names are shared by all the files of this folder)
 //    sine            _ins(10)
 //    bp_fx           reverb, started by the Bol Processor after the group of notes

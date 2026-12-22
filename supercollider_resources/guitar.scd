@@ -31,8 +31,9 @@ var define = { |names, graph| names.do { |name| SynthDef(name, graph).add } };
 
 define.([\guitar, \bp7], { |freq = 440, sustain = 1, vol = 64, vol2 = 64, vel = 0, pan = 64, pan2 = 64, bend = 0, bend2 = 0, gate = 1|
 	// As instrument 7 of 0-default.orc (commuted waveguide guitar of Josep M Comajuncosas, "guitar.orc"): the impulse response
-	// of the guitar body (sample set 3) excites two strings, the vertical and horizontal vibrations. Each string is a delay
-	// line with feedback (CombC). In the orchestra the loop of each string has a low-pass filter, so that high partials decay
+	// of the guitar body (sample set 3) excites the string, modelled as in the orchestra by two waveguides: its vertical and horizontal vibrations
+	// (polarisations), which decay at different rates and beat slightly. Each waveguide is a delay
+	// line with feedback (CombC). In the orchestra the loop of each waveguide has a low-pass filter, so that high partials decay
 	// faster: here the excitation is split into 8 bands of partials (summing exactly to it), each with its own decay time.
 	var sr = SampleRate.ir;
 	var v = Select.kr(vel > 0, [vol, vel]).clip(1, 127); // without velocity, the beginning volume
@@ -40,7 +41,7 @@ define.([\guitar, \bp7], { |freq = 440, sustain = 1, vol = 64, vol2 = 64, vel = 
 	var volgain = Select.kr(vel > 0, [Line.kr(vol, vol2, sustain) / v, Line.kr(vol, vol2, sustain) / 64]); // volume / 64, as in 0-default.orc
 	var pluck = 0.5 * (1.05 - ampn); // pluck point (dependent on note loudness)
 	var ratio = pitch.(freq, bend, bend2, sustain) / freq; // pitchbend
-	// lengths of the delay lines in samples, as in the orchestra: integer + fraction (string 1), integer (string 2, detuned by 1.002),
+	// lengths of the delay lines in samples, as in the orchestra: integer + fraction (waveguide 1), integer (waveguide 2, detuned by 1.002),
 	// plus the delay of the loop filter at low frequencies
 	var len1 = (sr / freq) + (0.058 / 0.942);
 	var len2 = (sr / (freq * 1.002)).floor + (0.053 / 0.947);
@@ -51,7 +52,7 @@ define.([\guitar, \bp7], { |freq = 440, sustain = 1, vol = 64, vol2 = 64, vel = 
 	var body = PlayBuf.ar(1, entry[0], BufRateScale.kr(entry[0])) * entry[6];
 	var exc = LPF.ar(body, (ampn.squared * sr / 2).clip(20, sr * 0.45)); // low-pass filtered at low velocities
 	var bands, rest, string, sig, env, p;
-	exc = (exc - DelayC.ar(exc, 0.05, pluck / freq)) * 0.5; // filtering caused by the plucking point; half of it to each string
+	exc = (exc - DelayC.ar(exc, 0.05, pluck / freq)) * 0.5; // filtering caused by the plucking point; half of it to each waveguide
 	rest = exc;
 	// steep filters (4 poles), otherwise the partials of a slow band leaking into a faster one would outlast its own partials
 	bands = cuts.collect { |c| var low = LPF.ar(LPF.ar(rest, (c * freq).min(sr * 0.45)), (c * freq).min(sr * 0.45)); rest = rest - low; low } ++ [rest];
@@ -59,7 +60,7 @@ define.([\guitar, \bp7], { |freq = 440, sustain = 1, vol = 64, vol2 = 64, vel = 
 		bands.collect { |band, i|
 			var w = (2pi * centres[i] / len).min(pi);
 			var lp = (1 - pole) / (1 - (2 * pole * cos(w)) + (pole * pole)).sqrt; // loop filter at the centre of the band
-			var g = att * lp * if(fd) { (1 - (2 * fr * (1 - fr) * (1 - cos(w)))).sqrt } { 1 }; // loss per period (with the fractional delay of string 1)
+			var g = att * lp * if(fd) { (1 - (2 * fr * (1 - fr) * (1 - cos(w)))).sqrt } { 1 }; // loss per period (with the fractional delay of waveguide 1)
 			CombC.ar(band, 0.05, len / sr / ratio, (0.001.log / g.log) * len / sr) // 60 dB decay time
 			}.sum };
 	sig = string.(len1, 0.996, 0.058, true) + string.(len2, 0.97 * 0.992, 0.053, false);
