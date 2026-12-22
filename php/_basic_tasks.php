@@ -876,38 +876,40 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 	
 	$dir = str_replace($bp_application_path,'',$dir);
 	if($test) echo "dir = ".$dir."<br />";
-	echo "<table style=\"padding:0px; border-spacing:2px; background-color:transparent;\" cellpadding=\"0px;\"><tr>";
+	// 2026-12-22 A block in which the buttons wrap onto several lines, instead of a table of one row, which widened the column of the textarea on data pages
+	echo "<div style=\"display:flex; flex-wrap:wrap; align-items:center; gap:2px; padding:0px; background-color:transparent;\">";
 	if($error) {
-		echo "<td style=\"vertical-align:middle;\"><big><span class=\"red-text blinking\">➡</span></big></td>";
+		echo "<div style=\"background-color:transparent;\"><big><span class=\"red-text blinking\">➡</span></big></div>";
 		}
 	if($settings_file <> '') { // 2026-12-17 First button, with a gear smaller than the text so that the button is no higher than the others
 		$url_this_page = "settings.php?file=".urlencode($dir.$settings_file);
 		if($test) echo "url_this_page = ".$url_this_page."<br />";
-		echo "<td>";
-		echo "<button class=\"edit\" style=\"float:right; margin:2px;\" type=\"submit\" name=\"editsettings\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".$url_this_page."','".$settings_file."','width=800,height=800,left=100'); return false;}\"><span style=\"font-size:75%; line-height:1;\">⚙️</span> ‘".begin_with(20,$settings_file)."’</button>";
-		echo "</td>";
+		echo "<div style=\"background-color:transparent;\">";
+		// 2026-12-22 On a single line (a <button> wraps after the glyph, an <input> doesn't), the name shortened by the width of the glyph
+		echo "<button class=\"edit\" style=\"float:right; margin:2px; white-space:nowrap;\" type=\"submit\" name=\"editsettings\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".$url_this_page."','".$settings_file."','width=800,height=800,left=100'); return false;}\"><span style=\"font-size:75%; line-height:1;\">⚙️</span> ‘".begin_with(18,$settings_file)."’</button>";
+		echo "</div>";
 		}
 	if($alphabet_file <> '') {
 		$url_this_page = "alphabet.php?file=".urlencode($dir.$alphabet_file);
 		if($test) echo "url_this_page = ".$url_this_page."<br />";
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" onclick=\"window.open('".$url_this_page."','".$alphabet_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$alphabet_file)."’\">";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($weights_file <> '') {
 		$url_this_page = "weights.php?file=".urlencode($dir.$weights_file);
 		$url_this_page .= "&grammar_file=".urlencode($current_file); 
 		$url_this_page .= "&grammarWindow=".urlencode($grammarWindow);
 		if($test) echo "url_this_page = ".$url_this_page."<br />";
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" onclick=\"event.preventDefault(); if(checksaved()) {window.open('".$url_this_page."','".$weights_file."','width=800,height=800,left=100'); return false;}\" value=\"EDIT ‘".begin_with(20,$weights_file)."’\">";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($objects_file <> '') {
 		$url_this_page = "objects.php?file=".urlencode($dir.$objects_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" type=\"submit\" formtarget=\"_blank\" formaction=\"".$url_this_page."\" value=\"EDIT ‘".begin_with(20,$objects_file)."’\">&nbsp;";
-		echo "</td>";
+		echo "</div>";
 		}
 	// 2026-11-21 The EDIT buttons of the '-cs' and '-sc' files are shown only if the output format uses them (as in produce.php):
 	// Csound score, real-time Csound and event list use '-cs', real-time SuperCollider uses '-sc', real-time OSC uses '-sc' if the project names one, otherwise '-cs'.
@@ -921,60 +923,59 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 		}
 	if($csound_file <> '' AND $show_cs) {
 		$url_this_page = "csound.php?file=".urlencode(csound_resource_folder($csound_file).SLASH.$csound_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" type=\"submit\" formtarget=\"_blank\" formaction=\"".$url_this_page."\" value=\"EDIT ‘".begin_with(20,$csound_file)."’\">&nbsp;";
-		echo "</td>";
+		echo "</div>";
 		}
 	if(isset($sc_file) AND $sc_file <> '' AND $show_sc) {
 		$url_this_page = "supercollider.php?file=".urlencode(resource_folder("supercollider",$sc_file).SLASH.$sc_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" type=\"submit\" formtarget=\"_blank\" formaction=\"".$url_this_page."\" value=\"EDIT ‘".begin_with(20,$sc_file)."’\">&nbsp;";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($tonality_file <> '') {
 		$url_this_page = "tonality.php?file=".urlencode(tonality_resource_folder($tonality_file).SLASH.$tonality_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" type=\"submit\" formtarget=\"_blank\" formaction=\"".$url_this_page."\" value=\"EDIT ‘".begin_with(20,$tonality_file)."’\">&nbsp;";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($orchestra_file <> '') {
 		$url_this_page = "orchestra.php?file=".urlencode($dir.$orchestra_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$orchestra_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$orchestra_file)."’\">";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($interaction_file <> '') {
 		$url_this_page = "interaction.php?file=".urlencode($dir.$interaction_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$interaction_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$interaction_file)."’\">";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($midisetup_file <> '') {
 		$url_this_page = "midisetup.php?file=".urlencode($dir.$midisetup_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$midisetup_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$midisetup_file)."’\">";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($timebase_file <> '') {
 		$url_this_page = "timebase.php?file=".urlencode(timebase_dir($dir).$timebase_file); // 2026-11-25 Top folder of the workspace
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$timebase_file."','width=1000,height=900,left=50'); return false;\" value=\"EDIT ‘".begin_with(20,$timebase_file)."’\">";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($keyboard_file <> '') {
 		$url_this_page = "keyboard.php?file=".urlencode($dir.$keyboard_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$keyboard_file."','width=700,height=770,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$keyboard_file)."’\">";
-		echo "</td>";
+		echo "</div>";
 		}
 	if($glossary_file <> '') {
 		$url_this_page = "glossary.php?file=".urlencode($dir.$glossary_file);
-		echo "<td>";
+		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$glossary_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$glossary_file)."’\">";
-		echo "</td>";
+		echo "</div>";
 		}
-	echo "</tr>";
-	echo "</table>";
+	echo "</div>";
 
 	if($content <> '') {
 		if($page_type == "grammar" OR $page_type == "alphabet") { // Not on glossary and interaction pages: the help has no entries for their instructions
@@ -7531,7 +7532,8 @@ function midi_player_name_link() {
 	}
 
 function begin_with($n_chars,$text) {
-	$text = (strlen($text) > $n_chars) ? substr($text,0,$n_chars) . "…" : $text;
+	// 2026-12-22 Counted in characters, not bytes, so that a name with accents is not cut within a character
+	$text = (mb_strlen($text,'UTF-8') > $n_chars) ? mb_substr($text,0,$n_chars,'UTF-8') . "…" : $text;
 	return $text;
 	}
 

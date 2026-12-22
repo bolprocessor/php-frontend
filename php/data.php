@@ -1897,8 +1897,11 @@ if(!isset($_POST['analyze_tonal'])) {
 		echo "<p>&nbsp;</p><p style=\"width:90%\" class=\"warning\"><span class=\"red-text\">➡</span> <input class=\"save\" onclick=\"if(checksaved()) window.open('settings_list.php?dir=".urlencode($dir)."&thispage=".urlencode($url_this_page)."','settingsfiles','width=400,height=400,left=100'); return false;\" type=\"submit\" title=\"Display settings file\" value=\"CHOOSE\"> a settings file or <input class=\"edit\" type=\"submit\" onclick=\"if(!checksaved()) return false; this.form.target='_self'; return true;\" name=\"create_settings_file\" formaction=\"".$url_this_page."\" value=\"CREATE\"> a new file named <input type=\"text\" name=\"new_settings_file\" size=\"25\" value=\"".$new_settings_file."\"></p>";
 		}
 	echo "<br /><textarea id=\"textArea\" name=\"thistext\" onchange=\"tellsave()\" rows=\"40\" style=\"width:690px;\">".$content."</textarea><br /><br />";
+	// 2026-12-22 The buttons below the text are kept within the width of the textarea, on several lines: side by side they widened the column, pushing the right one (MINIMISE...) away
+	echo "<div style=\"width:690px; display:flow-root; background-color:transparent;\">";
 	echo "<div style=\"float:right; background-color:transparent;\"><input class=\"save big\" type=\"submit\" formaction=\"".$url_this_page."#textArea\" name=\"savethisfile\" value=\"SAVE ‘".begin_with(20,$filename)."’\"></div>";
 	display_more_buttons($error,$content,$url_this_page,$dir,$grammar_file,$objects_file,$csound_file,$tonality_file,$alphabet_file,$data_file,$weights_file,$settings_file,$orchestra_file,$interaction_file,$midisetup_file,$timebase_file,$keyboard_file,$glossary_file);
+	echo "</div>";
 	}
 
 $hide = FALSE;

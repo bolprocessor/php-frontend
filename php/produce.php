@@ -430,6 +430,10 @@ if($instruction <> "help") {
 		echo "<span id=\"otherWait\" style=\"display:none;\"><br /><br /><big><b>👉 Waiting for <span id=\"otherWaitText\"></span></b></big></span>";
 		// Messages received from the MIDI input and performed (interaction files): the console writes the latest one to the "_received" file at most once every 2 seconds (see ShowInteractionReceived() in ConsoleMain.c) (2026-12-04)
 		echo "<span id=\"received\" style=\"display:none;\"><br /><br /><small>📩 Received: <b><span id=\"receivedText\"></span></b></small></span>";
+		// 2026-12-22 Instruments played (real-time Csound, SuperCollider, OSC): the console writes the first note of each one to the "_instrument" file (see ShowInstrumentsSelected() in CsoundRealTime.c), so that one can check the instrument chosen by _ins()
+		// Arguments of _ins() not found in the instrument file, whose notes are played by instrument 1: kept until the end, in red
+		echo "<span id=\"instrumentWarn\" style=\"display:none;\"><br /><br /><span id=\"instrumentWarnText\"></span></span>";
+		echo "<span id=\"instrument\" style=\"display:none;\"><br /><br />🎼 <span id=\"instrumentText\"></span></span>";
 		echo "<script>
 		function pressSpace() {
 			createFile(".json_encode($spacefile).");
@@ -451,6 +455,29 @@ if($instruction <> "help") {
 			const display = document.getElementById('perfTime');
 			const displayEnd = document.getElementById('perfEnd');
 			let lastReceived = 0;
+			let lastInstrument = 0;
+			const instrumentWarnings = [];
+			function colourInstrument(text) {
+				// 2026-12-22 Names (between « ») in blue
+				const esc = function(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+				return esc(text).replace(/« ([^«»]*) »/g,'« <b><span style=\"color:blue;\">\$1</span></b> »');
+				}
+			function showInstruments(text) {
+				// Instruments starting together are separated by ' · '. Arguments of _ins() not found ('_ins(...) not found...') go to a line kept until the end
+				const played = [];
+				text.split(' · ').forEach(function(part) {
+					if(part.indexOf('_ins(') === 0) { if(instrumentWarnings.indexOf(part) < 0) instrumentWarnings.push(part); }
+					else played.push(part);
+					});
+				if(instrumentWarnings.length > 0) {
+					document.getElementById('instrumentWarnText').innerHTML = instrumentWarnings.map(function(w) { return '<b><span style=\"color:red;\">👉 ' + colourInstrument(w) + '</span></b>'; }).join('<br />');
+					document.getElementById('instrumentWarn').style.display = 'inline';
+					}
+				if(played.length > 0) {
+					document.getElementById('instrumentText').innerHTML = played.map(colourInstrument).join('<br />🎼 ');
+					document.getElementById('instrument').style.display = 'inline';
+					}
+				}
 			function colourReceived(text) {
 				// 2026-12-17 What was done in red, its source (controller, key, MIDI message: the last parentheses) in black, the names of instruments in blue
 				const esc = function(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
@@ -492,6 +519,12 @@ if($instruction <> "help") {
 							lastReceived = result.received_n;
 							document.getElementById('receivedText').innerHTML = colourReceived(result.received);
 							received.style.display = 'inline';
+							}
+						const instrument = document.getElementById('instrument');
+						if(instrument && typeof result.instrument_n === 'number' && result.instrument_n !== lastInstrument && result.instrument !== '') {
+							// Instruments whose first note was just sent: displayed until the next ones
+							lastInstrument = result.instrument_n;
+							showInstruments(result.instrument);
 							}
 						}
 					}
@@ -626,8 +659,11 @@ if($file_format == "scrt" AND $instruction <> "help") {
 		die();
 		}
 	$table = explode("|",$scrt_status,2);
-	if($table[0] == "started") echo "<p><small><b><span class=\"red-text\">SuperCollider ➡</span></b> The SuperCollider server has been started on UDP port ".SC_RT_PORT."</small></p>\n";
-	if(isset($table[1])) echo "<p><small><b><span class=\"red-text\">SuperCollider ➡</span></b> ".$table[1]."</small></p>\n";
+	// 2026-12-22 Both lines in the same paragraph, without an empty line between them
+	$scrt_lines = array();
+	if($table[0] == "started") $scrt_lines[] = "The SuperCollider server has been started on UDP port ".SC_RT_PORT;
+	if(isset($table[1])) $scrt_lines[] = $table[1];
+	if(count($scrt_lines) > 0) echo "<p><small><b><span class=\"red-text\">SuperCollider ➡</span></b> ".implode("<br /><b><span class=\"red-text\">SuperCollider ➡</span></b> ",$scrt_lines)."</small></p>\n";
 	$scrt_log_offset = scrt_log_size();
 	scrt_begin_performance();
 	if(ob_get_level() > 0) ob_flush();
