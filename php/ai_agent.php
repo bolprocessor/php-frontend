@@ -14,9 +14,10 @@ $no_project = ((string)($_GET['ask'] ?? '') === "none");
 $scale = ($project <> '') ? trim(preg_replace("/[\[\]\r\n]/",'',(string)($_GET['scale'] ?? ''))) : ''; // 2026-11-29 A scale of the tonality file (page scale.php)
 $object = ($project <> '' AND $scale == '') ? trim(preg_replace("/[\[\]\r\n]/",'',(string)($_GET['object'] ?? ''))) : ''; // 2026-11-29 A sound-object prototype of the '-so' file (page prototype.php)
 $instrument = ($project <> '' AND $scale == '' AND $object == '') ? trim(preg_replace("/[\[\]\r\n]/",'',(string)($_GET['instrument'] ?? ''))) : ''; // 2026-11-29 An instrument of the '-cs' or '-sc' file (page csinstrument.php) // 2026-11-29 Ask my AI agent of the home page: a request about no project in particular
+$parameter = ($instrument <> '') ? trim(preg_replace("/[\[\]\r\n]/",'',(string)($_GET['parameter'] ?? ''))) : ''; // 2026-12-22 A parameter of that instrument (page csparameter.php)
 $action = (string)($_POST['action'] ?? '');
 $message = '';
-$url_this_page = "ai_agent.php".($project <> '' ? "?ask=".urlencode($project).($scale <> '' ? "&scale=".urlencode($scale) : '').($object <> '' ? "&object=".urlencode($object) : '').($instrument <> '' ? "&instrument=".urlencode($instrument) : '') : ($no_project ? "?ask=none" : ''));
+$url_this_page = "ai_agent.php".($project <> '' ? "?ask=".urlencode($project).($scale <> '' ? "&scale=".urlencode($scale) : '').($object <> '' ? "&object=".urlencode($object) : '').($instrument <> '' ? "&instrument=".urlencode($instrument) : '').($parameter <> '' ? "&parameter=".urlencode($parameter) : '') : ($no_project ? "?ask=none" : ''));
 
 if($action == "check") ai_agent_status(TRUE);
 else if($action == "path") {
@@ -36,7 +37,7 @@ else if($action == "manual") {
 else if($action == "start") ai_open_terminal('',$message);
 else if($action == "deactivate_yes") ai_agent_set_active(FALSE); // 2026-12-01
 else if($action == "reactivate_yes") ai_agent_set_active(TRUE);
-else if($action == "ask" AND ($project <> '' OR $no_project) AND ai_agent_active()) ai_open_terminal(ai_prompt((string)($_POST['request'] ?? ''),$project,$scale,$object,$instrument),$message);
+else if($action == "ask" AND ($project <> '' OR $no_project) AND ai_agent_active()) ai_open_terminal(ai_prompt((string)($_POST['request'] ?? ''),$project,$scale,$object,$instrument,$parameter),$message);
 
 $status = ai_agent_status();
 
@@ -45,7 +46,8 @@ if($message <> '') echo "<p class=\"thinborder\" style=\"padding:0.5em;\">".$mes
 
 if($project <> '' OR $no_project) {
 	// Request box of Ask my AI agent
-	if($instrument <> '') echo "<p>Instrument <span class=\"green-text\"><b>".htmlspecialchars($instrument)."</b></span> of <b>".htmlspecialchars(basename($project))."</b> (folder ‘".htmlspecialchars(dirname($project))."’)</p>";
+	if($parameter <> '') echo "<p>Parameter <span class=\"green-text\"><b>".htmlspecialchars($parameter)."</b></span> of instrument <span class=\"green-text\"><b>".htmlspecialchars($instrument)."</b></span> of <b>".htmlspecialchars(basename($project))."</b> (folder ‘".htmlspecialchars(dirname($project))."’)</p>";
+	else if($instrument <> '') echo "<p>Instrument <span class=\"green-text\"><b>".htmlspecialchars($instrument)."</b></span> of <b>".htmlspecialchars(basename($project))."</b> (folder ‘".htmlspecialchars(dirname($project))."’)</p>";
 	else if($object <> '') echo "<p>Sound-object <span class=\"green-text\"><b>".htmlspecialchars($object)."</b></span> of <b>".htmlspecialchars(basename($project))."</b> (folder ‘".htmlspecialchars(dirname($project))."’)</p>";
 	else if($scale <> '') echo "<p>Scale <span class=\"green-text\"><b>".htmlspecialchars($scale)."</b></span> of <b>".htmlspecialchars(basename($project))."</b> (folder ‘".htmlspecialchars(dirname($project))."’)</p>";
 	else if($project <> '') echo "<p>Project <span class=\"green-text\"><b>".htmlspecialchars(basename($project))."</b></span> (folder ‘".htmlspecialchars(dirname($project))."’)</p>";
@@ -76,11 +78,14 @@ if($project <> '' OR $no_project) {
 		echo "<form method=\"post\" action=\"".$url_this_page."\">";
 		echo "<input type=\"hidden\" name=\"action\" value=\"ask\">";
 		$name = basename($project);
-		if($instrument <> '') $examples = "“Explain the parameters of this instrument”<br />“Which projects use this instrument?”<br />“Add a parameter for the brightness of the sound”";
+		if($parameter <> '') $examples = "“Explain this parameter”<br />“How do I change it in a grammar?”<br />“Which projects use this parameter?”"; // 2026-12-22
+		else if($instrument <> '') $examples = "“Explain the parameters of this instrument”<br />“Which projects use this instrument?”<br />“Add a parameter for the brightness of the sound”";
 		else if($object <> '') $examples = "“Explain this sound-object”<br />“Make it twice as long”<br />“Which projects use this object?”";
 		else if($scale <> '') $examples = "“Explain this scale”<br />“Make a version of this scale with a pure major third”<br />“Compose a short melody in this scale”";
 		else if(preg_match("/^-tb\.|\.bptb$/",$name)) $examples = "“Explain this time base”<br />“Make the second track play every third beat”<br />“Use a softer sound for the ticks”";
 		else if(preg_match("/^-(cs|sc)\.|\.bpcs$/",$name)) $examples = "“Explain the instruments of this file”<br />“Which projects use these instruments?”<br />“Add a parameter for the brightness of the sound”";
+		else if(preg_match("/\.orc$/",$name)) $examples = "“Explain the instruments of this orchestra”<br />“Which ‘-cs’ files and projects use this orchestra?”<br />“Make a copy of this orchestra with a softer attack for instrument 1”"; // 2026-12-22 csorchestra.php
+		else if(preg_match("/\.scd$/",$name)) $examples = "“Explain the SynthDefs of this file”<br />“Which ‘-sc’ files and projects use these SynthDefs?”<br />“Make a copy of this file with a softer attack for the piano”"; // 2026-12-22 scsynthdef.php
 		else if(preg_match("/^-so\.|\.bpso$/",$name)) $examples = "“Explain these sound-object prototypes”<br />“Make this object shorter”<br />“Which projects use these objects?”";
 		else if(preg_match("/^-to\.|\.bpto$/",$name)) $examples = "“Explain the scales of this file”<br />“Add a scale of just intonation in D”<br />“Which projects use these scales?”";
 		else if(preg_match("/^-gl\.|\.bpgl$/",$name)) $examples = "“Explain this glossary”<br />“Add names for the sounds of my drum machine”<br />“Which projects use this glossary?”"; // 2026-12-06

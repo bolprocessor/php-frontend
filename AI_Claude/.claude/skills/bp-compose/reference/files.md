@@ -91,6 +91,7 @@ A prototype gives a terminal of the alphabet a content (MIDI codes, a Csound sco
 
 **To create prototypes, copy a complete prototype of an existing file and change it** (read the whole file first):
 - Csound content only (time-objects moving a robot, notes of a Csound instrument): `../ctests/-so.robot_objects` (with `-al.robot_objects`), `../ctests/-so.robot_semaphore`.
+- Spoken syllables (Csound score only, flag `Spoken`): `../ctests/-so.dhati` (with `-al.dhati`).
 - MIDI codes: `../ctests/-so.abc1`, `../ctests/-so.tryObjects`, `../ctests/-so.EkDoTin`.
 
 The file has a `header`, global keys (`Prototype tick key/channel/velocity`, `"Csound resource file"` naming the `-cs` file used by the Csound scores, e.g. `"csound_resources/-cs.Robot"`, `Comment on this file`) and `"Prototypes"`, a list with one object per terminal. Each field is `"Label": {"key": "Key", "value": ...}`. The important keys:
@@ -107,6 +108,7 @@ The file has a `header`, global keys (`Prototype tick key/channel/velocity`, `"C
 | `ContBeg`, `ContEnd`, `CoverBeg`, `CoverEnd`, `TruncBeg`, `TruncEnd`, `BreakTempo`, `DelayMode`, `ForwardMode` | time-setting constraints (continuity, covering by the next object, truncation, delay, break of tempo) |
 | `Csound score` | a string `"<HTML>t 0 60<BR>i4 0.000 0.150 261.626 40 90 0 ; comment<BR>...</HTML>"`: score lines separated by `<BR>`, dates in beats of the `t` line, instruments and fields of the `-cs` file named on top |
 | `MIDIcodesize`, `byte_1`, `time_1`, ... | MIDI content: the bytes in order, each with its date in ms (`144 60 72` = NoteOn key 60 velocity 72 on channel 1; NoteOff = NoteOn with velocity 0) |
+| `Spoken` | 1: a spoken syllable, which gets accents and intonation from the `_tala()` of the item (scores.md). Written `"Spoken": {"key": "Spoken", "value": 1, "unit": "boolean"}`; copy a prototype of `../ctests/-so.dhati` |
 | `Comment` | description of the object |
 
 Fields left out take default values in the console, but keep them all: the interface's pages (`prototype.php`) expect them. After writing a `-so` file, check it with `python3 -m json.tool FILE > /dev/null` and test the project.

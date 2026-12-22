@@ -33,11 +33,13 @@ Usable by name in any project (`-cs.NAME` or `-sc.NAME` on top). Index = name (a
 
 | File | Orchestra / SynthDefs | Instruments |
 |---|---|---|
-| `-cs.0-default`, `-sc.0-default` | `0-default.orc`, `0-default.scd` | 1 piano (samples), 2 plucked_chorus, 3 synth_brass, 4 bowed_string (splash), 5 plucked_string, 6 flute (samples), 10 sine |
+| `-cs.0-default`, `-sc.0-default` | `0-default.orc`, `0-default.scd` | 1 piano (samples), 2 plucked_chorus, 3 synth_brass, 4 bowed_string (splash), 5 plucked_string, 6 flute (samples), 7 guitar (body response + strings, velocity, pan), 10 sine |
+| `-cs.guitar`, `-sc.guitar` | `guitar.orc`, `guitar.scd` | 1 guitar: the same as instrument 7 of `-cs.0-default`/`-sc.0-default`, alone, with the same reverb |
 | `-cs.Beethoven-fugue-b-flat-major`, `-sc.` same | `Beethoven.orc`, `Beethoven.scd` | 1 violin, 2 viola, 3 cello, 4 violin_2 (samples) |
 | `-cs.Vina`, `-sc.Vina`, `-cs.raga`, `-cs.tryShruti` | `new-vina.orc`, `Vina.scd` | 1 Vina (slide): plucked string of the vina with slides |
 | `-cs.Robot` | `0-default.orc` (not for sound) | 1 torso, 2 head, 3 leftarm, 4 leftforearm, 5 rightarm, 6 rightforearm: joints of the robot puppet, each with a parameter of its name (angle in degrees) |
 | `-cs.Horse` | `robot_horse.orc` (sounds of the movements) | 1 body, 2 neck, 3 head, 4 tail, 5 foreleft, 6 foreleftknee, 7 foreright, 8 forerightknee, 9 hindleft, 10 hindlefthock, 11 hindright, 12 hindrighthock, 13 lift (pixels), 14 pace (pixels per second): joints of the horse robot `horse.py`, each with a parameter of its name. The orchestra sounds hoofbeats (6, 8, 10, 12, when a knee or hock straightens below 10°), bells and a whinny (3), a tail swish (4); the other joints are silent. The pitch of each sound is field 4 of the score lines of `-so.robot_horse` |
+| `-cs.dhati`, `-sc.dhati` | `dhati.orc`, `dhati.scd` | 1 reed (drone), 11–22 bol_dha, bol_ti, bol_ge, bol_na, bol_dhee, bol_ra, bol_ki, bol_ta, bol_ke, bol_tee, bol_tir_ti, bol_kit_t: recorded syllables (`csound_resources/bols_pratham/`, licence CC BY-NC-SA 4.0, non-commercial) resampled to the pitch, with a pitchbend range of 1200 cents, for spoken sound-objects (scores.md) |
 | `-cs.Mozart` | `0-default.orc` | 1 piano |
 | `-cs.tryCsound`, `-cs.checkAllCsound` | `tryCsound.orc`, `0-default.orc` | 1 The_default, 2 Flute (blurb), 3 Harpsichord, 4 Splashmachine (splash) |
 | `-cs.tryTunings`, `-cs.Nadaka`, `-cs.trial.mohanam` | `0-default.orc` | plucked strings, synth brass, sine |

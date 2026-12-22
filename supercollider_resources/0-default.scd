@@ -8,6 +8,8 @@
 //    bowed_string    _ins(4)  cello-like, vibrato depth set by parameter "splash" (|splash| / 10 cents)
 //    plucked_string  _ins(5)  plucked string with echo
 //    flute           _ins(6)  recordings of sample set 2 (University of Iowa), vibrato set by _mod()
+//    guitar          _ins(7)  acoustic guitar: strings excited by the body response of sample set 3 (2026-12-22),
+//                             defined in guitar.scd (SynthDef names are shared by all the files of this folder)
 //    sine            _ins(10)
 //    bp_fx           reverb, started by the Bol Processor after the group of notes
 // Each one is also defined as "bp<n>" (e.g. bp1 = piano), the name used when no '-sc' file is given to the console.
@@ -41,6 +43,7 @@
 // use 10 to 99 for your own sets.
 // BP_SAMPLES 1 Salamander_piano.json
 // BP_SAMPLES 2 Iowa_flute.json
+// BP_SAMPLES 3 Guitar_body.json  (body of the guitar, played by the SynthDef "guitar" of guitar.scd)
 //
 // SynthDef names are shared by all projects: the files of "supercollider_resources" are loaded first, then those of
 // "supercollider_resources_private", where a SynthDef of the same name replaces the one of the distribution.

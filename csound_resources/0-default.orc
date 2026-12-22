@@ -14,6 +14,7 @@
 ;             parameter of instrument "Splashmachine" (outputs to GlobalReverb)
 ;        5    Plucked string (outputs to StereoDelay)
 ;        6    Flute (outputs to GlobalReverb)
+;        7    Acoustic guitar, commuted waveguide synthesis (outputs to GlobalReverb)
 ;        10    Sine wave (outputs to GlobalReverb)
 ;
 ; Effects:
@@ -67,6 +68,16 @@
 ;    Modulation (_mod) sets the depth of the vibrato (pitch and amplitude), which starts after 150 ms:
 ;    8192 is the normal depth, 16383 twice as deep, 1 no vibrato. Modulation 0, which BP3 sends
 ;    when the score contains no _mod(), also gives the normal depth.
+; Guitar (instrument 7):
+;    Commuted waveguide acoustic guitar by Josep M Comajuncosas (1998-1999), from "guitar.orc",
+;    adapted to be played from a score. The string is excited by the impulse response of the
+;    guitar body ("guitar.wav", next to this file), and two waveguides model the vertical and
+;    horizontal vibrations of the string. The string runs at ksmps = 1 (opcode bp_guitar).
+;    The velocity (p11) sets the loudness, the brightness and the pluck point; without velocity
+;    the beginning volume (p5) is used. The volume is a further gain (volume / 64): 64, the default
+;    volume of BP3's scores, leaves the level unchanged. Pitchbend follows p8-p10.
+;    At the end of a note, the string is damped within 0.25 s. Modulation is ignored.
+;    _pan() places it between left and right (64 = centre).
 
 ; This file looks best with a tab size = 4 spaces.
 
@@ -85,6 +96,7 @@ giMaxNoteAmp = 2.0/3.0
 ; A fixed table number is required: "ftgen 0" would give number 101, which BP3 uses
 ; for the first table of its scores (101, 102, ...), so a score would replace the sine.
 giSine    ftgen  99999, 0, 32769, 10, 1    ; sine wave
+giGtrBody ftgen  99998, 0, 0, 1, "guitar.wav", 0, 0, 0   ; impulse response of the guitar body (instr 7)
 
 ; -- SETTINGS OF INSTRUMENTS 1 (PIANO) AND 6 (FLUTE) --
 
@@ -274,6 +286,66 @@ aL, aR, iinstr  xin
 kverb   bp_live  "reverb", iinstr, 1
 gaRevSendL = gaRevSendL + aL * (kverb - 1)
 gaRevSendR = gaRevSendR + aR * (kverb - 1)
+endop
+
+; String of the guitar (instrument 7): two waveguides excited by the impulse response of the body.
+; Inputs: pitch (Hz, k-rate), pitch at the start (Hz), normalised velocity (0-1).
+; It runs at ksmps = 1, since the delay of a waveguide may not be shorter than one k-period.
+opcode bp_guitar, a, kii
+kfreq, ifreq, iampn  xin
+setksmps 1
+
+; Model parameters: better not touch them!
+iatt1    = .996                 ; attenuation
+ifco1    = -.058                ; frequency dependent decay
+iatt2    = .992                 ; attenuation
+ifco2    = -.053                ; frequency dependent decay
+ichorus  = 1.002                ; detuning factor ~1
+ipluck   = .5 * (1.05 - iampn)  ; pluck point (dependent on note loudness)
+
+kdlt1    = 1 / kfreq
+kdlt2    = kdlt1 / ichorus
+; delay time in samples (integer) and remaining fraction of a sample
+kdltn1   = int(sr * kdlt1)
+kdltn2   = int(sr * kdlt2)
+kdltf1   = frac(sr * kdlt1)
+kdltf2   = frac(sr * kdlt2)
+
+; string excitation = impulse response of the body
+knoise   oscil1i  0, 1, ftlen(giGtrBody) / sr, giGtrBody
+anoise   upsamp   knoise
+; lowpass filter the excitation signal at low amplitude levels
+anoise   butterlp  anoise, iampn * iampn * sr / 2
+; filtering caused by the plucking point
+acomb    delay    anoise, ipluck / ifreq
+anoize   = anoise - acomb
+
+; waveguide with loop filter and fractional delay filter,
+; 2 parallel structures for the vertical and horizontal polarisations
+awgout1  init  0
+awgout2  init  0
+imp      = .5
+ainput1  = anoize * imp
+ainput2  = anoize * (1 - imp)
+
+atemp1   delayr  1/20
+awg1     deltapn  kdltn1
+alpf1    filter2  awg1, 1, 1, 1 + ifco1, ifco1
+afdf1    biquad   alpf1, 1 - kdltf1, kdltf1, 0, 1, 0, 0
+awgout1  = iatt1 * afdf1
+         delayw  ainput1 + awgout1
+
+igc      = .01
+atemp2   delayr  1/20
+awg2     deltapn  kdltn2
+alpf2    filter2  awg2, 1, 1, 1 + ifco2, ifco2
+afdf2    biquad   alpf2, 1 - kdltf2, kdltf2, 0, 1, 0, 0
+awgout2  = .97 * iatt2 * alpf2
+         delayw  ainput2 + igc * awgout1 + awgout2
+
+imo      = .5
+aout     = imo * awgout1 + (1 - imo) * awgout2
+xout     aout
 endop
 
 ; -- INSTRUMENTS --
@@ -583,6 +655,47 @@ kgl, kgr  bp_balance  p1                 ; balance controlled in real time
 gaReverbL = gaReverbL + a1 * kgl
 gaReverbR = gaReverbR + a1 * kgr
 bp_revsend  a1 * kgl, a1 * kgr, p1       ; reverb send controlled in real time
+endin
+
+; Acoustic guitar, commuted waveguide synthesis (Josep M Comajuncosas 1998-1999, from "guitar.orc")
+instr 7
+idur     = p3
+if (idur < 0.01) then           ; BP3 may write notes of duration 0
+turnoff
+endif
+ipc      = pcount()
+kpitch, kvol  bp_control  idur, p4, p5, p6, p7, p8, p9, p10
+kmix     bp_gain  p1                  ; volume controlled in real time (see bp_gain)
+ifreq    bp_pitch  p4
+; maximum output amplitude: 6000 in "guitar.orc" (0dbfs = 32768), raised by 3 dB because GlobalReverb
+; passes 70 % of the dry sound, so that the level is that of "guitar.orc" (several strings sound together)
+iamp     = 8500 / 32768
+
+ivel     = (ipc >= 11 ? p(11) : 0)                      ; attack velocity,
+ivel     = (ivel > 0 ? ivel : p5)                       ; or the beginning volume if not supplied
+ivel     limit  ivel, 1, 127
+iampn    = ivel / 127           ; normalised amplitude
+if (ipc >= 11 && p(11) > 0) then
+kvolgain = kvol * 127 / 64
+else
+kvolgain = kvol * 127 / ivel    ; the beginning volume is the velocity: only its changes matter
+endif
+
+kmp      linsegr  1, 1, 1, .25, 0   ; the string is damped within 0.25 s after the end of the note
+aout     bp_guitar  kpitch, ifreq, iampn
+aout     = iamp * iampn * kvolgain * kmp * kmix * aout
+
+; stereo position (the centre if not supplied): at the centre both channels get the whole sound
+ipan1    = (ipc >= 17 ? p(15) : 64)
+ipan2    = (ipc >= 17 ? p(16) : 64)
+ipant    = (ipc >= 17 ? p(17) : 0)
+kpan     bp_pan  idur, ipan1, ipan2, ipant
+kpan     bp_livepan  kpan, p1              ; pan controlled in real time
+kgl      limit  sqrt(2) * cos(kpan * $M_PI_2), 0, 1
+kgr      limit  sqrt(2) * sin(kpan * $M_PI_2), 0, 1
+gaReverbL = gaReverbL + aout * kgl
+gaReverbR = gaReverbR + aout * kgr
+bp_revsend  aout * kgl, aout * kgr, p1     ; reverb send controlled in real time
 endin
 
 ; -- EFFECTS INSTRUMENTS --

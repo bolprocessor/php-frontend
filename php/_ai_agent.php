@@ -201,14 +201,15 @@ function ai_project_path($project) {
 	// 2026-11-29 Also a time base, Csound or SuperCollider resource, sound-object prototype or tonality file (pages timebase.php, csound.php, supercollider.php, objects.php, tonality.php)
 	// 2026-12-06 and a glossary (glossary.php)
 	// 2026-12-07 and a script (script.php: +sc., .bpsc) or an interaction file (interaction.php: -in., .bpin)
+	// 2026-12-22 and a Csound orchestra (csorchestra.php: .orc) or a file of SuperCollider SynthDefs (scsynthdef.php: .scd)
 	$project = str_replace("\\","/",trim((string)$project));
 	if($project == '' OR strpos($project,"..") !== FALSE OR $project[0] == "/") return '';
-	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.|-to\.|-gl\.|\+sc\.|-in\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb|bpto|bpgl|bpsc|bpin)$/",$project)) return '';
+	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.|-to\.|-gl\.|\+sc\.|-in\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb|bpto|bpgl|bpsc|bpin|orc|scd)$/",$project)) return '';
 	if(!is_file(ai_root().DIRECTORY_SEPARATOR.str_replace("/",DIRECTORY_SEPARATOR,$project))) return '';
 	return $project;
 	}
 
-function ai_prompt($request,$project,$scale = '',$object = '',$instrument = '') {
+function ai_prompt($request,$project,$scale = '',$object = '',$instrument = '',$parameter = '') {
 	// First message given to Claude Code, as typed by the user, followed by the project of the page (relative to AI_Claude)
 	// and (2026-11-29, page scale.php) the scale of that tonality file
 	$request = trim(preg_replace("/\s*\R\s*/"," ",(string)$request));
@@ -219,6 +220,7 @@ function ai_prompt($request,$project,$scale = '',$object = '',$instrument = '') 
 		if($scale <> '') $request .= " [Scale: ".$scale."]";
 		if($object <> '') $request .= " [Object: ".$object."]";
 		if($instrument <> '') $request .= " [Instrument: ".$instrument."]";
+		if($instrument <> '' AND $parameter <> '') $request .= " [Parameter: ".$parameter."]"; // 2026-12-22 csparameter.php
 		}
 	return $request;
 	}
@@ -471,12 +473,13 @@ function ai_update_opener($active) {
 	return;
 	}
 
-function ai_ask_button($file,$check_saved = TRUE,$item = '',$item_kind = "scale") {
+function ai_ask_button($file,$check_saved = TRUE,$item = '',$item_kind = "scale",$parameter = '') {
+	// 2026-12-22 $parameter: a parameter of the instrument $item (page csparameter.php)
 	// Ask my AI agent button of a grammar, data, time base, Csound or SuperCollider resource, sound-object prototype, glossary, script or interaction page ($file relative to the root, as in the URL of the page), shown once the agent is ready
 	if(!ai_agent_ready()) return;
 	$project = ai_project_path(str_replace(SLASH,"/",$file));
 	if($project == '') return;
-	$link = "ai_agent.php?ask=".urlencode($project).($item <> '' ? "&".(in_array($item_kind,array("object","instrument")) ? $item_kind : "scale")."=".urlencode($item) : ''); // 2026-11-29 $item: the scale of page scale.php, or the object of prototype.php
+	$link = "ai_agent.php?ask=".urlencode($project).($item <> '' ? "&".(in_array($item_kind,array("object","instrument")) ? $item_kind : "scale")."=".urlencode($item) : '').(($item <> '' && $item_kind == "instrument" && $parameter <> '') ? "&parameter=".urlencode($parameter) : ''); // 2026-11-29 $item: the scale of page scale.php, or the object of prototype.php
 	// Called just before the title: floats at the right, below the box of the logo and PANIC! (clear), aligned with the box of Csound below
 	echo ai_button_html($link,($check_saved ? "if(checksaved()) " : ''),"Ask the AI agent (Claude Code) to change or explain this file");
 	return;

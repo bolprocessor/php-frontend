@@ -25,7 +25,8 @@ display_darklight();
 
 echo "<p><small>Current directory = <a class=\"linkdotted\" href=\"index.php?path=".urlencode($current_directory)."\">".$dir."</a></small></p>";
 echo link_to_help();
-	
+
+ai_ask_button($file,FALSE); // 2026-12-22 Ask my AI agent, as on csound.php (no checksaved(): its flag belongs to grammar and data pages)
 echo "<h2>".($sc_page ? "SuperCollider SynthDef file" : "Csound orchestra file")." <big>“<span class=\"turquoise-text\">".$filename."</span>”</big>";
 if(same_folder($dir,$kind_dirs['fixed'])) echo " <small>(fixed)</small>";
 echo "</h2>";

@@ -41,6 +41,7 @@ Traps met while making projects with the Bol Processor. Most are caught by the t
 - **A cyclic object is repeated only if its rescale mode is not `OK_RESCALE`**: with `OK_RESCALE` it is stretched instead. Use `NEVER_RESCALE` (or dilation limits) for an object whose cyclic part should repeat (`wave` in `-so.robot_objects`).
 - A terminal of the alphabet without a prototype is silent: the alphabet must name the `-so` file (`-so.NAME` line), and the prototype `Name` must be the terminal.
 - A `-so` file is JSON: check it parses (`python3 -m json.tool FILE > /dev/null`) after writing it.
+- `_tala()` changes only objects whose prototype has `Spoken` = 1, and only in Csound, SuperCollider and OSC formats. Without pitchbend arguments and range in the instrument, only accents are applied (a warning says so).
 - Sound-objects with a Csound score only produce nothing in MIDI, and those with MIDI codes only produce nothing in Csound.
 
 ## Instruments

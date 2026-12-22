@@ -48,6 +48,10 @@ if($test) echo "parameter_name = ".$parameter_name."<br />";
 
 echo "<p>Folder of this instrument: <span class=\"green-text\">".$folder_this_instrument."</span>";
 echo link_to_help();
+// 2026-12-22 Ask my AI agent about this parameter of an instrument of its '-cs' or '-sc' file (named in "_source" by csound.php), as on csinstrument.php
+$cs_source = @file($temp_dir.$temp_folder.SLASH."_source",FILE_IGNORE_NEW_LINES);
+if($cs_source !== FALSE AND count($cs_source) >= 2)
+	ai_ask_button(str_replace($bp_application_path,'',$cs_source[0]).$cs_source[1],FALSE,$instrument_name,"instrument",$parameter_name);
 echo "<h2>".(str_starts_with($temp_folder,"-sc.") ? "SuperCollider" : "Csound")." parameter <big>“<span class=\"turquoise-text\">".$parameter_name."</span>”</big></h2>";
 if(str_starts_with($temp_folder,"-sc.")) echo "<p>In SuperCollider, the start value is sent as argument ‘".$parameter_name."’ and the end value as ‘".$parameter_name."2’. ‘table’ and ‘GEN’ are not used.</p>"; // 2026-11-20
 echo "<p>This parameter belongs to <big>_ins(".$instrument_index.") “<span class=\"green-text\">".$instrument_name."</span>”</big> in file “<span class=\"green-text\">".$csfilename."</span>”</p>";

@@ -25,6 +25,25 @@ Besides notes, a score can contain **terminal symbols** declared in an alphabet 
 - Symbols that could be confused with other elements are written between single quotes: `'1' '2'`.
 - When the alphabet makes it unambiguous, terminals may be written without spaces: `abc` = `a b c` if the alphabet has `a`, `b` and `c`.
 
+### Spoken sound-objects and `_tala()`
+
+A prototype with the key `Spoken` set to 1 (checkbox "Spoken (apply prosody)" of its page, files.md) is a spoken syllable, such as a bol. It is played by a Csound or SuperCollider instrument (Csound score lines, no MIDI codes), so it is silent in MIDI formats.
+
+`_tala(signs,matra)` declares the tala (rhythmic cycle) of the item, and the console then gives each spoken object an accent and an intonation according to its place in the cycle. This is done in Csound scores, real-time Csound, real-time SuperCollider and real-time OSC.
+
+- Before the comma: the vibhags, each a clap sign and its number of matras: `x` sam, `0` khali, `2`, `3`... tali. `x.4 2.4 0.4 3.4` is tintal, `x.3 0.3` dadra, `0.3 1.2 2.2` rupak (whose sam is khali).
+- After the comma: the duration of a matra in beats of the metronome (1 by default). `1/4` when a matra takes 4 bols at speed `/16` with a beat of 4 seconds.
+- Sam is the start of the item; only the first `_tala()` of an item counts, and tempo changes inside the item are ignored.
+- Accents: +6 dB on sam, +4 dB on a tali, +1.5 dB on khali, +2 dB on the other matras, -2 dB in a khali vibhag.
+- Intonation: each phrase falls by 200 cents, bols on a matra are 60 cents higher (120 on sam), the last bol of a phrase of three or more falls by 350 cents. A phrase is a run of spoken objects in the same field, ending at a silence or at sam.
+- The instrument needs pitchbend arguments and a pitchbend range (1200 cents in `-cs.dhati`), otherwise only the accents are applied.
+
+```
+S --> 4+4+4+4/4 _tala(x.4 2.4 0.4 3.4, 1/4) {16,Qaida}
+```
+
+Prosody can also be written by hand, in any language, on spoken objects or notes: `_pitchrange(1200) _pitchcont _pitchbend(+200) _volume(100) dha _volume(64) ti ge _pitchbend(-300) na` (without `_pitchrange()`, `_pitchbend()` takes MIDI values 0 to 16383). Example: `-gr.dhati`; method for other voices and languages: https://bolprocessor.org/speech-synthesis/.
+
 ## Sequences, beats and silences
 
 Each note or sound-object lasts **one beat**, whose duration is set by the metronome of the project (settings `Pclock`/`Qclock`, or `_mm()` in a grammar; 60 beats per minute by default).
@@ -95,6 +114,7 @@ _chan(1) _vel(50) _volumecont _volume(80) C4 D4 E4 F4 _volume(30)
 | `_legato(x)`, `_staccato(x)` | lengthens or shortens the notes by x percent; `_legato(0)` restores them |
 | `_transpose(x)` | transposition in semitones (may be fractional) |
 | `_scale(name,key)` | plays the following notes in a microtonal scale of the tonality file (`-to`), with its block key: `_scale(just intonation,0)`, `_scale(Cmaj,0)`. The block key is the key whose pitch is kept when changing scales (0 means 60, i.e. C4; a note name of the current convention is also accepted). See https://bolprocessor.org/microtonality/ |
+| `_tala(signs,matra)` | tala of the item, for the prosody of spoken sound-objects: `_tala(x.4 2.4 0.4 3.4, 1/4)` (see Spoken sound-objects above) |
 | `_switchon(n,c)`, `_switchoff(n,c)` | MIDI switch n (64 to 95) on channel c, e.g. sustain pedal `_switchon(64,1)` |
 | `_rndvel(x)` | random variation of velocities, 0 to 64 |
 | `_rndtime(x)` | random shift of dates, in milliseconds (no effect below the quantization, 10 ms by default) |

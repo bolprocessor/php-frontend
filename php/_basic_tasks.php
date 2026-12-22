@@ -401,8 +401,8 @@ for($i = 0; $i < 7; $i++) {
 	$x_three = $x_three * 3;
 	}
 
-// 2026-12-19 The latest version tagged on GitHub is read again after 6 hours (formerly 3 days, so a new release was announced up to 3 days late) - by Claude
-define('LATEST_VERSION_DELAY',21600);
+// 2026-12-22 The latest version tagged on GitHub is read again after 3 days (6 hours from 2026-12-19 to 2026-12-22) - by Claude
+define('LATEST_VERSION_DELAY',259200); // 3 days
 if(!file_exists('latest_version.cache') OR filemtime('latest_version.cache') < (time() - LATEST_VERSION_DELAY)) {
 	$latest = getLatestTaggedVersion(); // GitHub allows 60 requests per hour without authentication
 	if($latest !== false) file_put_contents('latest_version.cache',$latest);

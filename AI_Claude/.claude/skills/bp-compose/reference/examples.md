@@ -41,7 +41,8 @@ The examples of the folder `../ctests` (distributed and updated with the Bol Pro
 
 | Project | What it shows |
 |---|---|
-| `-gr.dhadhatite`, `-gr.dhati`, `-gr.dhati2`, `-gr.dhin--` (with their `-da`) | qa'ida of tabla: bols as terminals (`-al`), homomorphisms for closed bols, templates, analysis of items, learning weights (`-wg.dhadhatite`) |
+| `-gr.dhati` | **spoken bols**: `_tala(x.4 2.4 0.4 3.4, 1/4)` gives accents and intonation to the spoken prototypes of `-so.dhati` (flag `Spoken`), played by `-cs.dhati` or `-sc.dhati` (syllables of a synthetic voice; a demo of the method, not a good result) |
+| `-gr.dhadhatite`, `-gr.dhati2`, `-gr.dhin--` (with their `-da`) | qa'ida of tabla: bols as terminals (`-al`), homomorphisms for closed bols, templates, analysis of items, learning weights (`-wg.dhadhatite`) |
 | `-da.kathak` | Kathak dance material (tintal, 16 beats) |
 | `-gr.vina`, `-gr.vina2`, `-gr.vina3` | Carnatic songs on the vina: `_scale(just intonation,...)`, slides as a continuous parameter (`_cont(slide)`, `_value(slide,...)`), `-cs.Vina`, `-sc.Vina` |
 | `-gr.tryRagas` | ragas with `-to.raga`, pitch bends for shrutis |
