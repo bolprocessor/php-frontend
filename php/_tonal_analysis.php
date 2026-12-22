@@ -14,7 +14,11 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 	global $p_tonal_default_up,$q_tonal_default_up,$p_tonal_default_down,$q_tonal_default_down,$p_tonal_default_harmonic,$q_tonal_default_harmonic,$weight_tonal_default_up,$weight_tonal_default_down,$weight_tonal_default_harmonic,$width_tonal_default_up,$width_tonal_default_down,$width_tonal_default_harmonic,$weight_tonal_melodic_up,$weight_tonal_melodic_down,$weight_tonal_harmonic,$max_distance_tonal,$ratio_melodic_tonal,$min_duration_tonal,$max_gap_tonal,$compare_scales_tonal,$tonality_resources;
 	global $Englishnote,$Frenchnote,$Indiannote;
 	global $permissions;
+	global $glossary_file;
 	set_time_limit(50000);
+	// 2026-12-22 Variables of the project's glossary (-gl), replaced by their definitions as the console does when playing
+	$glossary = array();
+	if(isset($glossary_file) AND $glossary_file <> '') $glossary = tonal_glossary($dir.$glossary_file);
 	$test_tonal = FALSE;
 	$test_intervals = TRUE;
 	$display_items = FALSE;
@@ -324,6 +328,8 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 				if($first_line == '') $first_line = $line;
 				continue;
 				}
+			// 2026-12-22 A line holding only [comments] (e.g. the title of the next item) is not an item, as in the console
+			if(trim(preg_replace("/\[[^\]]*\]/u",'',$line)) == '') continue;
 			if(is_integer($pos=strpos($line,"-")) AND $pos == 0) {
 				$line2 = str_replace("-da:",'',$line);
 				$line3 = str_replace(".bpda",'',$line2);
@@ -415,6 +421,9 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 				// note 6
 				$slice = str_replace("_scale(".$tonal_scale.",0)",'',$slice);
 				if($slice == '') continue;
+				$slice = tonal_glossary_replace($slice,$glossary);
+				// 2026-12-22 Script instructions (e.g. a program change of the glossary) take no time
+				$slice = preg_replace("/\s*_script\([^\)]*\)\s*/u",' ',$slice);
 				$slice = preg_replace("/\s*_vel\([^\)]+\)\s*/u",'',$slice);
 				$slice = preg_replace("/\s*_volume\([^\)]+\)\s*/u",'',$slice);
 				$slice = preg_replace("/\s*_chan\([^\)]+\)\s*/u",'',$slice);
@@ -899,6 +908,47 @@ function tonal_analysis($content,$url_this_page,$tonality_file,$temp_dir,$temp_f
 
 
 // note 7
+function tonal_glossary($path) {
+	// 2026-12-22 Definitions of a glossary: lines "[label] X --> definition" or "Define X definition"
+	// Percussion keys (key#NN, after "Note convention = key numbers") become silences of the same duration: they have no pitch
+	$glossary = array();
+	if(!file_exists($path)) return $glossary;
+	$key_numbers = FALSE;
+	foreach(explode("\n",str_replace("\r",'',file_get_contents($path))) as $line) {
+		$line = trim($line);
+		if($line == '' OR substr($line,0,2) == "//") continue;
+		if(preg_match("/^Note\s+convention\s*=\s*(.*)$/ui",$line,$match)) {
+			$key_numbers = (stripos($match[1],"key") !== FALSE);
+			continue;
+			}
+		$line = preg_replace("/^\[[^\]]*\]\s*/u",'',$line);
+		if(preg_match("/^Define\s+(\S+)\s+(.*)$/u",$line,$match) OR preg_match("/^(\S+)\s*-->\s*(.*)$/u",$line,$match)) {
+			$definition = trim($match[2]);
+			if($key_numbers) $definition = preg_replace("/key#[0-9]+/u","-",$definition);
+			$glossary[$match[1]] = $definition;
+			}
+		}
+	uksort($glossary,function($a,$b) { return mb_strlen($b) - mb_strlen($a); }); // Longest names first
+	return $glossary;
+	}
+
+function tonal_glossary_replace($text,$glossary) {
+	// Replaces whole words only, again until none is left (a definition may use other variables)
+	if(count($glossary) == 0) return $text;
+	for($pass = 0; $pass < 10; $pass++) {
+		$changed = FALSE;
+		foreach($glossary as $name => $definition) {
+			if(strpos($text,$name) === FALSE) continue;
+			$new_text = preg_replace_callback("/(?<![\\w#&|'])".preg_quote($name,"/")."(?![\\w#&|'])/u",function($m) use ($definition) { return " ".$definition." "; },$text);
+			if($new_text !== NULL AND $new_text <> $text) {
+				$text = $new_text; $changed = TRUE;
+				}
+			}
+		if(!$changed) break;
+		}
+	return $text;
+	}
+
 function list_events($slice,$poly,$max_poly,$level_init,$i_token_init,$p_tempo,$q_tempo,$p_abs_time_init,$q_abs_time_init,$i_layer,$current_legato) {
 	set_time_limit(50000);
 	global $max_term_in_fraction;
