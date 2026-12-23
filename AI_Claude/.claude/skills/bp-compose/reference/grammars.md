@@ -41,6 +41,24 @@ A rule has a left argument, an arrow and a right argument: `A --> {E1, A#1 F#1} 
 
 Analysis: https://bolprocessor.org/parsing-items/.
 
+### Rules on several lines
+
+A long rule may go on over several lines, with simple line breaks (consoles compiled since 2026-12-23; older ones report each extra line as an error).
+
+- A line following a rule is joined to it, with a space.
+- A line containing an arrow (`->` or `<-`, as in `-->`, `<--`, `<->`) starts a new rule.
+- These lines are never joined to the rule above them: an empty line, a `//` comment, a line of dashes, a file name (`-se.NAME`...), a subgrammar mode (`RND`, `ORD`...), and `INIT:`, `TIMEPATTERNS:`, `TEMPLATES:`, `DATA:`, `COMMENT:`.
+- So an empty line ends a rule. Don't leave one inside a rule.
+
+```
+gram#1[3] A --> sa6_ gak6_ nik5_ sa6_ dhak5_ nik5_ gak6_ sa6_
+nik5_ sa6___ __ __ __ __ --
+```
+
+BP2 grammars put the glyph `¬` at the end of a continued line. It is a remainder of BP2, still accepted as a line break so that these grammars compile: never write it, a simple line break does the same.
+
+When you write a grammar, keep each rule on one line unless the user asks otherwise: every example does, and it works with any console. Leave the line breaks of a grammar you are given as they are.
+
 ## Subgrammar modes
 
 | Mode | How rules are chosen and applied |
