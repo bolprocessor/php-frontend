@@ -4642,13 +4642,39 @@ function send_to_console($command) {
 function windows_command($command) {
     global $console, $absolute_application_path;
   //  echo "cmd1 = ".$command."<br />";
-	$command = str_replace("..".SLASH,$absolute_application_path,$command);
-	$command = str_replace("../",$absolute_application_path,$command);
+	if(strpos($absolute_application_path,' ') === FALSE) {
+		$command = str_replace("..".SLASH,$absolute_application_path,$command);
+		$command = str_replace("../",$absolute_application_path,$command);
+		$command = "cmd /c ".$command;
+		}
+	else $command = "cmd /c ".windows_quote_absolute_paths($command);
  //   echo "cmd2 = ".$command."<br />";
-	$command = "cmd /c ".$command;
 	$command = escapeshellcmd($command);
 	$command = preg_replace("'(?<!^) '","^ ",$command);
 	return $command;
+	}
+
+function windows_quote_absolute_paths($command) {
+	// 2026-12-24 Installation folder whose path contains a space (e.g. "C:\Users\John Smith\BolProcessor\www\"): windows_command() makes
+	// every "../" path absolute, which cut "bp.exe" and the paths of the arguments at the space. A path outside quotes becomes "ABSOLUTE PATH",
+	// a trailing backslash doubled so that it doesn't escape the closing quote; a path already quoted only becomes absolute.
+	// The whole line is put between quotes, which "cmd /c" removes: the line then starts with a quote and holds more than two,
+	// so it removes only the first and the last one - by Claude
+	global $absolute_application_path;
+	$segments = explode('"',$command); // Even indices are outside quotes
+	foreach($segments as $i => $segment) {
+		if($i % 2 == 1) {
+			$segments[$i] = str_replace(array("..".SLASH,"../"),$absolute_application_path,$segment);
+			continue;
+			}
+		$segments[$i] = preg_replace_callback('~\.\.[\\\\/][^\s"]*~',function($match) {
+			global $absolute_application_path;
+			$path = $absolute_application_path.substr($match[0],3);
+			if(substr($path,-1) == "\\") $path .= "\\";
+			return '"'.$path.'"';
+			},$segment);
+		}
+	return '"'.implode('"',$segments).'"';
 	}
 
 function get_orchestra_filename($csound_file) {
