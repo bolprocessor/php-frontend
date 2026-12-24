@@ -5177,7 +5177,14 @@ function csound_probe($dir) {
 	for($try = 0; $try < 2; $try++) { // Try again once, since the computer may be busy loading many pages
 		if($try > 0) usleep(300000);
 		$probe_file = "csound_probe_".str_replace('.','',uniqid((string) mt_rand(),TRUE)).".txt";
-		send_to_console("\"".$dir.SLASH.$csound_name."\" --version 2>".$probe_file);
+		// 2026-12-24 Windows: not through send_to_console(), whose "cmd /c" removes the quotes of the path when it contains
+		// one of & < > ( ) @ ^ | (e.g. "Program Files (x86)"), as it did for the rendering of Csound scores. exec() runs it
+		// as cmd.exe /s /c "COMMAND", which keeps them - by Claude
+		if(windows_system()) {
+			$output = array();
+			exec("\"".$dir.SLASH.$csound_name."\" --version 2>\"".$probe_file."\"",$output);
+			}
+		else send_to_console("\"".$dir.SLASH.$csound_name."\" --version 2>".$probe_file);
 		$content = @file_get_contents($probe_file);
 		@unlink($probe_file);
 		if($content !== FALSE AND trim($content) <> '') return csound_parse_version($content);
