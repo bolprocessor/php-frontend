@@ -12,6 +12,7 @@ The examples of the folder `../ctests` (distributed and updated with the Bol Pro
 | `-gr.tryMajorMinor` | `_scale()` changing between major scales (French convention) |
 | `-gr.tryDerivationModes` | the derivation modes ORD, RND, LIN, SUB... on an alphabet of letters |
 | `-gr.tryFlags` | flags counting and controlling rules |
+| `-gr.Euclidean_flags` | any Euclidean rhythm E(k,n) (k, n, cycles in `INIT:` as K1, K2, K3) computed with **flags**: loops of rules whose flag conditions exclude each other, additions one unit at a time (a flag can't be added to another), markers moving right through the rhythm (`Mark2 X --> X O Mark2`) to apply Bjorklund's recursion |
 | `-gr.tryrepeat`, `-gr.tryAllItems`, `-gr.tryAllItems1` | `_repeat()`, `_failed()`, `_goto()`; producing all items |
 | `-gr.checkNegativeContext` | negative contexts `#X` |
 | `-gr.tryPatternGrammar` | pattern rules with wildcards |
@@ -33,6 +34,7 @@ The examples of the folder `../ctests` (distributed and updated with the Bol Pro
 | `-gr.bells`, `-gr.cloches1` | bell-ringing patterns ("airs de sonneurs") |
 | `-gr.12345678` | a Kathak tihai with performance controls on sound-objects |
 | `-gr.asymmetric1` | African asymmetric rhythms (Chemillier), `_goto()` |
+| `-gr.Euclidean_rhythms` | Euclidean rhythms (tresillo, cinquillo, bell, E(5,16), son clave as a counterexample, dembow) on General MIDI percussion, drum names from `-gl.GeneralMIDI`; variables are the groups of Bjorklund's algorithm. The making of it and of `-gr.Euclidean_flags`: https://bolprocessor.org/euclidean-rhythms/ |
 | `-gr.Ames` | a time structure with an undetermined rest |
 | `-gr.Watch_What_Happens` | a grammar made from an imported MusicXML score |
 | `-gr.Nadaka`, `-gr.trial.mohanam` | Carnatic improvisation in just intonation, Csound instruments |

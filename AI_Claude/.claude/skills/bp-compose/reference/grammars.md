@@ -64,12 +64,14 @@ When you write a grammar, keep each rule on one line unless the user asks otherw
 | Mode | How rules are chosen and applied |
 |---|---|
 | `RND` | a rule is chosen at random among the applicable ones, according to their weights |
-| `ORD` | the applicable rules are tried in the order they are written |
+| `ORD` | at each step, the first applicable rule in the order they are written; an earlier rule is applied again when it becomes applicable again, so rules can loop |
 | `LIN` | the rule is applied at the leftmost (or rightmost) position where a candidate rule matches |
 | `POSLONG` | the leftmost position, and there the longest left argument, wins |
 | `SUB` | substitution: all occurrences are rewritten in parallel, repeatedly |
-| `SUB1` | substitution in a single pass, often used to replace variables by their values |
+| `SUB1` | substitution in a single pass, often used to replace variables by their values; the only mode that never goes back to an earlier rule |
 | `TEM` | templates, used for analysis |
+
+Use `ORD` wherever no random choice is wanted, e.g. when each variable has a single rule, or when the flag conditions of the rules exclude each other: it is faster than `RND`, which draws among the candidates.
 
 A rule may start with `LEFT` or `RIGHT`, to rewrite the leftmost or rightmost occurrence of its left argument: `gram#2[1] LEFT /steps-1/ '1' --> '1' '1'`. See https://bolprocessor.org/derivation-modes/ and `-gr.tryDerivationModes`.
 
