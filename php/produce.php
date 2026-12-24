@@ -869,8 +869,16 @@ if($no_error AND $file_format == "csound") {
 			$command = "\"".$csound_path.SLASH.$csound_name."\"".csound_sample_option()." --wave -o ".$sound_file_link." ".csound_resource_path($csound_orchestra)." ".$score_file." 2>".$trace_csound;
 			$command_show = $command;
 			if(windows_system()) {
-				$command = windows_command($command);
-				$command_show = str_replace('^','',$command);
+				// 2026-12-24 windows_command() adds "cmd /c", which removes the first and last quotes of a line holding more than two:
+				// since the quoted "--env:SSDIR+=..." (2026-11-19) the line began with C:\Program Files\... unquoted ("'C:\Program' is not recognized").
+				// Every path is quoted, and exec() runs it as cmd.exe /s /c "COMMAND", which keeps the inner quotes - by Claude
+				$win_path = function($path) {
+					global $absolute_application_path;
+					$path = str_replace(array("..".SLASH,"../"),$absolute_application_path,$path);
+					return "\"".str_replace('/',"\\",$path)."\"";
+					};
+				$command = $win_path($csound_path.SLASH.$csound_name).csound_sample_option()." --wave -o ".$win_path($sound_file_link)." ".$win_path(csound_resource_path($csound_orchestra))." ".$win_path($score_file)." 2>".$win_path($trace_csound);
+				$command_show = $command;
 				}
 			echo "<p><small><b><span class=\"red-text\">Csound ➡</span></b> ".$command_show."</small></p>";
 			exec($command,$result_csound,$return_var);
