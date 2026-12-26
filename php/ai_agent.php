@@ -34,6 +34,10 @@ else if($action == "manual") {
 	$status['manual'] = TRUE;
 	@file_put_contents(ai_status_file(),json_encode($status));
 	}
+else if($action == "no_invitation") { // 2026-12-26 "Don't show this again" of grammar and data pages, see ai_invitation_html()
+	save_settings("ai_agent_no_invitation","1");
+	die();
+	}
 else if($action == "start") ai_open_terminal('',$message);
 else if($action == "deactivate_yes") ai_agent_set_active(FALSE); // 2026-12-01
 else if($action == "reactivate_yes") ai_agent_set_active(TRUE);
@@ -75,6 +79,11 @@ if($project <> '' OR $no_project) {
 		}
 	else if($action <> "ask") {
 		if($action == "reactivate_yes") ai_update_opener(TRUE); // 2026-12-01
+		if($status['auth'] == "no" AND ai_is_grammar_or_data($project)) {
+			// 2026-12-26 Checked again, since the saved state may be older than the sign-in
+			$status = ai_agent_status(TRUE);
+			if($status['auth'] == "no") echo "<p class=\"red-text\">⚠️ Claude Code is not signed in: it will ask you to sign in with your Claude account first. See <a class=\"linkdotted\" href=\"ai_agent.php\" onclick=\"window.open('ai_agent.php','ai_setup','width=700,height=650,left=250'); return false;\">SET UP</a>.</p>";
+			}
 		echo "<form method=\"post\" action=\"".$url_this_page."\">";
 		echo "<input type=\"hidden\" name=\"action\" value=\"ask\">";
 		$name = basename($project);

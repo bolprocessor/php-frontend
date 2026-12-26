@@ -477,13 +477,41 @@ function ai_update_opener($active) {
 function ai_ask_button($file,$check_saved = TRUE,$item = '',$item_kind = "scale",$parameter = '') {
 	// 2026-12-22 $parameter: a parameter of the instrument $item (page csparameter.php)
 	// Ask my AI agent button of a grammar, data, time base, Csound or SuperCollider resource, sound-object prototype, glossary, script or interaction page ($file relative to the root, as in the URL of the page), shown once the agent is ready
-	if(!ai_agent_ready()) return;
 	$project = ai_project_path(str_replace(SLASH,"/",$file));
 	if($project == '') return;
+	if(!ai_agent_ready()) {
+		if(!ai_is_grammar_or_data($project) OR !ai_invitation_wanted()) return;
+		ai_agent_status(); // 2026-12-26 Looks for Claude Code if this was not done in the last day (e.g. home page not visited yet)
+		if(!ai_agent_ready()) {
+			echo ai_invitation_html();
+			return;
+			}
+		}
 	$link = "ai_agent.php?ask=".urlencode($project).($item <> '' ? "&".(in_array($item_kind,array("object","instrument")) ? $item_kind : "scale")."=".urlencode($item) : '').(($item <> '' && $item_kind == "instrument" && $parameter <> '') ? "&parameter=".urlencode($parameter) : ''); // 2026-11-29 $item: the scale of page scale.php, or the object of prototype.php
 	// Called just before the title: floats at the right, below the box of the logo and PANIC! (clear), aligned with the box of Csound below
 	echo ai_button_html($link,($check_saved ? "if(checksaved()) " : ''),"Ask the AI agent (Claude Code) to change or explain this file");
 	return;
+	}
+
+function ai_is_grammar_or_data($project) {
+	// 2026-12-26 TRUE if $project (path from the root) is a grammar or data project
+	return (preg_match("/^-(gr|da)\.|\.(bpgr|bpda)$/",basename($project)) == 1);
+	}
+
+function ai_invitation_wanted() {
+	// 2026-12-26 FALSE if the package is missing, the agent was deactivated, or the user clicked "Don't show this again" ($ai_agent_no_invitation in _settings.php)
+	global $ai_agent_no_invitation;
+	if(!is_file(ai_agent_folder().DIRECTORY_SEPARATOR."CLAUDE.md") OR !ai_agent_active()) return FALSE;
+	return !(isset($ai_agent_no_invitation) AND $ai_agent_no_invitation == "1");
+	}
+
+function ai_invitation_html() {
+	// 2026-12-26 Grammar and data pages, at the place of Ask my AI agent when Claude Code was not found: opens the installation page
+	$html = "<div id=\"ai_invitation\" style=\"float:right; clear:right; padding:6px; background-color:transparent; text-align:right;\">";
+	$html .= "<button class=\"edit\" title=\"An AI agent can create, explain and improve your projects\" onclick=\"window.open('ai_agent.php','ai_agent','width=700,height=650,left=150'); return false;\">🤖 Install an AI agent</button><br />";
+	$html .= "<small><a class=\"linkdotted\" href=\"#\" title=\"INSTALL AI AGENT remains on the home page\" onclick=\"fetch('ai_agent.php',{method:'POST',body:new URLSearchParams({action:'no_invitation'})}); document.getElementById('ai_invitation').style.display = 'none'; return false;\">Don't show this again</a></small>";
+	$html .= "</div>";
+	return $html;
 	}
 
 function ai_home_button() {
