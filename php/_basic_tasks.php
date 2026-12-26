@@ -7968,12 +7968,20 @@ function show_note_convention_form($type,$note_convention,$settings_file) {
 	return;
 	}
 
+function format_help_button($format) {
+	// 2026-12-26 Small "doc" button opening, in a new window, the page of an output format on the website (section https://bolprocessor.org/output/) - by Claude
+	$pages = array("rtmidi" => "real-time-midi","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists");
+	if(!isset($pages[$format])) return '';
+	$url = "https://bolprocessor.org/".$pages[$format]."/";
+	return " <button type=\"button\" class=\"edit\" style=\"font-size:x-small; padding:0px 5px;\" title=\"Help on this output format (bolprocessor.org)\" onclick=\"var w = window.open('".$url."','bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus();\">doc &#x2197;&#xFE0E;</button>";
+	}
+
 function show_file_format_choice($type,$file_format,$url_this_page,$filename) {
 	global $temp_midi_ressources,$dir_midi_resources;
 	echo "<span style=\"display:inline-block; white-space:nowrap;\">"; // 2026-11-21 The column is as wide as the longest format name
 	echo "<input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"rtmidi\"";
 	if($file_format == "rtmidi") echo " checked";
-	echo ">Real-time MIDI";
+	echo ">Real-time MIDI".format_help_button("rtmidi");
 	if($type == "grammar") {
 		echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"data\"";
 		if($file_format == "data") echo " checked";
@@ -7981,26 +7989,27 @@ function show_file_format_choice($type,$file_format,$url_this_page,$filename) {
 		}
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"midi\"";
 	if($file_format == "midi") echo " checked";
-	echo ">MIDI file";
+	echo ">MIDI file".format_help_button("midi");
 	if(csound_ready()) {
 		echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"csound\"";
 		if($file_format == "csound") echo " checked";
-		echo ">Csound score";
+		echo ">Csound score".format_help_button("csound");
 		echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"csoundrt\"";
 		if($file_format == "csoundrt") echo " checked";
-		echo ">Real-time Csound";
+		echo ">Real-time Csound".format_help_button("csoundrt");
 		}
 	// 2026-12-12 Always offered: if SuperCollider is missing, saving this format shows how to install it (check_supercollider(), scrt_panel())
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"scrt\"";
 	if($file_format == "scrt") echo " checked";
 	echo ">Real-time SuperCollider";
 	if(!scrt_ready()) echo " <small>(not installed)</small>";
+	echo format_help_button("scrt");
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"osc\"";
 	if($file_format == "osc") echo " checked";
-	echo ">Real-time OSC (Max, Pd…)";
+	echo ">Real-time OSC (Max, Pd…)".format_help_button("osc");
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"eventlist\"";
 	if($file_format == "eventlist") echo " checked";
-	echo ">Event list";
+	echo ">Event list".format_help_button("eventlist");
 	echo "</span>";
 	echo "<br /><input class=\"save\" type=\"submit\" onclick=\"clearsave();\" formaction=\"".$url_this_page."#topmidiports\" name=\"savethisfile\" value=\"SAVE format\">";
 	if($file_format == "csoundrt") csoundrt_format_notes();
