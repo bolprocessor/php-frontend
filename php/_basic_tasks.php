@@ -7970,7 +7970,7 @@ function show_note_convention_form($type,$note_convention,$settings_file) {
 
 function format_doc_link($format) {
 	// 2026-12-26 Link "doc" opening, in a new window, the page of an output format on the website (section https://bolprocessor.org/output/) - by Claude
-	$pages = array("rtmidi" => "real-time-midi","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists");
+	$pages = array("rtmidi" => "real-time-midi","data" => "bp-data","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists");
 	if(!isset($pages[$format])) return '';
 	$url = "https://bolprocessor.org/".$pages[$format]."/";
 	return " ➡ <a href=\"".$url."\" target=\"_blank\" title=\"Help on this output format (bolprocessor.org)\" onclick=\"var w = window.open(this.href,'bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus(); return false;\">doc</a>";
@@ -7985,7 +7985,7 @@ function show_file_format_choice($type,$file_format,$url_this_page,$filename) {
 	if($type == "grammar") {
 		echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"data\"";
 		if($file_format == "data") echo " checked";
-		echo ">BP data file";
+		echo ">BP data file".format_doc_link("data");
 		}
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"midi\"";
 	if($file_format == "midi") echo " checked";

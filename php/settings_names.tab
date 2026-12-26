@@ -32,7 +32,6 @@
 "SplitTimeObjects"	"Split terminal symbols"		"1"	"1"
 "SplitVariables"	"Split |variables|"		"1"	"1"
 "ExpandExpressions"	"Expand expressions"	"in Bol Processor score output (may be very long)"	"1"	"0"
-"SplitLines"	"Add lines between items"		"1"	"0"
 "CsoundTrace"	"Trace Csound"		"1"	"0"
 "PRODUCTION (grammars) - PARSING (data and grammars)"				
 "Improvize"	"Non-stop improvize"		"1"	"0"
