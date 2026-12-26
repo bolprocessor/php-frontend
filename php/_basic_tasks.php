@@ -942,7 +942,7 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 	if($orchestra_file <> '') {
 		$url_this_page = "orchestra.php?file=".urlencode($dir.$orchestra_file);
 		echo "<div style=\"background-color:transparent;\">";
-		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$orchestra_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$orchestra_file)."’\">";
+		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$orchestra_file."','width=900,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$orchestra_file)."’\">";
 		echo "</div>";
 		}
 	if($interaction_file <> '') {
@@ -7968,12 +7968,12 @@ function show_note_convention_form($type,$note_convention,$settings_file) {
 	return;
 	}
 
-function format_help_button($format) {
-	// 2026-12-26 Small "doc" button opening, in a new window, the page of an output format on the website (section https://bolprocessor.org/output/) - by Claude
+function format_doc_link($format) {
+	// 2026-12-26 Link "doc" opening, in a new window, the page of an output format on the website (section https://bolprocessor.org/output/) - by Claude
 	$pages = array("rtmidi" => "real-time-midi","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists");
 	if(!isset($pages[$format])) return '';
 	$url = "https://bolprocessor.org/".$pages[$format]."/";
-	return " <button type=\"button\" class=\"edit\" style=\"font-size:x-small; padding:0px 5px;\" title=\"Help on this output format (bolprocessor.org)\" onclick=\"var w = window.open('".$url."','bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus();\">doc &#x2197;&#xFE0E;</button>";
+	return " ➡ <a href=\"".$url."\" target=\"_blank\" title=\"Help on this output format (bolprocessor.org)\" onclick=\"var w = window.open(this.href,'bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus(); return false;\">doc</a>";
 	}
 
 function show_file_format_choice($type,$file_format,$url_this_page,$filename) {
@@ -7981,7 +7981,7 @@ function show_file_format_choice($type,$file_format,$url_this_page,$filename) {
 	echo "<span style=\"display:inline-block; white-space:nowrap;\">"; // 2026-11-21 The column is as wide as the longest format name
 	echo "<input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"rtmidi\"";
 	if($file_format == "rtmidi") echo " checked";
-	echo ">Real-time MIDI".format_help_button("rtmidi");
+	echo ">Real-time MIDI".format_doc_link("rtmidi");
 	if($type == "grammar") {
 		echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"data\"";
 		if($file_format == "data") echo " checked";
@@ -7989,27 +7989,27 @@ function show_file_format_choice($type,$file_format,$url_this_page,$filename) {
 		}
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"midi\"";
 	if($file_format == "midi") echo " checked";
-	echo ">MIDI file".format_help_button("midi");
+	echo ">MIDI file".format_doc_link("midi");
 	if(csound_ready()) {
 		echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"csound\"";
 		if($file_format == "csound") echo " checked";
-		echo ">Csound score".format_help_button("csound");
+		echo ">Csound score".format_doc_link("csound");
 		echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"csoundrt\"";
 		if($file_format == "csoundrt") echo " checked";
-		echo ">Real-time Csound".format_help_button("csoundrt");
+		echo ">Real-time Csound".format_doc_link("csoundrt");
 		}
 	// 2026-12-12 Always offered: if SuperCollider is missing, saving this format shows how to install it (check_supercollider(), scrt_panel())
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"scrt\"";
 	if($file_format == "scrt") echo " checked";
 	echo ">Real-time SuperCollider";
 	if(!scrt_ready()) echo " <small>(not installed)</small>";
-	echo format_help_button("scrt");
+	echo format_doc_link("scrt");
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"osc\"";
 	if($file_format == "osc") echo " checked";
-	echo ">Real-time OSC (Max, Pd…)".format_help_button("osc");
+	echo ">Real-time OSC (Max, Pd…)".format_doc_link("osc");
 	echo "<br /><input type=\"radio\" style=\"margin-bottom:0.5em;\" name=\"new_file_format\" value=\"eventlist\"";
 	if($file_format == "eventlist") echo " checked";
-	echo ">Event list".format_help_button("eventlist");
+	echo ">Event list".format_doc_link("eventlist");
 	echo "</span>";
 	echo "<br /><input class=\"save\" type=\"submit\" onclick=\"clearsave();\" formaction=\"".$url_this_page."#topmidiports\" name=\"savethisfile\" value=\"SAVE format\">";
 	if($file_format == "csoundrt") csoundrt_format_notes();
@@ -8668,7 +8668,7 @@ function csound_orchestra_line($orchestra,$csound_file = 'none') {
 	if(file_exists(csound_resource_path($orchestra))) {
 		if(read_only_resource_folder(csound_resource_dir($orchestra))) $label = "view";
 		else $label = "edit";
-		echo " ➡ <a class=\"linkdotted\" target=\"_blank\" href=\"csorchestra.php?file=".urlencode(csound_resource_folder($orchestra).SLASH.$orchestra)."\">".$label."</a>";
+		echo " ➡ <a class=\"linkdotted\" target=\"_blank\" href=\"csorchestra.php?file=".urlencode(csound_resource_folder($orchestra).SLASH.$orchestra)."\" onclick=\"var w = window.open(this.href,'".$orchestra."','width=900,height=800,left=100'); if(w) w.focus(); return false;\">".$label."</a>";
 		}
 	if($csound_file == '') change_instruments_form();
 	else {
