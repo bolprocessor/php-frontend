@@ -531,7 +531,7 @@ function ai_home_box() {
 		}
 	$status = ai_agent_status();
 	if($status['found'] OR $status['manual']) {
-		echo "&nbsp;<button class=\"edit\" title=\"Claude Code ".htmlspecialchars($status['version'])."\" onclick=\"window.open('ai_agent.php','ai_agent','width=700,height=650,left=150'); return false;\">SET UP</button>";
+		echo "&nbsp;<button class=\"edit\" title=\"Claude Code ".htmlspecialchars($status['version'])."\" onclick=\"window.open('ai_agent.php','ai_agent','width=700,height=650,left=150'); return false;\">SET UP</button> ".format_doc_link('ai-agent');
 		}
 	else echo "&nbsp;<button class=\"save big\" onclick=\"window.open('ai_agent.php','ai_agent','width=700,height=650,left=150'); return false;\">INSTALL AI AGENT</button>";
 	echo "</p>";

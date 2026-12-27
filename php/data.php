@@ -2068,7 +2068,7 @@ if($imax > 0 AND (substr_count($content,'{') > 0 OR substr_count($content,"-da."
 		echo "<p><input class=\"edit big\" style=\"margin-right:1em;\" type=\"submit\" onmouseover=\"checksaved();\" formaction=\"".$url_this_page."#tonalanalysis\" title=\"Analyze tonal intervals\" name=\"analyze_tonal\" value=\"ANALYZE INTERVALS\"";
 		if(!$tonal_analysis_possible) echo " disabled";
 		echo ">";
-		echo "Melodic and harmonic tonal intervals of (all) item(s)<br /><i>ignoring channels, instruments, periods, sound-objects and random performance controls.</i></p>";
+		echo "Melodic and harmonic tonal intervals of (all) item(s) ".format_doc_link('tonal-analysis')."<br /><i>ignoring channels, instruments, periods, sound-objects and random performance controls.</i></p>";
 		if($tonality_file <> '') echo "<div style=\"padding:6px;\"><span class=\"red-text\">➡</span> It may be necessary to <a class=\"linkdotted\" target=\"_blank\" href=\"tonality.php?file=".urlencode(tonality_resource_folder($tonality_file).SLASH.$tonality_file)."\">open</a> the ‘<span class=\"green-text\">".$tonality_file."</span>’ tonality resource file, allowing access to its tonal scale definitions.</div>";
 		echo "</form>";
 	//	echo "<hr>";
@@ -2087,7 +2087,7 @@ if(!$hide AND !isset($_POST['analyze_tonal'])) {
 			echo "<form method=\"post\" action=\"".$url_this_page."\" onsubmit=\"alert('This process may take some time. Please be patient and do not refresh the page until it reloads automatically.'); var hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = 'minimise_data'; hidden.value = '1'; this.appendChild(hidden); var btn = this.querySelector('input[name=minimise_data]'); btn.disabled = true; btn.value = 'Processing... Be patient!';\" enctype=\"multipart/form-data\">";
 			if(substr_count($content,"}") > 0 AND !file_exists($music_xml_file)) {
 				echo "<input type=\"hidden\" name=\"trace_minimise\" value=\"".$trace_minimise."\">";
-				echo "<p>Try to <input type=\"submit\" onmouseover=\"checksaved();\"  class=\"produce\" name=\"minimise_data\" value=\"MINIMISE\">&nbsp;polymetric structures on this page";
+				echo "<p>Try to <input type=\"submit\" onmouseover=\"checksaved();\"  class=\"produce\" name=\"minimise_data\" value=\"MINIMISE\">&nbsp;polymetric structures on this page ".format_doc_link('minimising');
 				echo "<br /><span class=\"red-text\">➡&nbsp;</span><i>Items won't be deleted or modified. Minimised versions will be inserted.</i></p>";
 				}
 			}
@@ -2303,7 +2303,7 @@ if(!$hide AND !isset($_POST['analyze_tonal'])) {
 				$link_sample = "preview_samples.php?file=".urlencode($data_units);
 				echo "<input type=\"hidden\" name=\"minimise_set\" value=\"1\">";
 				echo "<input class=\"edit\" style=\"font-size:11px;\" onmouseover=\"checksaved();\" onclick=\"if(checksaved()) window.open('".$link_create_set."','".$window_name_create_set."','width=800,height=800,left=100'); return false;\" type=\"submit\" name=\"create_set\" title=\"Create MIDI file sample set for AI training\" value=\"".$create_button."\">";
-				echo "(".$number_samples."&nbsp;<a href=\"\" onclick=\"window.open('".$link_sample."','".$window_name_samples."','width=1200,height=800,left=200'); return false;\">samples</a>)";
+				echo "(".$number_samples."&nbsp;<a href=\"\" onclick=\"window.open('".$link_sample."','".$window_name_samples."','width=1200,height=800,left=200'); return false;\">samples</a>) ".format_doc_link('ai-recognition-of-polymetric-notation');
 				}
 			}
 		if($tie_mssg <> '' AND $error_mssg == '') echo "<br />";

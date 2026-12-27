@@ -7970,7 +7970,7 @@ function show_note_convention_form($type,$note_convention,$settings_file) {
 
 function format_doc_link($format) {
 	// 2026-12-26 Link "doc" opening, in a new window, the page of an output format on the website (section https://bolprocessor.org/output/) - by Claude
-	$pages = array("rtmidi" => "real-time-midi","data" => "bp-data","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists");
+	$pages = array("rtmidi" => "real-time-midi","data" => "bp-data","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists","ai-agent" => "ai-agent","parsing-items" => "parsing-items","minimising" => "minimising-a-polymetric-structure","ai-recognition-of-polymetric-notation" => "ai-recognition-of-polymetric-notation","tonal-analysis" => "tonal-analysis");
 	if(!isset($pages[$format])) return '';
 	$url = "https://bolprocessor.org/".$pages[$format]."/";
 	return " ➡ <a href=\"".$url."\" target=\"_blank\" title=\"Help on this output format (bolprocessor.org)\" onclick=\"var w = window.open(this.href,'bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus(); return false;\">doc</a>";

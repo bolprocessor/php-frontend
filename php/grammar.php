@@ -915,8 +915,8 @@ if($true_bp_grammar) {
 				else {
 					echo "➡&nbsp;<input class=\"produce big\" onclick=\"if(checksaved()) {window.open('".$link_learn."','Learning','width=800,height=800,left=200'); return false;}\" type=\"submit\" name=\"learn\" value=\"LEARN weights\">&nbsp;from";
 					}
-				echo "&nbsp;all items in <span class=\"green-text\">‘".$data_file."’</span>";
-				if($parse_mode == "LEARN") echo $mssg_weights;
+				echo "&nbsp;all items in <span class=\"green-text\">‘".$data_file."’</span> ".format_doc_link('parsing-items');
+				if($parse_mode == "LEARN") echo " ".$mssg_weights;
 				}
 			}
 		else {
