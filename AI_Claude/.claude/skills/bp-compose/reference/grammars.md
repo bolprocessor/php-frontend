@@ -154,7 +154,7 @@ A **master** expression `(= X)` is copied into its **slaves** `(: X)`. Whatever 
 S --> _pitchrange(200) (= Tihai) _transpose(-2) (: Tihai) _pitchcont _pitchbend(-200) _transpose(-2) (: Tihai) _pitchbend(+200)
 ```
 
-A **homomorphism** is a mapping of terminals declared in the alphabet file under a label, e.g. `*` mapping the open bols of tabla to closed ones (`dha --> ta`). Placed before a master or a slave, the label transforms its copy: `(= A) * (: A)` plays A, then A with dha replaced by ta. This is how the closed sections of qa'ida are modelled in `-gr.dhadhatite` (https://bolprocessor.org/qavaid/).
+A **homomorphism** is a mapping of terminals declared in the alphabet file under a label, e.g. `*` mapping the open bols of tabla to closed ones (`dha --> ta`). Placed before a master or a slave, the label transforms its copy: `(= A) * (: A)` plays A, then A with dha replaced by ta. This is how the closed sections of qa'ida are modelled in `-gr.dhadhatite`.
 
 ## Grammar procedures
 
