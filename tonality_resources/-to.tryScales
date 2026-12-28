@@ -1,5 +1,5 @@
 {
-    "header": "// Bol Processor BP3\n// Tonality resource file saved as \"-to.tryScales\". Date: 2026-09-11 11:32:38 GMT\n// Converted to JSON format. Date: 2026-11-11 19:59:59 GMT",
+    "header": "// Bol Processor BP3\n// Tonality resource file saved as \"-to.tryScales\". Date: 2026-12-06 10:50:16 GMT",
     "Tonal scales": {
         "key": "Scales",
         "value": [
@@ -193,7 +193,7 @@
                 },
                 "Comment on this scale": {
                     "key": "ScaleComment",
-                    "value": "Bohlen-Pierce scale \"just intonation\"\nhttps://midi.org/microtuning-and-alternative-intonation-systems\nhttps://en.wikipedia.org/wiki/Bohlen-Pierce_scale\nCreated 2024-10-03 12:33:18\n"
+                    "value": "Bohlen-Pierce scale kind of \"just intonation\"\nhttps://midi.org/microtuning-and-alternative-intonation-systems\nhttps://en.wikipedia.org/wiki/Bohlen-Pierce_scale\nCreated 2024-10-03 12:33:18\n"
                 }
             },
             {
