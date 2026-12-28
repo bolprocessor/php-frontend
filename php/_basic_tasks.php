@@ -7293,10 +7293,50 @@ function read_scale_lines($lines) {
 	return $scale;
 	}
 
-function scale_key_mapping($scale) {
-	// 2026-11-19 How BP assigns keys to grades (PrintThisNote() in the console): in a scale of up to 12 grades, consecutive keys play consecutive grades; otherwise they play the named grades, so that the pattern repeats every 'number of named grades' keys
+function scale_grade_keys($scale) {
+	// 2026-12-28 The key of each grade, from the base key, in a scale of up to 12 grades, as SetScaleKeys() in the console: the key numbers of the scale if they rise from 0, otherwise those of the note convention if it names all the notes in rising order, otherwise consecutive keys. The last one is the number of keys after which the pattern repeats - by Claude
+	global $Indiannote,$AltIndiannote,$Englishnote,$AltEnglishnote,$Frenchnote,$AltFrenchnote;
 	$numgrades = $scale['numgrades'];
-	if($numgrades <= 12) return range(0,$numgrades - 1);
+	$basekey = $scale['basekey'];
+	$keys = array();
+	for($g = 0; $g <= $numgrades; $g++) {
+		if(!isset($scale['keys'][$g]) OR !is_numeric($scale['keys'][$g])) break;
+		$key = intval($scale['keys'][$g]);
+		if($key >= $basekey) $key -= $basekey;
+		if($g == 0 ? $key <> 0 : $key <= $keys[$g - 1]) break;
+		$keys[$g] = $key;
+		}
+	if(count($keys) == $numgrades + 1) return $keys;
+	foreach(array(array($Englishnote,$AltEnglishnote),array($Frenchnote,$AltFrenchnote),array($Indiannote,$AltIndiannote)) as $convention) {
+		$keys = array();
+		$first = -1;
+		for($g = 0; $g < $numgrades; $g++) {
+			$name = isset($scale['names'][$g]) ? $scale['names'][$g] : '';
+			$k = array_search($name,$convention[0]);
+			if($k === FALSE) $k = array_search($name,$convention[1]);
+			if($k === FALSE) break;
+			if($first < 0) $first = $k;
+			$key = ($k - $first + 12) % 12;
+			if($g > 0 AND $key <= $keys[$g - 1]) break;
+			$keys[$g] = $key;
+			}
+		if(count($keys) == $numgrades) {
+			$keys[$numgrades] = 12;
+			return $keys;
+			}
+		}
+	return range(0,$numgrades);
+	}
+
+function scale_key_mapping($scale) {
+	// 2026-11-19 How BP assigns keys to grades (ScaleKeyClass() in the console): in a scale of up to 12 grades, each grade has its key number (since 2026-12-28), a key not used by the scale being 'x'; otherwise consecutive keys play the named grades, so that the pattern repeats every 'number of named grades' keys
+	$numgrades = $scale['numgrades'];
+	if($numgrades <= 12) {
+		$keys = scale_grade_keys($scale);
+		$mapping = array_fill(0,$keys[$numgrades],'x');
+		for($g = 0; $g < $numgrades; $g++) $mapping[$keys[$g]] = $g;
+		return $mapping;
+		}
 	$mapping = array();
 	for($g = 0; $g < $numgrades; $g++)
 		if(isset($scale['names'][$g]) AND $scale['names'][$g] <> "•" AND $scale['names'][$g] <> '') $mapping[] = $g;
@@ -7333,7 +7373,7 @@ function export_kbm($dir_scales,$scale_name) {
 
 function update_scale_with_kbm($scl_name,$scale_file,$kbm_content) {
 	// 2026-11-19 Reads a KBM file in the standard format (https://www.huygens-fokker.org/scala/help.htm#mappings): after comments ('!'), the lines are the size of the map, the first and last keys to retune, the middle note, the reference note, its frequency, the scale degree to consider as formal octave, then one scale degree (or 'x' for an unmapped key) per key from the middle note. Unmapped keys at the end may be left out, and a size of 0 is a linear mapping.
-	// BP assigns keys to grades by a fixed rule (see scale_key_mapping()), so a mapping is accepted only if it follows that rule: in a scale of up to 12 grades, key i plays degree i (or is unmapped, making the grade unnamed); in a larger scale, consecutive keys play rising degrees from 0, which become the named grades. Mappings exported by BP before 2026-11-19 (one entry per grade, 'x' for unnamed grades) are also accepted.
+	// BP assigns keys to grades by a fixed rule (see scale_key_mapping()), so a mapping is accepted only if it follows that rule: in a scale of up to 12 grades, key i plays degree i (or is unmapped, making the grade unnamed), or (since 2026-12-28) the keys play all the degrees in rising order with unmapped keys between them; in a larger scale, consecutive keys play rising degrees from 0, which become the named grades. Mappings exported by BP before 2026-11-19 (one entry per grade, 'x' for unnamed grades) are also accepted.
 	// The scale is written to 'temp_scale_file.txt' in $dir_scales. Returns '' or an error message.
 	global $dir_scales,$need_to_save;
 	if($scale_file == '') {
@@ -7390,9 +7430,11 @@ function update_scale_with_kbm($scl_name,$scale_file,$kbm_content) {
 		foreach($entries as $i => $entry) if($entry !== 'x') $mapped_grades[$i] = $i;
 		}
 	else {
-		if($numgrades <= 12) return "In a scale of up to 12 grades, BP plays consecutive grades on consecutive keys, so the mapping should have ".$numgrades." entries 0, 1, 2… (or 'x' for unnamed grades)<br />";
+		// 2026-12-28 In a scale of up to 12 grades, keys not used by the scale ('x') may lie between the grades, which must all be played - fixed by Claude
+		if($numgrades <= 12 AND array_values(array_filter($entries,'is_int')) !== range(0,$numgrades - 1)) return "In a scale of up to 12 grades, the mapping should contain all the degrees from 0 to ".($numgrades - 1)." in rising order, with 'x' for the keys not used by the scale<br />";
 		$previous = -1;
 		foreach($entries as $i => $entry) {
+			if($entry === 'x' AND $numgrades <= 12) continue;
 			if($entry === 'x') return "Key ".($middle + $i)." is unmapped. In a scale of more than 12 grades, BP plays consecutive named grades on consecutive keys, so each key of the pattern should play a degree<br />";
 			if($entry <= $previous OR $entry >= $numgrades) return "Degrees of the mapping should rise from 0 to at most ".($numgrades - 1).", as BP plays consecutive named grades on consecutive keys (found ".$entry." after ".$previous.")<br />";
 			$mapped_grades[$entry] = $i;
@@ -7431,7 +7473,7 @@ function update_scale_with_kbm($scl_name,$scale_file,$kbm_content) {
 		else $new_names[$g] = "key#".($middle + $key);
 		$new_keys[$g] = $key;
 		}
-	$period = ($numgrades <= 12) ? $numgrades : count($mapped_grades);
+	$period = ($numgrades <= 12) ? $size : count($mapped_grades);
 	$new_names[$numgrades] = (isset($names[$numgrades]) AND $names[$numgrades] <> '' AND $names[$numgrades] <> "•") ? $names[$numgrades] : "key#".($middle + $period);
 	$new_keys[$numgrades] = $period;
 	$fline = $scale['fline'];
