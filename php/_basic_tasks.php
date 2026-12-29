@@ -959,7 +959,7 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 	if(isset($lights_file) AND $lights_file <> '') {
 		$url_this_page = "lights.php?file=".urlencode($dir.$lights_file);
 		echo "<div style=\"background-color:transparent;\">";
-		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$lights_file."','width=1250,height=850,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$lights_file)."’\">";
+		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$lights_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$lights_file)."’\">";
 		echo "</div>";
 		}
 	if($midisetup_file <> '') {

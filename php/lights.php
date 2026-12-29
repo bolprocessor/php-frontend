@@ -81,11 +81,11 @@ find_replace_form("thistext");
 echo $upload_message; echo $undo_upload_project_message;
 
 echo "<div style=\"display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; background-color:transparent;\"><div style=\"background-color:transparent;\">";
-echo "<p style=\"text-align:left;\"><input class=\"save\" type=\"submit\" onclick=\"clearsave();\" name=\"savethisfile\" value=\"SAVE ‘".$filename."’\"></p>";
+echo "<p style=\"text-align:left;\"><input class=\"save\" type=\"submit\" onclick=\"clearsave();\" name=\"savethisfile\" value=\"SAVE ‘".$filename."’\">&nbsp;&nbsp;<a class=\"linkdotted\" href=\"#lights_syntax\">Syntax of this file</a></p>";
 echo "<textarea id=\"thistext\" name=\"thistext\" oninput=\"tellsave()\" onchange=\"tellsave()\" rows=\"40\" style=\"width:700px;\">".htmlspecialchars($content)."</textarea>";
 echo "</div>";
 
-echo "<div class=\"thinborder\" style=\"max-width:460px; font-size:small; padding:0px 10px;\">";
+echo "<div id=\"lights_syntax\" class=\"thinborder\" style=\"max-width:460px; font-size:small; padding:0px 10px;\">";
 echo "<p><b>Lamps</b></p>";
 echo "<p><span class=\"green-text\">Fixture front = universe 0 channel 1: dimmer red green blue</span><br />A lamp using channels 1 to 4 of universe 0. Its parameters may have any name; write “-” for a channel that is not used.</p>";
 echo "<p><span class=\"green-text\">Group sides = left right</span><br />“all” is the group of all lamps.</p>";
