@@ -214,6 +214,9 @@ if($midi_import_file <> '') {
 		if($midi_report <> '') echo "<pre style=\"white-space:pre-wrap; background-color:white; padding:6px;\">".(preg_match("/^(Python 3 is needed|The transcription script)/",$midi_report) ? $midi_report : implode("<br />",$midi_lines))."</pre>";
 		}
 	else {
+		// 2026-12-29 The score is always minimised: the console has checked that durations are unchanged, so the comparison below remains valid - by Claude
+		$midi_minimise = minimise_score($midi_score);
+		$midi_score = $midi_minimise['score'];
 		$midi_method = preg_match("/\((exact|performance|nested|phrases|speeds) method/",$midi_report,$match) ? $match[1] : '';
 		$more_data = "\n// ".$midi_source." transcribed".($midi_method <> '' ? " (".$midi_method." method)" : '')." on ".date('Y-m-d')."\n".$midi_declarations."\n".$midi_score;
 		$_POST['thistext'] = $midi_content;
@@ -221,6 +224,9 @@ if($midi_import_file <> '') {
 		echo "<div style=\"width:75%; padding:1em; box-shadow: -5px 5px 5px 0px gold;\">";
 		echo "The score is added on top of the data. Its tempos follow the ".($midi_from_capture ? "captured events" : "MIDI file")." with a metronome of 60 beats per minute (_mm(60)).<br />";
 		echo "The console played it back; compared with the ".($midi_from_capture ? "captured events" : "MIDI file").":<br /><pre style=\"white-space:pre-wrap;\">".implode("\n",$midi_lines)."</pre>";
+		if($midi_minimise['nbre'] > 0) echo "The score was then minimised: ".$midi_minimise['nbre']." rest".($midi_minimise['nbre'] > 1 ? "s are" : " is")." now undetermined (<b>…</b>), with the same durations ".format_doc_link('minimising')."<br />";
+		else echo "No rest of this score could be undetermined ".format_doc_link('minimising')."<br />";
+		if($midi_minimise['error'] <> '') echo "<span class=\"red-text\">Part of the score is not minimised:</span> ".htmlspecialchars($midi_minimise['error'])."<br />";
 		echo "</div>";
 		}
 	}
@@ -2400,6 +2406,7 @@ function create_parts($line,$i_item,$temp_dir,$temp_folder,$minchunk_size,$maxch
 	if($restrict_analysis) echo ":</b><br /><small>".$line."</small><br /><br />";
 	$line = convert_breath_tags($line,$data_breath_tag); // 2026-11-26
 	$line = preg_replace('/(?<!^)\[[^\]]*\]/u','',trim($line)); // 2026-04-09, keep [] in the beginning
+	if($label <> "chunk") $line = determine_rests($line); // 2026-12-29 Imported MIDI files are minimised
 	if($label == "units") {
 		$line = normalize_rests($line); // Normally not necessary if recently imported musicxml
 		$line = adjust_spaces_in_score($line,TRUE);
@@ -2672,7 +2679,7 @@ function data_is_minimised($file) {
 // Read https://bolprocessor.org/minimising-a-polymetric-structure/
 // In each expression between braces, rests of equal durations are replaced with "_rest" if the console will give them the same duration.
 // There is a single rule, that of PolyExpand() in "Polymetric.c", reproduced by undetermined_rest(): change both together.
-// Then the console expands the item and its minimised version, which is rejected if their durations differ (minimise_same_expansion()).
+// Then the console expands the item and its minimised version, and rests changing its durations are left as they were (minimise_valid_groups()).
 // Durations are exact fractions: arrays (p,q) of integers. An overflow stops the minimisation of the item.
 // ---------------------------------------------------------------------------------------------------------
 
@@ -2701,6 +2708,22 @@ function minimise_whole_set($min_units_handle,$units_file) {
 	return $result;
 	}
 
+function minimise_score($score) {
+	// 2026-12-29 Minimises a score transcribed from a MIDI file. Its items (paragraphs) are replaced with their minimised versions.
+	// Such scores are written with English notes, whatever the settings of the project.
+	$result = array('score' => '', 'nbre' => 0, 'error' => '');
+	$items = $errors = array();
+	foreach(preg_split("/\n[ \t]*\n\s*/u",trim(str_replace("\r",'',$score))) as $item) {
+		$minimise_item = minimise_item($item,FALSE," --english");
+		if($minimise_item['error'] <> '') $errors[$minimise_item['error']] = TRUE;
+		$result['nbre'] += $minimise_item['nbre'];
+		$items[] = $minimise_item['skip'] ? $item : $minimise_item['line'];
+		}
+	$result['score'] = implode("\n\n",$items);
+	$result['error'] = implode(", ",array_keys($errors));
+	return $result;
+	}
+
 function minimise_console_options($dir,$settings_file,$tonality_file) {
 	// Files needed by the console to read notes: the convention is in the settings, names of notes in scales in the tonality file
 	$options = '';
@@ -2721,35 +2744,93 @@ function minimise_item($line,$trace,$options) {
 	if(is_integer(strpos($line,"…")) OR is_integer(strpos($line,"_rest"))) return $result; // Already minimised
 	try {
 		$expression = minimise_parse($line);
-		$edits = array();
-		minimise_expression($expression,array(1,1),$edits,$line,$trace);
+		$groups = minimise_top_level($expression,$line,$trace);
 		}
 	catch(Exception $e) {
 		$result['error'] = $e->getMessage();
 		if($trace) echo "<p>FAILED: ".htmlspecialchars($result['error'])."</p>";
 		return $result;
 		}
-	if(count($edits) == 0) {
+	if(count($groups) == 0) {
 		if($trace) echo "<p>➡ No rest can be undetermined</p>";
 		return $result;
 		}
-	krsort($edits); // Replacing from the end keeps the positions valid
-	$newline = $line;
-	foreach($edits as $start => $end) $newline = substr($newline,0,$start)." _rest ".substr($newline,$end);
-	$newline = trim(preg_replace('/ +/',' ',$newline));
-	$newline = preg_replace('/_rest ([,}])/','_rest$1',$newline);
-	if($trace) echo "<p><span class=\"red-text\">Result = ".htmlspecialchars($newline)."</span></p>";
-	if(!minimise_same_expansion($line,$newline,$options,$trace)) return $result;
+	$expansion = minimise_expansion($line,$options);
+	if($expansion !== FALSE) $groups = minimise_valid_groups($line,$groups,$expansion,$options,$trace);
+	else {
+		$groups = array();
+		if($trace) echo "<p>⚠️ The console could not expand this item: it is not minimised</p>";
+		}
+	if(count($groups) == 0) return $result;
 	$result['skip'] = FALSE;
-	$result['nbre'] = count($edits);
-	$result['line'] = $newline;
+	$result['nbre'] = array_sum(array_map('count',$groups));
+	$result['line'] = minimise_apply($line,$groups);
+	if($trace) echo "<p><span class=\"red-text\">Result = ".htmlspecialchars($result['line'])."</span></p>";
 	return $result;
+	}
+
+function minimise_apply($line,$groups) {
+	// Replaces with "_rest" the rests (start => end) of all groups
+	$edits = array();
+	foreach($groups as $group) $edits += $group;
+	krsort($edits); // Replacing from the end keeps the positions valid
+	foreach($edits as $start => $end) $line = substr($line,0,$start)." _rest ".substr($line,$end);
+	$line = trim(preg_replace('/ +/',' ',$line));
+	return preg_replace('/_rest ([,}])/','_rest$1',$line);
+	}
+
+function minimise_valid_groups($line,$groups,$expansion,$options,$trace) {
+	// The console must give the same durations to the item and to its minimised version: returns the groups of rests for which it does.
+	// 2026-12-29 If it doesn't, each half of the groups (one per expression) is tried, so that a rounding in one expression of a long score doesn't discard the others.
+	if(count($groups) == 0) return $groups;
+	set_time_limit(300);
+	$same = (minimise_expansion(minimise_apply($line,$groups),$options) === $expansion);
+	if($trace) echo "<p>".count($groups)." expression(s): ".($same ? "✓ the console gives the same durations to both versions" : "⚠️ the console gives different durations (probably roundings)")."</p>";
+	if($same) return $groups;
+	if(count($groups) == 1) return array();
+	$half = intdiv(count($groups),2);
+	$first = minimise_valid_groups($line,array_slice($groups,0,$half),$expansion,$options,$trace);
+	$second = minimise_valid_groups($line,array_slice($groups,$half),$expansion,$options,$trace);
+	if(count($first) == 0) return $second;
+	if(count($second) == 0) return $first;
+	$both = array_merge($first,$second);
+	if(minimise_expansion(minimise_apply($line,$both),$options) === $expansion) return $both;
+	return count($first) >= count($second) ? $first : $second;
+	}
+
+function minimise_top_level($expression,$line,$trace) {
+	// Groups of rests (start => end) that can be undetermined in the item, one group per expression.
+	// 2026-12-29 In an item without separators outside braces, e.g. an imported score with one expression in each line, expressions are independent.
+	// The duration of the item is not calculated: with a new tempo in each line, it was a fraction too large for the arithmetic, and nothing was minimised.
+	// An expression that is too complex is left as it is.
+	$groups = $edits = array();
+	if(count($expression['fields']) > 1) {
+		minimise_expression($expression,array(1,1),$edits,$line,$trace);
+		if(count($edits) > 0) $groups[] = $edits;
+		return $groups;
+		}
+	$tempo = array(1,1); $error = NULL;
+	foreach($expression['fields'][0] as $token) {
+		if($token[0] == "tempo") $tempo = $token[3];
+		if($token[0] <> "expression") continue;
+		$edits = array();
+		try {
+			minimise_expression($token[3],$tempo,$edits,$line,$trace);
+			if(count($edits) > 0) $groups[] = $edits;
+			}
+		catch(Exception $e) {
+			$error = $e;
+			if($trace) echo "<p>Expression ignored: ".htmlspecialchars($e->getMessage())."</p>";
+			}
+		}
+	if(count($groups) == 0 AND $error !== NULL) throw $error;
+	return $groups;
 	}
 
 function minimise_parse($line) {
 	// Expression = array of fields, separator ',' or '.', each field an array of tokens (type, start, end, value).
 	// The whole line is an expression with a single field unless it contains separators outside braces.
-	// Types: "note" and "rest" (value = duration at the current tempo), "fraction" (rest written with '/', see minimise_field()), "tempo", "control", "expression"
+	// Types: "note" and "rest" (value = duration at the current tempo), "fraction" (rest written with '/', see minimise_field()), "undetermined" ("_rest"), "tempo", "control", "expression"
 	$pattern = '~\s+|(?P<tempo>_tempo\((\d+(?:\.\d+)?)(?:/(\d+(?:\.\d+)?))?\))|(?P<control>_[a-z]+(?:-?[a-z]+)*(?:\((?:[^()]|\([^()]*\))*\))?|<<[^<>]*>>)'
 		.'|(?P<number>\d+(?:/\d+)?)|(?P<dash>-)|(?P<prolong>_)|(?P<sign>[{},.]|•)|(?P<word>&?[^\s{},.•&_\-/()\[\]<>]+-?\d+&?)~Au';
 	$stack = array(array('fields' => array(array()), 'separator' => ''));
@@ -2765,6 +2846,7 @@ function minimise_parse($line) {
 		$tokens = &$stack[$depth]['fields'][$field];
 		$last = count($tokens) - 1;
 		if($match['tempo'] !== NULL) $tokens[] = array("tempo",$i,$end,minimise_divide(minimise_number($match[2]),minimise_number($match[3] ?? "1")));
+		else if($match[0] == "_rest") $tokens[] = array("undetermined",$i,$end,NULL);
 		else if($match['control'] !== NULL) {
 			$name = preg_replace('/\(.*$/','',$match[0]);
 			if($match[0][0] <> '<' AND !is_performance_control($match[0]) AND !in_array($name,array("_mm","_striated","_smooth"))) throw new Exception("Unknown token ‘".$match[0]."’");
@@ -2784,6 +2866,7 @@ function minimise_parse($line) {
 				}
 			}
 		else if($match['prolong'] !== NULL) {
+			if($last >= 0 AND $tokens[$last][0] == "undetermined") throw new Exception("‘_’ after an undetermined rest");
 			if($last >= 0 AND in_array($tokens[$last][0],array("note","rest","fraction"))) {
 				$tokens[$last][2] = $end;
 				$tokens[$last][3] = minimise_add($tokens[$last][3],array(1,1));
@@ -2834,16 +2917,19 @@ function minimise_expression($expression,$tempo,&$edits,$line,$trace) {
 		$fields[] = minimise_field($tokens,$tempo,$edits,$line,$trace);
 		if(count($tokens) > 0) $count++;
 		}
-	// The duration is that of the leftmost field starting with _tempo(), otherwise of the leftmost field, as in PolyExpand()
-	$ref_field = -1;
+	$ref_field = minimise_reference_field($fields);
+	$determined = FALSE;
 	foreach($fields as $i => $field) {
-		if($field['duration'][0] == 0) continue;
-		if($ref_field == -1) $ref_field = $i;
-		if($field['starts_with_tempo']) {
-			$ref_field = $i;
-			break;
-			}
+		// "_rest" already in the item, see determine_rests(). An expression in which every field contains undetermined rests lasts 1 beat
+		$n = count($field['undetermined']);
+		if($n == 0) continue;
+		$found = undetermined_rest($ref_field == -1 ? array(1,1) : $fields[$ref_field]['duration'],$field['duration'],$n,$tempo);
+		foreach($field['undetermined'] as $rest) $edits[$rest['start']] = array('end' => $rest['end'], 'text' => minimise_show(minimise_multiply($found,$rest['tempo'])));
+		$fields[$i]['duration'] = minimise_add($field['duration'],minimise_fraction($n * $found[0],$found[1]));
+		$fields[$i]['undetermined'] = array();
+		$determined = TRUE;
 		}
+	if($determined) $ref_field = minimise_reference_field($fields); // PolyExpand() starts again with the durations found
 	if($ref_field == -1) return array(0,1);
 	$duration = $fields[$ref_field]['duration'];
 	if($trace AND count($fields) > 1) echo "<p>Expression of ".count($fields)." fields, field #".$ref_field." gives its duration = ".minimise_show($duration)."</p>";
@@ -2872,9 +2958,42 @@ function minimise_expression($expression,$tempo,&$edits,$line,$trace) {
 	return $duration;
 	}
 
+function minimise_reference_field($fields) {
+	// The duration is that of the leftmost field starting with _tempo(), otherwise of the leftmost field, as in PolyExpand(). Fields containing undetermined rests are ignored.
+	$ref_field = -1;
+	foreach($fields as $i => $field) {
+		if($field['duration'][0] == 0 OR count($field['undetermined']) > 0) continue;
+		if($ref_field == -1) $ref_field = $i;
+		if($field['starts_with_tempo']) return $i;
+		}
+	return $ref_field;
+	}
+
+function determine_rests($line) {
+	// 2026-12-29 The reverse of the minimisation: undetermined rests ("_rest" or "…") are replaced with the durations that the console would give them.
+	// Used by create_parts() for the tonal analysis, which can't calculate them, and for the standard AI training sets, whose rests are explicit.
+	// A line that can't be read (e.g. sound-objects) is returned unchanged, and an expression that is too complex is left as it is.
+	if(!is_integer(strpos($line,"…")) AND !is_integer(strpos($line,"_rest"))) return $line;
+	$new_line = preg_replace('/ *… */u',' _rest ',$line);
+	$text = preg_replace_callback('/\[[^\]]*\]/u',function($match) { return str_repeat(' ',strlen($match[0])); },$new_line); // Comments, positions being kept
+	try {
+		$groups = minimise_top_level(minimise_parse($text),$text,FALSE);
+		}
+	catch(Exception $e) {
+		return $line;
+		}
+	$edits = array();
+	foreach($groups as $group) $edits += $group;
+	krsort($edits);
+	foreach($edits as $start => $edit) {
+		if(is_array($edit)) $new_line = substr($new_line,0,$start).$edit['text'].substr($new_line,$edit['end']); // Otherwise a rest that could be undetermined
+		}
+	return $new_line;
+	}
+
 function minimise_field($tokens,$tempo,&$edits,$line,$trace) {
 	// Real durations, i.e. divided by the current tempo
-	$field = array('duration' => array(0,1), 'rests' => array(), 'starts_with_tempo' => FALSE);
+	$field = array('duration' => array(0,1), 'rests' => array(), 'undetermined' => array(), 'starts_with_tempo' => FALSE);
 	$this_tempo = $tempo;
 	$first = TRUE; $fraction = FALSE;
 	foreach($tokens as $token) {
@@ -2886,6 +3005,10 @@ function minimise_field($tokens,$tempo,&$edits,$line,$trace) {
 			continue;
 			}
 		$first = FALSE;
+		if($token[0] == "undetermined") {
+			$field['undetermined'][] = array('start' => $token[1], 'end' => $token[2], 'tempo' => $this_tempo);
+			continue;
+			}
 		if($token[0] == "expression") $duration = minimise_expression($token[3],$this_tempo,$edits,$line,$trace);
 		else $duration = minimise_divide($token[3],$this_tempo);
 		$field['duration'] = minimise_add($field['duration'],$duration);
@@ -2910,18 +3033,6 @@ function undetermined_rest($duration,$sounds,$n,$tempo) {
 	$mgap = intdiv($pfield,$pref);
 	$rest = max(1,intdiv(minimise_check(($mgap + 1) * $pref) - $pfield,$n));
 	return minimise_divide(minimise_fraction($rest,$lcm),$tempo);
-	}
-
-function minimise_same_expansion($line1,$line2,$options,$trace) {
-	// TRUE if the console gives the same durations to both items
-	$expansion1 = minimise_expansion($line1,$options);
-	$expansion2 = minimise_expansion($line2,$options);
-	$same = ($expansion1 !== FALSE AND $expansion1 === $expansion2);
-	if($trace) {
-		if($expansion1 === FALSE OR $expansion2 === FALSE) echo "<p>⚠️ The console could not expand this item: it is not minimised</p>";
-		else echo "<p>".($same ? "✓ The console gives the same durations to both versions" : "⚠️ The console gives different durations (probably roundings): this item is not minimised")."</p>";
-		}
-	return $same;
 	}
 
 function minimise_expansion($line,$options) {
