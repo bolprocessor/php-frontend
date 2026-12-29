@@ -99,6 +99,7 @@ if($project <> '' OR $no_project) {
 		else if(preg_match("/^-to\.|\.bpto$/",$name)) $examples = "“Explain the scales of this file”<br />“Add a scale of just intonation in D”<br />“Which projects use these scales?”";
 		else if(preg_match("/^-gl\.|\.bpgl$/",$name)) $examples = "“Explain this glossary”<br />“Add names for the sounds of my drum machine”<br />“Which projects use this glossary?”"; // 2026-12-06
 		else if(preg_match("/^-in\.|\.bpin$/",$name)) $examples = "“Explain this interaction file”<br />“Let the sustain pedal start the performance”<br />“Use controller #1 to change K9”"; // 2026-12-07
+		else if(preg_match("/^-li\./",$name)) $examples = "“Explain these lights”<br />“Add a cue fading all lamps to blue”<br />“Write a short grammar playing these cues with a melody”"; // 2026-12-29
 		else if(preg_match("/^\+sc\.|\.bpsc$/",$name)) $examples = "“Explain this script”<br />“Make it play -gr.Mozart and then -gr.Ames”<br />“Which instructions of this script have no effect?”"; // 2026-12-07
 		else if(preg_match("/^-da\.|\.bpda$/",$name)) $examples = "“Explain how this data works”";
 		else $examples = "“Explain how this grammar works”<br />“Make the ending fade out”<br />“Add a flute part”<br />“Why does it play nothing?”";

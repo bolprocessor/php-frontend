@@ -8,7 +8,7 @@
     // Pages whose address is enough to display them again, with the only parameter kept
     var PAGES = { index: "path", grammar: "file", data: "file", tonality: "file", csound: "file", supercollider: "file",
         csorchestra: "file", scsynthdef: "file", objects: "file", oscresource: "file", timebase: "file", script: "file",
-        glossary: "file", interaction: "file", alphabet: "file" };
+        glossary: "file", interaction: "file", lights: "file", alphabet: "file" };
     if (window.top !== window || !navigator.sendBeacon) return;
     if (window.toolbar && !window.toolbar.visible) return; // a small window opened by window.open() with a size
     var page = (location.pathname.match(/\/php\/([a-z]+)\.php$/) || [])[1];

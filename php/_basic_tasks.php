@@ -90,6 +90,7 @@ require_once("_csoundrt.php");
 require_once("_scrt.php");
 // Real-time OSC (Max, Pd...): destination and project panel (2026-11-21)
 require_once("_oscrt.php");
+require_once("_dmx.php"); // 2026-12-29 Lights (DMX512)
 require_once("_touchosc.php"); // 2026-12-20 TouchOSC layouts made from interaction files
 require_once("_openstagecontrol.php"); // 2026-12-20 Open Stage Control sessions, the same layouts
 // AI agent: Claude Code with the knowledge package of "AI_Claude" (2026-11-27)
@@ -641,6 +642,7 @@ function extract_data($is_grammar,$compact,$content) {
 	if($is_grammar) $is_true_bp = TRUE;
 	$extract_data['grammar'] = $extract_data['metronome'] = $extract_data['time_structure'] = $extract_data['headers'] = $extract_data['alphabet'] = $extract_data['grammar'] = $extract_data['objects'] = $extract_data['csound'] = $extract_data['tonality'] = $extract_data['settings'] = $extract_data['data'] = $extract_data['orchestra'] = $extract_data['timebase'] = $extract_data['interaction'] = $extract_data['midisetup'] = $extract_data['timebase'] = $extract_data['keyboard'] = $extract_data['glossary'] = $extract_data['cstables'] = $extract_data['weights'] = $extract_data['data'] = '';
 	$extract_data['supercollider'] = ''; // 2026-11-20 '-sc' file
+	$extract_data['lights'] = ''; // 2026-12-29 '-li' file: lights (DMX512)
 	$extract_data['python'] = ''; // 2026-11-24 '-py.NAME' line: Python program NAME.py receiving real-time OSC
 	$extract_data['templates'] = $found_templates = $need_end_line = FALSE;
 	for($i = 0; $i < count($table); $i++) {
@@ -710,6 +712,8 @@ function extract_data($is_grammar,$compact,$content) {
 			$extract_data['csound'] = fix_file_name($line,"cs");
 		else if(str_starts_with($line,"-sc.") AND !is_integer(strpos($line,"<")))
 			$extract_data['supercollider'] = trim($line); // 2026-11-20 SuperCollider resource
+		else if(str_starts_with($line,"-li.") AND !is_integer(strpos($line,"<")))
+			$extract_data['lights'] = trim($line); // 2026-12-29 Lights (DMX512)
 		else if(str_starts_with($line,"-py.") AND !is_integer(strpos($line,"<")))
 			$extract_data['python'] = substr(trim($line),4).".py"; // 2026-11-24 Program receiving real-time OSC
 		else if(is_integer($pos=strpos($line,"-to")) AND $pos == 0 AND !is_integer(strpos($line,"<")))
@@ -949,6 +953,13 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 		$url_this_page = "interaction.php?file=".urlencode($dir.$interaction_file);
 		echo "<div style=\"background-color:transparent;\">";
 		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$interaction_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$interaction_file)."’\">";
+		echo "</div>";
+		}
+	global $lights_file; // 2026-12-29 Lights of the project
+	if(isset($lights_file) AND $lights_file <> '') {
+		$url_this_page = "lights.php?file=".urlencode($dir.$lights_file);
+		echo "<div style=\"background-color:transparent;\">";
+		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$lights_file."','width=1250,height=850,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$lights_file)."’\">";
 		echo "</div>";
 		}
 	if($midisetup_file <> '') {
@@ -3734,6 +3745,8 @@ function type_of_file($thisfile) {
 			$type = "orchestra"; break;
 		case '-in':
 			$type = "interaction"; break;
+		case '-li': // 2026-12-29
+			$type = "lights"; break;
 		case '-md':
 			$type = "midisetup"; break;
 		case '-tb':
@@ -4637,6 +4650,10 @@ function send_to_console($command) {
     $pid = 0;
 	$_SESSION['pid'] = $pid;
 	return $table;
+	}
+
+function quote_if_spaces($path) {
+	return str_contains($path,' ') ? '"'.$path.'"' : $path;
 	}
 
 function windows_command($command) {
@@ -7096,6 +7113,8 @@ function display_midi_ports($filename,$interaction_file = '') {
 	oscin_line($filename,$tosc_in,$tosc_gl); // 2026-12-19 OSC input, acting as a MIDI input (_oscrt.php)
 	if($interaction_file <> '' AND !midi_input_declared() AND oscin_option() == '') // 2026-12-12 An interaction file acts only on events received from a MIDI input (2026-12-19 or OSC input)
 		echo "<p style=\"clear:both;\">⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> needs a MIDI input:<br />use ‘Add an input’, enter its number or name, then SAVE MIDI ports<br />(or set an OSC input)</p>";
+	global $lights_file; // 2026-12-29 Lights of the project (_dmx.php)
+	if(isset($lights_file) AND $lights_file <> '' AND isset($dir)) dmx_line($lights_file,$dir.$lights_file);
 	return;
 	}
 
@@ -7180,7 +7199,8 @@ function interaction_has_controller($path) {
 	if($content === FALSE) return FALSE;
 	foreach(preg_split('/\R/',$content) as $line) {
 		$line = preg_replace('#//.*$#','',$line);
-		if(preg_match('/controller\s*#?\s*[0-9]/i',$line) OR preg_match('/set\s+tempo\s+controller/i',$line)) return TRUE;
+		// 2026-12-29 Also a name defined by the glossary of the project, e.g. "controller #Fader1": the start in pause was lost when these names were introduced
+		if(preg_match('/(?i:controller)\s*(#\s*[A-Z|0-9]|[0-9])/',$line) OR preg_match('/set\s+tempo\s+controller/i',$line)) return TRUE;
 		}
 	return FALSE;
 	}

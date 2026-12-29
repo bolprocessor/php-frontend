@@ -104,6 +104,7 @@ else {
 	$glossary_path = urldecode($_GET['glossary'] ?? ''); // 2026-12-06 Glossary ("-gl"): definitions of variables replaced when items are played (Glossary.c)
 	if($glossary_path <> '' AND !file_exists($glossary_path)) $glossary_path = '';
 	$interaction_path = urldecode($_GET['interaction'] ?? ''); // 2026-12-04 Interaction file ("-in"): tasks assigned to MIDI messages received in real time
+	$lights_path = urldecode($_GET['lights'] ?? ''); // 2026-12-29 Lights file ("-li"): lamps (DMX512) and their cues, in real time (_dmx.php)
 	$note_convention = $_GET['note_convention'] ?? '';
 	$alphabet_path = urldecode($_GET['alphabet'] ?? '');
 	if($instruction == "enter_notes") $file_format = "rtmidi";
@@ -205,6 +206,7 @@ else {
 		$csoundrt_midi = file_exists($midiport);
 		// 2026-11-25 The ticks of a time base are sent to the MIDI output (default destination if no MIDI ports were saved)
 		if($timebase_path <> '') $csoundrt_midi = TRUE;
+		if($lights_path <> '' AND dmx_settings()['on'] AND lights_content($lights_path)['msc']) $csoundrt_midi = TRUE; // 2026-12-29 MIDI Show Control messages of the cues (_dmx.php)
 		}
 	@unlink($project_name.".mid");
 	@unlink($project_name.".html");
@@ -269,6 +271,12 @@ else {
 	// 2026-12-04 The interaction file only acts on the MIDI input, so it is given with real-time MIDI (also real-time Csound, SuperCollider and OSC with MIDI ports), 2026-12-19 or with OSC input
 	if($interaction_path <> '' AND file_exists($interaction_path) AND (strpos($command," --rtmidi") !== FALSE OR strpos($command," --osc-in ") !== FALSE))
 		$command .= " -in ".quote_if_spaces($interaction_path);
+	// 2026-12-29 Lights (DMX512), sent by Art-Net to the address set for this machine (dmx_line() in _dmx.php)
+	if(in_array($instruction,["produce","produce-all","play","play-all"]) AND in_array($file_format,["rtmidi","csoundrt","scrt","osc"])) $command .= dmx_option($lights_path,$file_format);
+	// 2026-12-29 Files: dates of the cues and levels of the lights, next to the output file
+	$lights_output = ($file_format == "midi") ? $midi_file : (($file_format == "csound") ? $score_file : (($file_format == "eventlist") ? $eventlist_file : ''));
+	if(in_array($instruction,["produce","produce-all","play","play-all"])) $command .= dmx_file_option($lights_path,$lights_output);
+	else $lights_output = '';
 	// 2026-12-17 Start in pause when the interaction file assigns MIDI controllers (volume, pan, reverb of instruments, K values, tempo) and a MIDI input is declared, so that they can be set before the performance: the "Continue" button is then named "Play"
 	// Only in real-time Csound, SuperCollider and OSC, where the console waits before sending the first line and moves its clock (CsRTFlush())
 	$start_paused = FALSE;
@@ -651,6 +659,23 @@ if($file_format == "osc" AND in_array($instruction,["produce","produce-all","pla
 		flush();
 		}
 	}
+// 2026-12-29 Lights: the simulated stage is opened if it is not (and the lights are sent to this computer), and opened again when it shows the lamps of another
+// file or of a former version of this one. The project page is told, so that its STOP button appears.
+if($instruction <> "help" AND isset($lights_path) AND strpos($command," --dmx ") !== FALSE AND dmx_stage_autostart($lights_path)) {
+	$stage_message = '';
+	echo "<p id=\"stage_starting\"><small><b><span class=\"red-text\">Lights ➡</span></b> Opening the stage…</small></p>\n";
+	if(ob_get_level() > 0) ob_flush();
+	flush();
+	$stage_ok = dmx_stage_start($lights_path,$stage_message);
+	echo "<script>var ss = document.getElementById('stage_starting'); if(ss) ss.style.display = 'none';</script>";
+	if(!$stage_ok AND dmx_stage_busy($stage_message)) $stage_message = "Another program receives the lights on this computer, so the simulated stage is not opened.";
+	else if(!$stage_ok) $stage_message = "The simulated stage could not start: ".$stage_message;
+	if($stage_ok OR strpos($stage_message,"Another program") === 0) echo "<p><small><b><span class=\"red-text\">Lights ➡</span></b> ".$stage_message."</small></p>\n";
+	else echo "<p><span class=\"red-text\">➡</span> ".$stage_message."</p>\n";
+	echo "<script>try { if(window.opener && !window.opener.closed) { var om = window.opener.document.getElementById('dmx_stage_message'); var os = window.opener.document.getElementById('dmx_stage_stop'); if(om) om.innerHTML = ".json_encode($stage_message)."; if(os) os.style.display = ".($stage_ok ? "''" : "'none'")."; } } catch(e) {}</script>\n";
+	if(ob_get_level() > 0) ob_flush();
+	flush();
+	}
 // Real-time SuperCollider: start the server if none is running, and load the SynthDefs (2026-11-20)
 if($file_format == "scrt" AND $instruction <> "help") {
 	$scrt_status = '';
@@ -787,6 +812,7 @@ if(file_exists($trace_link) AND strlen($content_trace) > 20)
 	echo "<span class=\"red-text\">➡</span> Read the <a class=\"linkdotted\" onclick=\"window.open('".nice_url($trace_link)."','trace','width=800,height=600,left=400'); return false;\" href=\"".$trace_link."\">trace file</a> (or <a class=\"linkdotted\" href=\"".nice_url($trace_link)."\" download>download it</a>)";
 echo "</p>";
 
+if(!empty($lights_output)) echo dmx_file_links($lights_output); // 2026-12-29
 if($file_format == "midi" AND $instruction <> "create_set" AND file_exists($midi_file) AND filesize($midi_file) > 59) {
 	if($midi_player <> "SpessaSynth" AND !is_connected()) {
 		echo "<p style=\"color:red;\">➡ Cannot find the MIDI file player “cdn.jsdelivr.net”… Are you connected to the Internet?</p>";
@@ -1077,10 +1103,6 @@ function die_with_close_link($message) {
 	echo "<p style=\"text-align:center; width:90%;\"><big>👉&nbsp;&nbsp;<a href=\"\" onclick=\"window.close();\">Close this page</a></big></p>";
 	echo "</div>";
 	die();
-	}
-
-function quote_if_spaces($path) {
-	return str_contains($path,' ') ? '"'.$path.'"' : $path;
 	}
 
 function wait_while_exists($file,$seconds) {

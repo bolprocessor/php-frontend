@@ -1,0 +1,22 @@
+// A fixture is a lamp: its universe, its first DMX channel, then the names of its parameters in the order of the channels.
+// "all" is the group of all fixtures. Write "-" for a channel that is not used.
+
+Fixture front = universe 0 channel 1: dimmer red green blue
+Fixture back = universe 0 channel 5: dimmer red green blue
+
+// Lights fade to black at the end and on STOP
+Stop fade = 1 s
+
+// To trigger the cues of a lighting desk or program instead of controlling lamps, write messages in the cues, e.g. "0% osc /eos/cue/1/12/fire"
+// or "0% msc go 12" (MIDI Show Control). See the example "-li.desk".
+
+// A cue is played by the time-object having its name in the alphabet. Levels go from 0 to 100. Their dates are
+// percentages of the duration of the object, or a time after its start (ms or s). They change linearly between two lines.
+
+Cue sunrise
+0% back dimmer 0 red 100 green 40 blue 10
+100% back dimmer 100
+
+Cue flash
+0 ms front dimmer 100 red 100 green 100 blue 100
+250 ms front dimmer 0

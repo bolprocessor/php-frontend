@@ -1467,6 +1467,7 @@ $grammar_file = $extract_data['grammar'];
 $objects_file = $extract_data['objects'];
 $csound_file = $extract_data['csound'];
 $sc_file = $extract_data['supercollider']; // 2026-11-20 SuperCollider resource ('-sc' file)
+$lights_file = $extract_data['lights']; // 2026-12-29 Lights ('-li' file)
 $python_file = $extract_data['python']; // 2026-11-24 Python program receiving real-time OSC ('-py.NAME' line)
 $tonality_file = $extract_data['tonality'];
 $settings_file = $extract_data['settings'];
@@ -1670,7 +1671,7 @@ if(!isset($_POST['analyze_tonal'])) {
 	echo "<div style=\"float:right; padding-right:6px; padding-left:6px; background-color:transparent;\">";
 	$csound_is_responsive = check_csound(TRUE); // Inside the form opened at the top of the page
 	check_supercollider(); // 2026-11-21
-	if($file_format == "osc") check_osc($python_file <> ''); // 2026-11-24 Python and the OSC resource folder
+	if($file_format == "osc" OR lights_need_python($lights_file,$file_format)) check_osc($python_file <> '' OR lights_need_python($lights_file,$file_format)); // 2026-11-24 Python and the OSC resource folder
 	watchdog_notice(); // 2026-11-22
 	link_to_tonality();
 	echo "</div>";
@@ -1697,6 +1698,7 @@ if(!isset($_POST['analyze_tonal'])) {
 			echo "</p>";
 			}
 		midi_ports_width_placeholder(); // 2026-11-22 Same width as with MIDI ports
+		dmx_not_real_time($lights_file); // 2026-12-29 Lights
 		}
 	else if($file_format == "csoundrt") {
 		// Real-time Csound: notes are played by Csound, MIDI ports are used for interaction
@@ -1785,6 +1787,7 @@ if($interaction_file <> '') { // 2026-12-04 Interaction file, used in real time 
 	if(!file_exists($dir.$interaction_file)) echo "<p>⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> was not found: MIDI interactions will be ignored</p>";
 	else $link_options .= "&interaction=".urlencode($dir.$interaction_file);
 	}
+if($lights_file <> '' AND file_exists($dir.$lights_file)) $link_options .= "&lights=".urlencode($dir.$lights_file); // 2026-12-29 Lights (DMX512), in real time; a missing file is reported by dmx_line()
 if($keyboard_file <> '') {
 	if(!file_exists($dir.$keyboard_file)) {
 		$upload_mssg .= upload_related_form($dir,$keyboard_file,"keyboard");

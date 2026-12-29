@@ -862,6 +862,10 @@ if($path <> '') {
 		echo "</td>";
 		echo "<td style=\"padding-bottom:6px;\">";
 		if($n2 > 0) display_directory(FALSE,$dir,"interaction");
+		if(display_directory(TRUE,$dir,"lights") > 0) { // 2026-12-29 Lights files (-li), only if there are any - by Claude
+			echo "<h4 style=\"text-align:center;\">Lights</h4>";
+			display_directory(FALSE,$dir,"lights");
+			}
 		echo "</td>";
 		}
 	echo "<td style=\"padding-bottom:6px;\">";

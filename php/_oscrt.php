@@ -11,6 +11,7 @@
 if(!defined("OSC_RT_DEFAULT_PORT")) {
 	define("OSC_RT_DEFAULT_PORT",7400);
 	define("OSC_RT_DEFAULT_HOST","127.0.0.1");
+	define("DMX_STAGE_PROGRAM","stage.py"); // 2026-12-29 Simulated stage of the lights, see _dmx.php
 	}
 
 function oscrt_destination() {
@@ -269,6 +270,7 @@ function oscrt_python_programs() {
 	$list = array();
 	foreach(resource_files("osc") as $thisfile => $dir) {
 		if(!str_ends_with($thisfile,".py") OR !is_file($dir.$thisfile)) continue;
+		if($thisfile == DMX_STAGE_PROGRAM) continue; // 2026-12-29 It receives Art-Net (lights), not OSC, see _dmx.php
 		if(str_ends_with($thisfile,"_bak") OR preg_match("/_lock[0-9]*$/u",$thisfile)) continue;
 		$list[] = $thisfile;
 		}
@@ -385,7 +387,7 @@ function check_osc($python_needed = TRUE) {
 		$python = python_status();
 		if($python['ok']) echo "&nbsp;🐍&nbsp;&nbsp;<b>Python</b> ".htmlspecialchars($python['version'])." (Tk ".htmlspecialchars($python['tk']).") is ready<br />";
 		else {
-			echo "&nbsp;🐍&nbsp;&nbsp;<span class=\"red-text\"><b>Python</b> is needed for the robots</span><br />";
+			echo "&nbsp;🐍&nbsp;&nbsp;<span class=\"red-text\"><b>Python</b> is needed for the robots and the simulated stage</span><br />";
 			if($python['reason'] <> '') echo "&nbsp;<small>".$python['reason']."</small><br />";
 			// 2026-11-24 On Linux, python.org only offers the source code: Python and tkinter come from the package manager of the system
 			if(osc_server_linux()) echo "&nbsp;<small>Install it in a terminal: ".oscrt_command_html("sudo apt install python3 python3-tk")."<br />&nbsp;(Fedora: ".oscrt_command_html("sudo dnf install python3 python3-tkinter").")</small><br />&nbsp;";
@@ -620,15 +622,16 @@ function oscrt_server_user() {
 	return trim((string)@exec("id -un"));
 	}
 
-function oscrt_mac_service() {
+function oscrt_mac_service($job = "robot") {
 	// 2026-12-01 launchd service of the robot on MacOS (oscrt_mac_launch())
+	// 2026-12-29 $job is "robot", or "stage" for the simulated stage of the lights (_dmx.php): both can run at the same time
 	$uid = function_exists("posix_geteuid") ? posix_geteuid() : intval(trim((string)@exec("id -u")));
-	return "gui/".$uid."/org.bolprocessor.robot";
+	return "gui/".$uid."/org.bolprocessor.".$job;
 	}
 
-function oscrt_mac_bootout() {
+function oscrt_mac_bootout($job = "robot") {
 	// 2026-12-01 Remove the launchd job of the robot (stopping it if it runs), and wait until it is gone, otherwise a new bootstrap may fail
-	$service = oscrt_mac_service();
+	$service = oscrt_mac_service($job);
 	exec("/bin/launchctl bootout ".escapeshellarg($service)." 2>/dev/null");
 	for($i = 0; $i < 30; $i++) {
 		exec("/bin/launchctl print ".escapeshellarg($service)." > /dev/null 2>&1",$output,$status);
@@ -650,51 +653,61 @@ function oscrt_mac_protected($path,$home) {
 	return FALSE;
 	}
 
-function oscrt_mac_job_folder(&$script,&$dir,&$log) {
+function oscrt_mac_job_folder(&$script,&$dir,&$log,$job,&$arguments) {
 	// 2026-12-15 A launchd job doesn't get the permissions given to the application which starts it. With the Bol Processor on an external disk,
 	// launchd could not use the folder of the robot nor write its log, and the job ended with code 78 (EX_CONFIG) before Python started.
 	// The folder of the program is then copied to the user's cache folder, where the job finds it and writes its log.
 	// The paths are changed accordingly. Returns FALSE if the copy failed.
+	// 2026-12-29 Files named in $arguments (the lights file of the simulated stage) are copied as well
 	$user = function_exists("posix_getpwuid") ? posix_getpwuid(posix_geteuid()) : FALSE;
 	$home = is_array($user) ? $user['dir'] : trim((string)@exec("/usr/bin/dscl . -read /Users/`id -un` NFSHomeDirectory | /usr/bin/sed 's/^[^:]*: //'"));
 	if($home == '' OR $home == "/" OR !is_dir($home)) return TRUE;
 	$home = (string)realpath($home);
-	if(!oscrt_mac_protected($dir,$home) AND !oscrt_mac_protected(dirname($log),$home)) return TRUE;
-	$folder = $home."/Library/Caches/org.bolprocessor.robot";
+	$protected = (oscrt_mac_protected($dir,$home) OR oscrt_mac_protected(dirname($log),$home));
+	foreach($arguments as $argument) if(is_file($argument) AND oscrt_mac_protected($argument,$home)) $protected = TRUE;
+	if(!$protected) return TRUE;
+	$folder = $home."/Library/Caches/org.bolprocessor.".$job;
 	if(!is_dir($folder) AND !@mkdir($folder,0755,TRUE)) return FALSE;
 	$copy = $folder."/program";
 	exec("/bin/rm -rf ".escapeshellarg($copy)." && /bin/cp -RL ".escapeshellarg($dir)." ".escapeshellarg($copy)." 2>/dev/null");
 	if(!is_file($copy."/".basename($script))) return FALSE;
+	foreach($arguments as $i => $argument) {
+		if(!is_file($argument)) continue;
+		if(!@copy($argument,$copy."/".basename($argument))) return FALSE;
+		$arguments[$i] = $copy."/".basename($argument);
+		}
 	$script = $copy."/".basename($script);
 	$dir = $copy;
-	$log = $folder."/osc_robot_log.txt";
+	$log = $folder."/osc_".$job."_log.txt";
 	@unlink($log);
 	return TRUE;
 	}
 
-function oscrt_mac_launch($python,$script,$dir,$port,&$log) {
+function oscrt_mac_launch($python,$script,$dir,$arguments,&$log,$job) {
 	// 2026-12-01 MacOS: start the robot as a launchd job of the user's session (gui/UID), returning its pid, or 0 if it could not be started this way.
 	// A program started by Apache belongs to the "coalition" of Apache's launchd job, even in its own session (setsid). Python with a window is an
 	// application, and when it quits (window closed) loginwindow quits or kills its "subordinate processes": the whole coalition, so Apache, the
 	// watchdog and real-time Csound received SIGTERM (system log: "quitOrKillSubordinateProcesses", seen with horse.py). A launchd job has its own coalition.
 	$uid = function_exists("posix_geteuid") ? posix_geteuid() : intval(trim((string)@exec("id -u")));
 	if($uid <= 0) return 0; // Root has no session with a desktop
-	$label = basename(oscrt_mac_service());
+	$label = basename(oscrt_mac_service($job));
 	if(strpos($python,"/") === FALSE) { // A command typed by the user: launchd needs its path
 		$found = trim((string)@exec("command -v ".escapeshellarg($python)." 2>/dev/null"));
 		if($found == '') return 0;
 		$python = $found;
 		}
 	$former_log = $log;
-	if(!oscrt_mac_job_folder($script,$dir,$log)) {
+	if(!oscrt_mac_job_folder($script,$dir,$log,$job,$arguments)) {
 		$log = $former_log;
 		return 0;
 		}
-	$plist = dirname($log).DIRECTORY_SEPARATOR."osc_robot.plist";
+	$plist = dirname($log).DIRECTORY_SEPARATOR."osc_".$job.".plist";
 	$x = function($text) {return htmlspecialchars($text,ENT_XML1);};
 	$content = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n";
 	$content .= "\t<key>Label</key>\n\t<string>".$label."</string>\n";
-	$content .= "\t<key>ProgramArguments</key>\n\t<array>\n\t\t<string>".$x($python)."</string>\n\t\t<string>".$x($script)."</string>\n\t\t<string>--port</string>\n\t\t<string>".$port."</string>\n\t</array>\n";
+	$content .= "\t<key>ProgramArguments</key>\n\t<array>\n\t\t<string>".$x($python)."</string>\n\t\t<string>".$x($script)."</string>\n";
+	foreach($arguments as $argument) $content .= "\t\t<string>".$x((string)$argument)."</string>\n";
+	$content .= "\t</array>\n";
 	$content .= "\t<key>WorkingDirectory</key>\n\t<string>".$x($dir)."</string>\n";
 	$content .= "\t<key>StandardOutPath</key>\n\t<string>".$x($log)."</string>\n\t<key>StandardErrorPath</key>\n\t<string>".$x($log)."</string>\n";
 	$content .= "\t<key>RunAtLoad</key>\n\t<true/>\n\t<key>KeepAlive</key>\n\t<false/>\n\t<key>AbandonProcessGroup</key>\n\t<true/>\n</dict>\n</plist>\n";
@@ -702,8 +715,8 @@ function oscrt_mac_launch($python,$script,$dir,$port,&$log) {
 		$log = $former_log;
 		return 0;
 		}
-	$service = oscrt_mac_service();
-	oscrt_mac_bootout(); // The job of the robot started before (still loaded after it quit)
+	$service = oscrt_mac_service($job);
+	oscrt_mac_bootout($job); // The job of the robot started before (still loaded after it quit)
 	$output = array();
 	exec("/bin/launchctl bootstrap ".escapeshellarg("gui/".$uid)." ".escapeshellarg($plist)." 2>&1",$output,$status);
 	if($status <> 0) {
@@ -719,6 +732,80 @@ function oscrt_mac_launch($python,$script,$dir,$port,&$log) {
 		usleep(100000);
 		}
 	return -1; // Started, but it quit at once: its log says why
+	}
+
+function oscrt_python_launch($python_file,$arguments_list,$job,$button,&$message) {
+	// 2026-12-29 Start a Python program of an OSC resource folder, detached, with its arguments (integers, options or absolute paths of files): the robots
+	// (oscrt_robot_start(), whose code this was) and the simulated stage of the lights ($job = "stage", see _dmx.php).
+	// Returns its pid, or 0 with $message (HTML) telling why it did not start. $button is the name of the button starting it - by Claude
+	$python = python_status();
+	$script = realpath(resource_path("osc",$python_file));
+	$dir = dirname($script);
+	$log = dirname(python_status_file()).DIRECTORY_SEPARATOR."osc_".$job."_log.txt";
+	@unlink($log);
+	@unlink($log.".err");
+	$pid = 0;
+	$output = array();
+	$shell_arguments = implode(" ",array_map(function($argument) { return is_int($argument) ? (string)$argument : escapeshellarg($argument); },$arguments_list));
+	if(osc_server_windows()) {
+		// pythonw.exe (or pyw.exe, the launcher) runs without a console window. Not -WindowStyle Hidden: Windows would apply it to the first window shown, that of the robot.
+		$exe = str_replace("/","\\",$python['path']);
+		if(python_is_command($exe)) $exe = preg_replace("/(python|py)(3?)(\.exe)?$/i","$1w$3",$exe); // pyw, pythonw: Start-Process finds them in the PATH
+		else {
+			$windowed = preg_replace("/(python|py)\.exe$/i","$1w.exe",$exe);
+			if(is_file($windowed)) $exe = $windowed;
+			}
+		$arguments = ($python['arguments'] <> '' ? $python['arguments']." " : '')."\"".$script."\"";
+		foreach($arguments_list as $argument) $arguments .= is_int($argument) ? " ".$argument : " \"".str_replace("/","\\",$argument)."\"";
+		$output = array(windows_start_program($exe,$arguments,$dir,$log,FALSE)); // 2026-12-15 Not exec(), which waited until the robot was closed
+		}
+	else {
+		$environment = '';
+		if(osc_server_linux()) {
+			// 2026-11-24 XAMPP's Apache sets LD_LIBRARY_PATH=/opt/lampp/lib, whose libraries replaced those of the system: tkinter could not be imported
+			$environment = "env -u LD_LIBRARY_PATH ";
+			if(getenv("DISPLAY") === FALSE) $environment .= "DISPLAY=".oscrt_linux_display()." "; // The web server may have no display
+			}
+		// 2026-12-01 On MacOS, the robot is started as a launchd job of the user's session (oscrt_mac_launch()), otherwise closing its window stopped Apache
+		if(osc_server_mac()) $output = array(oscrt_mac_launch($python['path'],$script,$dir,$arguments_list,$log,$job));
+		if(!osc_server_mac() OR intval($output[0]) == 0) {
+			// 2026-11-28 On MacOS, nohup may fail with "can't detach from console: No such process" (Apache started by MAMP after a stop): the robot is started in its own session, as the watchdog is (watchdog_start())
+			$output = array();
+			$detach = osc_server_mac() ? "/usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' " : "nohup ";
+			exec("cd ".escapeshellarg($dir)."; ".$detach.$environment.escapeshellarg($python['path'])." ".escapeshellarg($script)." ".$shell_arguments." > ".escapeshellarg($log)." 2>&1 < /dev/null & echo $!",$output);
+			}
+		}
+	$pid = intval(trim(implode('',$output)));
+	// It fails at once if the port is used or the window can't be opened
+	$alive = FALSE;
+	for($i = 0; $i < 8; $i++) {
+		usleep(250000);
+		$alive = ($pid > 0 AND oscrt_pid_alive($pid));
+		if(!$alive) break;
+		}
+	if(!$alive) {
+		$terminal_arguments = ($job == "robot") ? '' : " ".$shell_arguments;
+		$said = trim((string)@file_get_contents($log)."\n".(string)@file_get_contents($log.".err"));
+		$message = "‘".htmlspecialchars($python_file)."’ did not start";
+		$report = ($said <> '') ? nl2br(htmlspecialchars(implode("\n",array_slice(preg_split("/\R/",$said),-4)))) : '';
+		// On Linux, the web server (user 'daemon' in XAMPP) may not open a window on the desktop of the user unless the user allows it (xhost)
+		$server_user = osc_server_linux() ? oscrt_server_user() : '';
+		$display_refused = ($server_user <> '' AND preg_match("/display|Authorization required/i",$said));
+		// 2026-11-24 When the cause is known, the explanation comes first and Python's report is hidden under "Technical details"
+		if($report <> '' AND !$display_refused) $message .= ": <span class=\"red-text\">".$report."</span>";
+		if(osc_server_linux()) {
+			if($display_refused) {
+				$message .= ". The web server (user ‘".htmlspecialchars($server_user)."’) is not allowed to open windows on your desktop. To allow it at every login, type once in a terminal (without sudo):<br />".oscrt_command_html("mkdir -p ~/.config/autostart && printf '[Desktop Entry]\\nType=Application\\nName=Bol Processor robots\\nExec=xhost +SI:localuser:".$server_user."\\n' > ~/.config/autostart/bolprocessor-xhost.desktop");
+				$message .= "<br />then log out and in again (or type ".oscrt_command_html("xhost +SI:localuser:".$server_user)." to allow it right away, until you log out), and click ".$button." again.";
+				$message .= "<br />Or start it";
+				}
+			else $message .= "<br />Start it";
+			$message .= " in a terminal: ".oscrt_command_html("cd ".$dir."; python3 ".$python_file.$terminal_arguments);
+			if($display_refused AND $report <> '') $message .= "<details style=\"font-size:small; color:gray;\"><summary style=\"cursor:pointer;\">Technical details</summary>".$report."</details>";
+			}
+		return 0;
+		}
+	return $pid;
 	}
 
 function oscrt_robot_start($python_file,&$message) {
@@ -741,69 +828,8 @@ function oscrt_robot_start($python_file,&$message) {
 		}
 	oscrt_robot_stop();
 	$d = oscrt_destination();
-	$script = realpath(resource_path("osc",$python_file));
-	$dir = dirname($script);
-	$log = dirname(python_status_file()).DIRECTORY_SEPARATOR."osc_robot_log.txt";
-	@unlink($log);
-	@unlink($log.".err");
-	$pid = 0;
-	$output = array();
-	if(osc_server_windows()) {
-		// pythonw.exe (or pyw.exe, the launcher) runs without a console window. Not -WindowStyle Hidden: Windows would apply it to the first window shown, that of the robot.
-		$exe = str_replace("/","\\",$python['path']);
-		if(python_is_command($exe)) $exe = preg_replace("/(python|py)(3?)(\.exe)?$/i","$1w$3",$exe); // pyw, pythonw: Start-Process finds them in the PATH
-		else {
-			$windowed = preg_replace("/(python|py)\.exe$/i","$1w.exe",$exe);
-			if(is_file($windowed)) $exe = $windowed;
-			}
-		$arguments = ($python['arguments'] <> '' ? $python['arguments']." " : '')."\"".$script."\" --port ".$d['port'];
-		$output = array(windows_start_program($exe,$arguments,$dir,$log,FALSE)); // 2026-12-15 Not exec(), which waited until the robot was closed
-		}
-	else {
-		$environment = '';
-		if(osc_server_linux()) {
-			// 2026-11-24 XAMPP's Apache sets LD_LIBRARY_PATH=/opt/lampp/lib, whose libraries replaced those of the system: tkinter could not be imported
-			$environment = "env -u LD_LIBRARY_PATH ";
-			if(getenv("DISPLAY") === FALSE) $environment .= "DISPLAY=".oscrt_linux_display()." "; // The web server may have no display
-			}
-		// 2026-12-01 On MacOS, the robot is started as a launchd job of the user's session (oscrt_mac_launch()), otherwise closing its window stopped Apache
-		if(osc_server_mac()) $output = array(oscrt_mac_launch($python['path'],$script,$dir,intval($d['port']),$log));
-		if(!osc_server_mac() OR intval($output[0]) == 0) {
-			// 2026-11-28 On MacOS, nohup may fail with "can't detach from console: No such process" (Apache started by MAMP after a stop): the robot is started in its own session, as the watchdog is (watchdog_start())
-			$output = array();
-			$detach = osc_server_mac() ? "/usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' " : "nohup ";
-			exec("cd ".escapeshellarg($dir)."; ".$detach.$environment.escapeshellarg($python['path'])." ".escapeshellarg($script)." --port ".intval($d['port'])." > ".escapeshellarg($log)." 2>&1 < /dev/null & echo $!",$output);
-			}
-		}
-	$pid = intval(trim(implode('',$output)));
-	// It fails at once if the port is used or the window can't be opened
-	$alive = FALSE;
-	for($i = 0; $i < 8; $i++) {
-		usleep(250000);
-		$alive = ($pid > 0 AND oscrt_pid_alive($pid));
-		if(!$alive) break;
-		}
-	if(!$alive) {
-		$said = trim((string)@file_get_contents($log)."\n".(string)@file_get_contents($log.".err"));
-		$message = "‘".htmlspecialchars($python_file)."’ did not start";
-		$report = ($said <> '') ? nl2br(htmlspecialchars(implode("\n",array_slice(preg_split("/\R/",$said),-4)))) : '';
-		// On Linux, the web server (user 'daemon' in XAMPP) may not open a window on the desktop of the user unless the user allows it (xhost)
-		$server_user = osc_server_linux() ? oscrt_server_user() : '';
-		$display_refused = ($server_user <> '' AND preg_match("/display|Authorization required/i",$said));
-		// 2026-11-24 When the cause is known, the explanation comes first and Python's report is hidden under "Technical details"
-		if($report <> '' AND !$display_refused) $message .= ": <span class=\"red-text\">".$report."</span>";
-		if(osc_server_linux()) {
-			if($display_refused) {
-				$message .= ". The web server (user ‘".htmlspecialchars($server_user)."’) is not allowed to open windows on your desktop. To allow it at every login, type once in a terminal (without sudo):<br />".oscrt_command_html("mkdir -p ~/.config/autostart && printf '[Desktop Entry]\\nType=Application\\nName=Bol Processor robots\\nExec=xhost +SI:localuser:".$server_user."\\n' > ~/.config/autostart/bolprocessor-xhost.desktop");
-				$message .= "<br />then log out and in again (or type ".oscrt_command_html("xhost +SI:localuser:".$server_user)." to allow it right away, until you log out), and click START THE ROBOT again.";
-				$message .= "<br />Or start it";
-				}
-			else $message .= "<br />Start it";
-			$message .= " in a terminal: ".oscrt_command_html("cd ".$dir."; python3 ".$python_file);
-			if($display_refused AND $report <> '') $message .= "<details style=\"font-size:small; color:gray;\"><summary style=\"cursor:pointer;\">Technical details</summary>".$report."</details>";
-			}
-		return FALSE;
-		}
+	$pid = oscrt_python_launch($python_file,array("--port",intval($d['port'])),"robot","START THE ROBOT",$message);
+	if($pid == 0) return FALSE;
 	@file_put_contents(oscrt_robot_file(),json_encode(array('pid' => $pid,'file' => $python_file,'port' => $d['port'])));
 	$message = "‘".htmlspecialchars($python_file)."’ is running: its window listens to port ".$d['port'].". Close it to stop the robot.";
 	return TRUE;

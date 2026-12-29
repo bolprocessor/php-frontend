@@ -106,7 +106,7 @@ while IFS= read -r line; do
     -gl) GLFILE=$path; ARGS+=(-gl "$path") ;;
     *)   ARGS+=("${line:0:3}" "$path") ;;
   esac
-done < <(tr -d '\r' < "$PROJECT" | grep -E -- '^(-(se|al|so|to|cs|sc|gl|in)\.:?[A-Za-z0-9_.+-]+|-tb\.:?[A-Za-z0-9_.+ -]*[A-Za-z0-9_.+-])[[:space:]]*$' | sort -u)
+done < <(tr -d '\r' < "$PROJECT" | grep -E -- '^(-(se|al|so|to|cs|sc|gl|in|li)\.:?[A-Za-z0-9_.+-]+|-tb\.:?[A-Za-z0-9_.+ -]*[A-Za-z0-9_.+-])[[:space:]]*$' | sort -u)
 
 OUT=$ROOT/temp_bolprocessor/AI_tests/${NAME#-}
 mkdir -p "$OUT" || die "cannot create $OUT"

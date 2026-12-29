@@ -267,3 +267,21 @@ receives the lights on the port it sends from. Every browser showing the session
 To change the session, use the editor of Open Stage Control, or change the interaction file of the project.
 The sessions are made by php/_openstagecontrol.php; "php touchosc_layout.php --generic-ostc FILE", run in the folder
 php, writes BP_OpenStageControl_controller.json.
+
+Lights (DMX512) on a simulated stage
+------------------------------------
+stage.py is a small Python 3 program (standard library only) that shows in a window the lights controlled by the
+Bol Processor, without any lamp. It doesn't receive OSC, but the levels of the lamps sent by Art-Net (UDP port 6454)
+or sACN (UDP port 5568).
+The lamps and their cues are described in a lights file, e.g. "-li.stage", used by "-gr.lights" in the examples.
+PRODUCE and PLAY open it when a grammar or data naming a lights file is played in a real-time output format and the lights
+are sent to this computer. START THE STAGE, below the MIDI ports, opens it as well. The stage is not a receiver of OSC, so it is not in the menu of Python programs.
+It can also be started in a terminal, from the folder "php". Python needs tkinter with Tk 8.6 or later: on MacOS,
+the Python of https://www.python.org rather than Apple's:
+   /Library/Frameworks/Python.framework/Versions/Current/bin/python3 ../osc_resources/stage.py ../ctests/-li.stage
+On Windows and Linux: python3 (or py) ../osc_resources/stage.py ../ctests/-li.stage
+Add "--protocol sacn" for sACN, and "--multicast" if it is sent to all receivers (no address in the settings).
+To control real lamps, click "Settings" on the line "Lights" of the project, and replace 127.0.0.1 with the address of an
+Art-Net or sACN interface, or run a program such as QLC+ receiving these protocols on this computer.
+Read https://bolprocessor.org/lights-dmx/
+WARNING: DMX must never control anything dangerous (fireworks, machines...), and flashing lights may cause seizures.

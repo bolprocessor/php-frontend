@@ -15,13 +15,14 @@ The first lines of a grammar or data project name the files it uses, one per lin
 -cs.Vina
 -tb.onebeat
 -py.dancer
+-li.stage
 ```
 
 Where the interface finds them:
 
 | Line | File looked for in |
 |---|---|
-| `-se.NAME`, `-al.NAME`, `-so.NAME`, `-gl.NAME` | the folder of the project |
+| `-se.NAME`, `-al.NAME`, `-so.NAME`, `-gl.NAME`, `-in.NAME`, `-li.NAME` | the folder of the project |
 | `-tb.NAME` | the top folder of the workspace (e.g. `ctests/`), even for a project in a subfolder |
 | `-to.NAME` | `../tonality_resources_private/`, then `../tonality_resources/` |
 | `-cs.NAME` | `../csound_resources_private/`, then `../csound_resources/` |
@@ -158,3 +159,41 @@ A grammar or data with a line `-in.NAME` on top performs the tasks of that file 
 - Without a MIDI controller (OSC input): on the project page, the line "OSC input" (below the MIDI ports, real-time formats) turns on a UDP port (e.g. 7401) receiving `/bp/note key velocity [channel]`, `/bp/cc controller value [channel]`, `/bp/space`, `/bp/quit`... as if they came from a MIDI input, so the same `-in` file works. A project naming the glossary `-gl.AKAI_APCmini` and an `-in` file gets layouts made from that file, downloaded below that line: `NAME.tosc` for the app TouchOSC and `NAME_OpenStageControl.json` for the free program Open Stage Control (shown in a browser). Their pads are named after the comment of each `IN Choose` line (`// gait: stand, walk, trot`, one name per pad, separated by commas), their faders after the comments of the volume, pan and reverb lines, and the pads of groups are lit as on the APC mini mk2. So write such comments when you make an `-in` file. Details: https://bolprocessor.org/interactions-in-midi-and-csound/#osc-input
 
 A key (note and channel) can be given to one task only. Details: https://bolprocessor.org/interactions-in-midi-and-csound/#interaction-files-in. `bptest.sh` passes the `-in` file of the project, and the console reports its incorrect lines and those with no effect in BP3 (`=> Interaction file: ...`); the interactions themselves can't be tested without a MIDI input: say so in your report.
+
+## Lights (-li): text
+
+A grammar or data with a line `-li.NAME` on top controls stage lights (DMX512, sent by Art-Net or sACN) in real-time formats (real-time MIDI, Csound, SuperCollider, OSC). With a MIDI file, a Csound score or an event list, the console options `--cuesout FILE` (list of cues with dates) and `--dmxout FILE` (all levels, OLA show) write them to files; the interface does it by itself. The file describes the lamps and their cues. Example: `../ctests/-li.stage`, used by `-gr.lights` with `-al.stage`.
+
+A cue is a time-object: put its name in the alphabet (no prototype needed) and write it in the score, in a field of its own, e.g. `{4, C4 E4 G4 E4, flash - flash -}`. Names are case-sensitive.
+
+```
+Fixture front = universe 0 channel 1: dimmer red green blue
+Fixture back = universe 0 channel 5: red green blue
+Group both = front back
+Start front pan 50
+Stop fade = 1 s
+Cue sunrise
+0% back red 0 blue 20, front dimmer 0
+100% back red 100 green 60 blue 10
+Cue flash
+0 ms front dimmer 100 red 100 green 100 blue 100
+250 ms front dimmer 0
+Cue pulse repeat 500 ms
+0% both red 100
+100% both red 0
+```
+
+- Levels are 0 to 100 and change linearly between two lines. Dates are percentages of the duration of the object, or a time after its start (`ms`, `s`), in increasing order.
+- `all` is the group of all fixtures; `-` stands for an unused channel. A channel keeps its last level after a cue, and follows the cue started last.
+- Channels depend on the user's lamps: ask for them (or for the manual of the lamps), don't guess them. Without lamps, any channels will do: PRODUCE opens a window showing the lamps (simulated stage).
+- Avoid fast flashes (more than 3 per second), which may cause seizures, and say so if the user asks for them. Never control anything dangerous by DMX.
+- Messages for a lighting desk or a program having its own cues (example `../ctests/-li.desk`, used by `-gr.lights_desk` with `-al.desk`); a file may hold only messages, without fixtures:
+  - In a cue, with a date: `0% osc /ADDRESS value...` (`5` integer, `0.5` float, `"text"`, `true`, `false`) or `0% msc go 12 list 1` (MIDI Show Control: `go`, `stop`, `resume`, `load`, `go off` with a cue number, `fire N`, `all off`, `restore`, `reset`). Not in a cue with `repeat`.
+  - 0% and 100% act as a button pressed and released. `On start|pause|continue|end|panic osc ...` (or `msc ...`) for the transport; `MSC = device N` (default all).
+  - Ask the user which desk it is and which messages it expects: don't guess them. The address of the desk is typed on the page of the project (line Lights, Settings); `msc` messages go to the MIDI outputs.
+- Faders and pads: lines of the `-in` file of the project (example `../ctests/-in.lights_pads`, used by `-gr.lights_pads`):
+  - `IN Light NAME = controller #y channel c`: level of a fixture, a group or `all` (127 = as in the cues, 0 = dark). Faders multiply each other.
+  - `IN Blackout = pad k channel c colour v` (or `IN Blackout NAME = ...`): turns the lamps off, then on again.
+  - `IN Cue NAME = pad k channel c colour v duration 250 ms`: plays the cue at once; 1 s without `duration`; `ms` or `s`, no percentage.
+  - They need a `-li` file. The pad is a key number, given to one task only; a controller may also have other tasks.
+- `bptest.sh` passes the `-li` file, and the console reports its incorrect lines (`=> Lights file, line N ignored: ...`).

@@ -99,11 +99,26 @@ function tosc_read_interaction($interaction_path,$glossary_path) {
 				}
 			continue;
 			}
+		// 2026-12-29 Pads acting on the lights of the stage (source/BP3/DMX.c): "IN Blackout = pad 7 channel 1 colour 5", "IN Cue flash = pad 0 channel 1 colour 3 duration 250 ms"
+		if(preg_match("~^(?:IN\s+)?(Blackout|Cue)\b(.*?)\b(?:pad|key)\s+([0-9]+)\s+channel\s+([0-9]+)(.*)$~i",$line,$m)) {
+			$blackout = (strtolower($m[1]) == "blackout");
+			$name = trim($m[2]," \t=");
+			if($blackout) $name = trim("blackout ".$name);
+			$colour = preg_match("~\bcolou?r\s+([0-9]+)~i",$m[5],$c) ? intval($c[1]) : ($blackout ? 5 : 3);
+			if(intval($m[3]) <= 127) $layout['pads'][intval($m[3])] = array('channel' => intval($m[4]), 'colour' => $colour, 'name' => $name, 'group' => 'light');
+			continue;
+			}
 		$controller = $channel = -1; $label = '';
 		if(preg_match("~^(?:IN\s+)?(Volume|Pan|Reverb)\s+instrument\s+[0-9]+\s*=\s*controller\s*#\s*([0-9]+)\s+channel\s+([0-9]+)~i",$line,$m)) {
 			$controller = intval($m[2]); $channel = intval($m[3]);
 			$label = strtolower($m[1]);
 			if(($group = tosc_comment_group($comment)) <> '') $label .= "\n".$group;
+			}
+		else if(preg_match("~^(?:IN\s+)?Lights?\b(.*?)\bcontroller\s*#?\s*([0-9]+)\s+channel\s+([0-9]+)~i",$line,$m)) {
+			// 2026-12-29 Level of lamps: "IN Light sides = controller #49 channel 1"
+			$controller = intval($m[2]); $channel = intval($m[3]);
+			$name = trim($m[1]," \t=");
+			$label = "light\n".($name == '' ? "all" : $name);
 			}
 		else if(preg_match("~(K[0-9]+)\s*=\s*controller\s*#\s*([0-9]+)\s+channel\s+([0-9]+)~i",$line,$m)) {
 			$controller = intval($m[2]); $channel = intval($m[3]);

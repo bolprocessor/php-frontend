@@ -202,9 +202,10 @@ function ai_project_path($project) {
 	// 2026-12-06 and a glossary (glossary.php)
 	// 2026-12-07 and a script (script.php: +sc., .bpsc) or an interaction file (interaction.php: -in., .bpin)
 	// 2026-12-22 and a Csound orchestra (csorchestra.php: .orc) or a file of SuperCollider SynthDefs (scsynthdef.php: .scd)
+	// 2026-12-29 and a lights file (lights.php: -li.)
 	$project = str_replace("\\","/",trim((string)$project));
 	if($project == '' OR strpos($project,"..") !== FALSE OR $project[0] == "/") return '';
-	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.|-to\.|-gl\.|\+sc\.|-in\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb|bpto|bpgl|bpsc|bpin|orc|scd)$/",$project)) return '';
+	if(!preg_match("/(^|\/)(-gr\.|-da\.|-tb\.|-cs\.|-sc\.|-so\.|-to\.|-gl\.|\+sc\.|-in\.|-li\.)[^\/]+$|\.(bpgr|bpda|bpso|bpcs|bptb|bpto|bpgl|bpsc|bpin|orc|scd)$/",$project)) return '';
 	if(!is_file(ai_root().DIRECTORY_SEPARATOR.str_replace("/",DIRECTORY_SEPARATOR,$project))) return '';
 	return $project;
 	}
