@@ -16,7 +16,7 @@
 
 Python 3 only; numpy, if installed, makes the search for tempos faster. The interface's **Import MIDI file** (data page, `php/_midi_import.php`) runs `bptranscribe.py --score FILE`, which writes only the score, starting with `_mm(60)` since its tempos assume a metronome of 60, and adds it on top of the data. Without `--performance` or `--exact`, a MIDI file whose notes played together are spread in time (less than 80 % of notes less than 40 ms apart starting within 2 ms) is taken for a performance at once.
 
-Since 2026-12-29 the interface then **minimises** the score (`minimise_score()` in `php/data.php`): rests whose durations the console can calculate become undetermined rests (`…` or `_rest`), with the same durations. The script itself does not, so a project written by the agent keeps explicit rests; the MINIMISE button of its data page adds a minimised version below each item. When changing an imported score, remember that adding or removing a note in a field changes its undetermined rests.
+Since 2026-12-29 the interface then **minimises** the score (`minimise_score()` in `php/_minimise.php`): rests whose durations the console can calculate become undetermined rests (`…` or `_rest`), with the same durations. The script itself does not, so a project written by the agent keeps explicit rests; the MINIMISE button of its data page adds a minimised version below each item. When changing an imported score, remember that adding or removing a note in a field changes its undetermined rests.
 
 Intermediate files: `../temp_bolprocessor/AI_tests/transcribe_NAME/` (the MIDI transcribed from audio, the beats, each try `-da.NAME.N` and its replay `replay.N.mid` with the console's log).
 

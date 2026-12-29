@@ -32,6 +32,7 @@
 "SplitTimeObjects"	"Split terminal symbols"		"1"	"1"
 "SplitVariables"	"Split |variables|"		"1"	"1"
 "ExpandExpressions"	"Expand expressions"	"in Bol Processor score output (may be very long)"	"1"	"0"
+"WritePlayedNotes"	"Write notes as played"	"in Bol Processor score output: _transpose(), _keyxpand() and serial tools (_retro, _rotate...) are applied, useless braces are removed and rests are made undetermined"	"1"	"0"
 "CsoundTrace"	"Trace Csound"		"1"	"0"
 "PRODUCTION (grammars) - PARSING (data and grammars)"				
 "Improvize"	"Non-stop improvize"		"1"	"0"

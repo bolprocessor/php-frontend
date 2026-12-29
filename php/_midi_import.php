@@ -4,7 +4,7 @@
 // (Python 3, numpy not needed): exact method for MIDI files made from scores (tempos, bars, voices), performance method for
 // MIDI files played by a person (tempo following the performer every 2 beats). It plays its result with the console and keeps
 // the most faithful version. The score starts with _mm(60), since its tempos assume a metronome of 60 beats per minute.
-// 2026-12-29 data.php then minimises the score: minimise_score(), at the end of that file - by Claude
+// 2026-12-29 data.php then minimises the score: minimise_score(), in "_minimise.php" - by Claude
 
 function midi_import_script() {
 	return dirname(__DIR__).DIRECTORY_SEPARATOR."AI_Claude".DIRECTORY_SEPARATOR.".claude".DIRECTORY_SEPARATOR."skills".DIRECTORY_SEPARATOR."bp-transcribe".DIRECTORY_SEPARATOR."scripts".DIRECTORY_SEPARATOR."bptranscribe.py";

@@ -1,5 +1,6 @@
 <?php
 require_once("_basic_tasks.php");
+require_once("_minimise.php");
 $url_this_page = "produce.php";
 $this_title = urldecode($_GET['title'] ?? '');
 
@@ -731,6 +732,17 @@ if(file_exists($tracefile)) {
 	}
 $trace_link = str_replace(".txt",".html",$trace_link);
 $output = str_replace(SLASH,'/',$output);
+if($file_format == "data" AND ($instruction == "produce" OR $instruction == "produce-all") AND $output <> '' AND file_exists($output) AND $settings_path <> '' AND file_exists($settings_path)) {
+	// 2026-12-29 Setting "Write notes as played": the console has applied serial tools, transpositions and key expansions; rests are now made undetermined - by Claude
+	$this_settings = json_decode(file_get_contents($settings_path),TRUE);
+	if(intval($this_settings['WritePlayedNotes']['value'] ?? 0) > 0) {
+		$this_options = " -se ".minimise_quote_path($settings_path);
+		if($tonality_file <> '' AND file_exists(tonality_resource_path($tonality_file))) $this_options .= " -to ".minimise_quote_path(tonality_resource_path($tonality_file));
+		$minimise_output = minimise_output_file($output,$this_options);
+		if($minimise_output['nbre'] > 0) echo "<p>👉 ".$minimise_output['nbre']." rest".($minimise_output['nbre'] > 1 ? "s are" : " is")." now undetermined (<b>_rest</b>) in the score, with the same durations</p>";
+		if($minimise_output['error'] <> '') echo "<p>👉 Some rests are left as they are: ".htmlspecialchars($minimise_output['error'])."</p>";
+		}
+	}
 
 echo '<script>
 ["warning","wait","miwait","cswait"].forEach(function(id) {
