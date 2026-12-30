@@ -72,7 +72,6 @@ $tonality_file = $_GET['tonality_file'] ?? '';
 $item = $_GET['item'] ?? 0;
 
 $trace_notes_file = $temp_dir."trace_notes_txt";
-@unlink($trace_notes_file);
 $check_command_line = FALSE;
 $result_file = $tracefile = '';
 $project_fullname = '';
@@ -288,6 +287,7 @@ else {
 	$command .= " --traceout ".$tracefile;
 	if($show_production) $command .= " --show-production";
 	if($trace_production) $command .= " --trace-production";
+	if($instruction == "enter_notes") $command .= " --note-url ".note_push_url(); // 2026-12-30 No longer read in the settings file
 	if(isset($_GET['random_seed'])) $command .= " --seed ".$_GET['random_seed'];
 	}
 
@@ -316,6 +316,11 @@ if($instruction <> "help") {
 	// 2026-12-15 Mark this run: when the window is closed and PLAY clicked again at once, the former run is still ending (see replaced_by_newer_run())
 	$this_run = uniqid('',TRUE);
 	@file_put_contents($runfile,$this_run);
+	if($instruction == "enter_notes") {
+		// 2026-12-30 Notes go only to the page whose button was clicked: this file names the page and the run (note_poll.php)
+		@unlink($trace_notes_file);
+		@file_put_contents($temp_dir."trace_notes_run",json_encode(array("run" => $this_run,"page" => $_GET['page'] ?? '')),LOCK_EX);
+		}
 	// Delete old images, to be replaced with the current ones, and make sure deletion is complete before launching the command
 	foreach(scandir($temp_dir_abs) as $thisfile) {
 		if(trace_image_suffix($thisfile,$project_fullname) === FALSE) continue;
@@ -326,10 +331,6 @@ if($instruction <> "help") {
 		navigator.sendBeacon(
 			'_createfile.php?path_to_file=' +
 			encodeURIComponent(".json_encode($stopfile).")
-			);
-		navigator.sendBeacon(
-			'_deletefile.php?path_to_file=' +
-			encodeURIComponent(".json_encode($trace_notes_file).")
 			);
 		navigator.sendBeacon(
 			'_deletefile.php?path_to_file=' +
@@ -1082,8 +1083,8 @@ if($failed_template > 0) echo "<p><big>❌&nbsp;&nbsp;".$failed_template." item(
 if($weights_file_path <> '' AND $learn) echo "<p><big>👉  New weights are saved in ".$weights_file_path."</big><br />&nbsp;&nbsp;&nbsp;&nbsp;(Click the button below the grammar)</p>";
 if($created_templates) echo "<p><big>👉  Templates have been created. Click the “<span class=\"green-text\">output file</span>” link!</big></p>";
 
-if($instruction == "enter_notes" AND $warnings == 0 AND file_exists($trace_notes_file) AND filesize($trace_notes_file) > 3) {
-	@unlink($trace_notes_file);
+if($instruction == "enter_notes" AND $warnings == 0 AND file_exists($trace_notes_file) AND filesize($trace_notes_file) > 2) {
+	// 2026-12-30 The file is kept, as the project page may not have read the last notes yet
 	echo "<script>window.close();</script>";
 	}
 if(replaced_by_newer_run()) die(); // Otherwise this "_stop" file would stop the console of the newer run

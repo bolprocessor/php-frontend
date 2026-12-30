@@ -157,7 +157,6 @@ if(!file_exists($temp_dir)) {
         chmod($temp_dir, $permissions); // Double-check permissions
 	}
 $temp_dir .= SLASH;
-@unlink($temp_dir."trace_notes_txt");
 if(!file_exists($temp_dir."messages")) mkdir($temp_dir."messages",$permissions,true);
 umask($oldmask);
 $panicfile = $temp_dir."messages".SLASH."_panic";
@@ -6268,12 +6267,46 @@ function footer() {
 	return;
 	}
 
+function note_push_url() {
+	// 2026-12-30 Address of note_push.php on this server, given to the console (--note-url) by "MIDI enter notes" - by Claude
+	$scheme = (!empty($_SERVER['HTTPS']) AND $_SERVER['HTTPS'] !== 'off') ? "https" : "http";
+	$host = $_SERVER['HTTP_HOST'] ?? '';
+	if(!preg_match("/^[A-Za-z0-9.:_\[\]-]+$/",$host)) $host = "localhost";
+	$folder = str_replace(SLASH,'/',dirname($_SERVER['SCRIPT_NAME']));
+	return $scheme."://".$host.str_replace("%2F",'/',rawurlencode(rtrim($folder,'/')))."/note_push.php";
+	}
+
 function footer_enter_notes() {
-    global $temp_dir;
-    $temp_dir_noslash = str_replace(SLASH, '/', $temp_dir);
+	// Notes entered from the MIDI input ("MIDI enter notes") are typed at the insertion point
+	// 2026-12-30 Only on the page whose button was clicked: notePageId() is given to produce.php, then to note_poll.php.
+	// The run and the position in the file of notes are kept in the session of the tab, so that typing goes on after SAVE - by Claude
     ?>
 <script>
+function notePageStored(key) {
+    try { return sessionStorage.getItem(key); } catch(e) { return null; }
+	}
+function notePageStore(key,value) {
+    try { sessionStorage.setItem(key,value); } catch(e) {}
+	}
+const notePageFile = new URLSearchParams(window.location.search).get("file") || window.location.pathname;
+let notePageTab = notePageStored("bp_notes_tab");
+if (!notePageTab) {
+    notePageTab = Date.now().toString(36) + Math.random().toString(36).substring(2);
+    notePageStore("bp_notes_tab",notePageTab);
+	}
+function notePageId() {
+    return notePageTab + " " + notePageFile;
+	}
+let notePollRun = "";
 let notePollPosition = 0;
+try {
+    const saved = JSON.parse(notePageStored("bp_notes_state " + notePageFile) || "{}");
+    if (typeof saved.run === "string" && typeof saved.pos === "number") {
+        notePollRun = saved.run;
+        notePollPosition = saved.pos;
+    	}
+	}
+catch(e) {}
 let notePollTimer = null;
 function insertNoteAtCursor(textarea, text) {
     const start = textarea.selectionStart ?? textarea.value.length;
@@ -6294,12 +6327,11 @@ function startNotePolling() {
         console.error("ERROR: textarea #textArea not found");
         return;
     	}
-    const tempDir = <?= json_encode($temp_dir_noslash) ?>;
     async function pollNotes() {
         try {
             const url =
-                "note_poll.php?temp_dir=" +
-                encodeURIComponent(tempDir) +
+                "note_poll.php?page=" + encodeURIComponent(notePageId()) +
+                "&run=" + encodeURIComponent(notePollRun) +
                 "&pos=" + notePollPosition;
             const response = await fetch(url, {
                 cache: "no-store",
@@ -6309,10 +6341,12 @@ function startNotePolling() {
                 throw new Error("HTTP " + response.status);
             	}
             const result = await response.json();
-            if (typeof result.pos === "number") {
-                notePollPosition = result.pos;
-            	}
-            if (Array.isArray(result.notes)) {
+            if (result.run) { // Empty if the notes are for another page
+                if (result.run !== notePollRun || result.pos !== notePollPosition) {
+                    notePollRun = result.run;
+                    notePollPosition = result.pos;
+                    notePageStore("bp_notes_state " + notePageFile,JSON.stringify({run: notePollRun, pos: notePollPosition}));
+                	}
                 for (const note of result.notes) {
                     insertNoteAtCursor(textarea, " " + note);
 					}
@@ -7223,8 +7257,9 @@ function enter_notes_button($filename,$NumberMIDIinputs,$dir,$settings_file) {
 	if(!isset($NumberMIDIinputs) OR $NumberMIDIinputs < 1) return;
 	$window_name = "capture";
 	$link_capture = "produce.php?instruction=enter_notes";
-	$link_capture .= "&settings=".urlencode($dir.$settings_file)."&title=".urlencode($filename)."&keepalive=1";
-	echo "&nbsp;<input onclick=\"if(checksaved()) {window.open('".$link_capture."','".$window_name."','width=800,height=800,left=200'); return false;}\" type=\"button\" name=\"produce\" value=\"MIDI enter notes\" class=\"produce\">";
+	if($settings_file <> '' AND file_exists($dir.$settings_file)) $link_capture .= "&settings=".urlencode($dir.$settings_file); // 2026-12-30 The settings only give the note convention: they may be missing
+	$link_capture .= "&title=".urlencode($filename)."&keepalive=1";
+	echo "&nbsp;<input onclick=\"if(checksaved()) {window.open('".$link_capture."&page=' + encodeURIComponent(notePageId()),'".$window_name."','width=800,height=800,left=200'); return false;}\" type=\"button\" name=\"produce\" value=\"MIDI enter notes\" class=\"produce\">";
 	return;
 	}
 
