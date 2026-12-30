@@ -2152,8 +2152,9 @@ if(!$hide AND !isset($_POST['analyze_tonal'])) {
 		if($ok_remarks AND (is_integer($pos=strpos($line,"[")) AND $pos == 0 AND preg_match('/^\[[^\]]*\]$/', $line)) OR (is_integer($pos=strpos($line,"//")) AND $pos == 0)) {
 			$line = str_replace("[",'',$line);
 			$line = str_replace("]",'',$line);
-			$line = trim(str_replace("//",'',$line));
+			$line = trim(preg_replace("/(?<!:)\/\//",'',$line)); // Keeps "//" in URLs
 			$line = str_replace(chr(10),"<br />",$line);
+			$line = make_links_clickable($line,900);
 			echo "<tr><td colspan=2 style=\"background-color:Cornsilk; color:black;\">".$line."</td></tr>";
 			continue;
 			}

@@ -983,7 +983,7 @@ function display_more_buttons($error,$content,$url_source_page,$dir,$grammar_fil
 	if($glossary_file <> '') {
 		$url_this_page = "glossary.php?file=".urlencode($dir.$glossary_file);
 		echo "<div style=\"background-color:transparent;\">";
-		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$glossary_file."','width=800,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$glossary_file)."’\">";
+		echo "<input class=\"edit\" style=\"float:right;\" type=\"submit\" name=\"editsettings\" onclick=\"window.open('".$url_this_page."','".$glossary_file."','width=880,height=800,left=100'); return false;\" value=\"EDIT ‘".begin_with(20,$glossary_file)."’\">";
 		echo "</div>";
 		}
 	echo "</div>";
@@ -7518,17 +7518,19 @@ function update_scale_with_kbm($scl_name,$scale_file,$kbm_content) {
 	return '';
 	}
 
-function make_links_clickable($text) {
-	// Opens each URL in a new tab. The URL stops at a space, '<', '"', or an entity written by compile_help() (&lt; &gt; &nbsp;), and leaves out trailing punctuation
+function make_links_clickable($text,$width = 0) {
+	// Opens each URL in a new tab, or in a window of this width (one window per URL) if $width > 0. The URL stops at a space, '<', '"', or an entity written by compile_help() (&lt; &gt; &nbsp;), and leaves out trailing punctuation
     $pattern = '/\b(?:https?|ftp):\/\/[a-zA-Z0-9\-_.]+(?:\.[a-zA-Z0-9\-_.]+)+(?:\/(?:(?!&(?:lt|gt|nbsp|quot);)[^\s<"])*)?/';
-    $text_with_links = preg_replace_callback($pattern, function($matches) {
+    $text_with_links = preg_replace_callback($pattern, function($matches) use ($width) {
         $url = $matches[0];
         $trail = '';
         if(preg_match('/[.,;:!?)\]]+$/',$url,$m)) {
         	$trail = $m[0];
         	$url = substr($url,0,-strlen($trail));
         	}
-        return '<a href="'.$url.'" target="_blank" rel="noopener">'.$url.'</a>'.$trail;
+        $onclick = '';
+        if($width > 0) $onclick = ' onclick="var w = window.open(this.href,\'bp_doc_'.md5($url).'\',\'width='.$width.',height=800,left=100,top=50,scrollbars=yes,resizable=yes\'); if(w) w.focus(); return false;"';
+        return '<a href="'.$url.'" target="_blank" rel="noopener"'.$onclick.'>'.$url.'</a>'.$trail;
     	}, $text);
     return $text_with_links;
 	}
