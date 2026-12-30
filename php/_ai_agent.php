@@ -253,6 +253,46 @@ function ai_terminal_command($prompt) {
 	return $command;
 	}
 
+function ai_git_bash_candidates() {
+	// 2026-12-30 Windows: places where Git for Windows puts bash.exe: its variable in Claude Code, the usual folders, the registry, then the PATH
+	$list = array();
+	$path = getenv("CLAUDE_CODE_GIT_BASH_PATH");
+	if($path !== FALSE AND $path <> '') $list[] = $path;
+	$folders = array();
+	foreach(array("ProgramFiles","ProgramW6432","ProgramFiles(x86)") as $variable) {
+		$folder = getenv($variable);
+		if($folder !== FALSE AND $folder <> '') $folders[] = $folder."\\Git";
+		}
+	$folders[] = "C:\\Program Files\\Git";
+	$home = ai_home();
+	if($home <> '') $folders[] = $home."\\AppData\\Local\\Programs\\Git"; // Installed for one user
+	foreach(array("HKLM\\Software\\GitForWindows","HKCU\\Software\\GitForWindows") as $key) {
+		if(preg_match("/InstallPath\s+REG_SZ\s+(.+)/",scrt_run(array("reg","query",$key,"/v","InstallPath"),5),$match)) $folders[] = rtrim(trim($match[1]),"\\");
+		}
+	foreach(explode(";",(string)getenv("PATH")) as $folder) {
+		$folder = rtrim(trim($folder," \""),"\\");
+		if(preg_match("/^(.+)\\\\(cmd|bin)$/i",$folder,$match) AND is_file($folder."\\git.exe")) $folders[] = $match[1];
+		}
+	foreach(array_unique($folders) as $folder) $list[] = $folder."\\bin\\bash.exe";
+	return $list;
+	}
+
+function ai_git_bash_missing() {
+	// 2026-12-30 TRUE on Windows if the Bash of Git for Windows was not found. Claude Code then has only PowerShell, and the agent's scripts (bptest.sh, bpsettings.sh) can't run
+	if(!osc_server_windows()) return FALSE;
+	foreach(ai_git_bash_candidates() as $path) if(@is_file($path)) return FALSE;
+	return TRUE;
+	}
+
+function ai_git_bash_html() {
+	// 2026-12-30 Advice of ai_agent.php on Windows, '' if Git for Windows is installed or on other systems
+	if(!ai_git_bash_missing()) return '';
+	$html = "<p class=\"red-text\">⚠️ <b>Git for Windows</b> was not found. It is free, and recommended: the scripts with which the agent tests your projects need its <b>Bash</b>.</p>";
+	$html .= "<p>Without it, the agent works with PowerShell only: its tests are limited, and it may ask for your permission more often.</p>";
+	$html .= "<p>To install it, download it from <a class=\"linkdotted\" target=\"_blank\" href=\"https://git-scm.com/downloads/win\">git-scm.com</a> and keep the choices suggested by its installer. Then close the windows of Claude Code, and reload this page.</p>";
+	return $html;
+	}
+
 function ai_sandbox_missing() {
 	// 2026-12-01 Programs that Claude Code's sandbox needs on Linux (bubblewrap and socat) and that are not installed; none on MacOS (Seatbelt is part of the system)
 	if(!osc_server_linux()) return array();
@@ -265,11 +305,47 @@ function ai_sandbox_missing() {
 	return $missing;
 	}
 
+function ai_sandbox_error() {
+	// 2026-12-30 Linux: bubblewrap and socat may be installed and the sandbox still not work: Ubuntu 23.10 or later (and systems based on it) forbids
+	// unprivileged user namespaces to programs without an AppArmor profile ("bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted", Linux Lite 7).
+	// Runs bubblewrap as the sandbox does, with a network of its own. Returns its error message, '' if it works, if it is not installed or on other systems.
+	static $error = NULL;
+	if($error !== NULL) return $error;
+	$error = '';
+	if(!osc_server_linux() OR count(ai_sandbox_missing()) > 0) return $error;
+	// Without the libraries of XAMPP (LD_LIBRARY_PATH)
+	$output = trim(scrt_run(array(ai_bwrap_path(),"--unshare-net","--ro-bind","/","/","echo","BP_SANDBOX_OK"),5,array("LD_LIBRARY_PATH" => NULL)));
+	if(strpos($output,"BP_SANDBOX_OK") === FALSE) $error = ($output <> '') ? $output : "bwrap: no answer";
+	return $error;
+	}
+
+function ai_bwrap_path() {
+	foreach(array("/usr/bin","/usr/local/bin","/bin") as $folder) if(is_file($folder."/bwrap")) return $folder."/bwrap";
+	return "/usr/bin/bwrap";
+	}
+
+function ai_sandbox_error_html() {
+	// 2026-12-30 Warning and remedy when bubblewrap is installed and can't work, '' otherwise (sections "Privacy" and request box of ai_agent.php)
+	$error = ai_sandbox_error();
+	if($error == '') return '';
+	$html = "<p class=\"red-text\">⚠️ The sandbox can't work on this computer, although ‘bubblewrap’ and ‘socat’ are installed. Claude Code may refuse to start, or fail to run its commands.</p>";
+	if(trim((string)@file_get_contents("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")) === "1") {
+		// One line, so that it can be pasted in any terminal. The profile changes nothing but the permission to create namespaces, for bubblewrap only
+		$command = "printf '%s\\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap ".ai_bwrap_path()." flags=(unconfined) {' '  userns,' '  include if exists <local/bwrap>' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null && sudo apparmor_parser -r /etc/apparmor.d/bwrap";
+		$html .= "<p>Your system (Ubuntu, or based on it) blocks it as a precaution. To allow it for ‘bubblewrap’ only, paste this command in a terminal, then reload this page:<br />".oscrt_command_html($command)."</p>";
+		$html .= "<p><small>Any program of this computer can then use ‘bubblewrap’ to create isolated environments; other programs stay blocked. See <a class=\"linkdotted\" target=\"_blank\" href=\"".AI_AGENT_PAGE."#sandbox-on-ubuntu\">The sandbox on Ubuntu</a>.</small></p>";
+		}
+	$html .= "<p><small>Message of ‘bubblewrap’: <span style=\"font-family:monospace;\">".htmlspecialchars($error)."</span></small></p>";
+	return $html;
+	}
+
 function ai_locked_settings() {
 	// 2026-12-01 Privacy settings given on the command line (--settings), which take precedence over the files of AI_Claude/.claude, which the agent may ask to change:
 	// no reading outside the working folders (AI_Claude and the bolprocessor folder), no connectors of the claude.ai account (mail, calendar, drive...),
 	// and on MacOS and Linux the sandbox of shell commands, without retry outside it. failIfUnavailable makes Claude Code quit rather than run without
-	// the sandbox, when the sandbox can work: always on MacOS, on Linux if bubblewrap and socat are installed. Native Windows has no sandbox.
+	// the sandbox, when the sandbox can work: always on MacOS, on Linux if bubblewrap and socat are installed. Native Windows has no sandbox:
+	// 2026-12-30 there, it must be turned off explicitly, because the package's settings.json turns it on with allowUnsandboxedCommands = false, and Claude Code
+	// then refuses every command of its PowerShell tool (its only shell without Git for Windows): "Strict sandbox mode is on..."
 	// The bolprocessor folder is given by its absolute path: with the read block, the ".." of additionalDirectories in the package's settings.json
 	// is not counted as a working folder (the agent could read only AI_Claude; checked 2026-12-01)
 	$settings = array('disableClaudeAiConnectors' => TRUE,'permissions' => array('additionalDirectories' => array(ai_root()),'blockReadsOutsideWorkingDirectories' => TRUE));
@@ -277,6 +353,7 @@ function ai_locked_settings() {
 		$settings['sandbox'] = array('enabled' => TRUE,'allowUnsandboxedCommands' => FALSE);
 		if(count(ai_sandbox_missing()) == 0) $settings['sandbox']['failIfUnavailable'] = TRUE;
 		}
+	else $settings['sandbox'] = array('enabled' => FALSE,'allowUnsandboxedCommands' => TRUE);
 	return json_encode($settings,JSON_UNESCAPED_SLASHES);
 	}
 
@@ -293,6 +370,7 @@ function ai_privacy_html() {
 		$html .= "<li>the commands it runs (the console, Python, shell tools) are enclosed in a <b>sandbox</b> of the operating system: they can't read your private folders or send data to other sites than bolprocessor.org (and those of Python packages when you install the audio tools), even if the agent tried.</li></ul>";
 		$missing = ai_sandbox_missing();
 		if(count($missing) > 0) $html .= "<p class=\"red-text\">⚠️ The sandbox needs ".implode(" and ",$missing).", which ".(count($missing) > 1 ? "are" : "is")." not installed. Without ".(count($missing) > 1 ? "them" : "it").", commands run without the sandbox. Install ".(count($missing) > 1 ? "them" : "it")." with:<br />".oscrt_command_html("sudo apt install ".implode(" ",$missing))."<small>(Fedora: <span style=\"font-family:monospace;\">sudo dnf install ".implode(" ",$missing)."</span>)</small></p>";
+		else $html .= ai_sandbox_error_html(); // 2026-12-30
 		}
 	$html .= "<p>If the agent asks for your permission to read a file outside the folder, <b>answer No</b> unless you want it to read that file. Don't type <b>/add-dir</b> for your home folder or a folder holding private data, even if Claude Code suggests it: that folder would be open to the agent until the end of the session. To give it a document, copy the document into the folder ‘".$folder."’ (e.g. in ‘ctests’).</p>";
 	$html .= "<p><small>For complete isolation, run the Bol Processor and Claude Code in a separate user account of your computer, or in a virtual machine. See <a class=\"linkdotted\" target=\"_blank\" href=\"".AI_AGENT_PAGE."#privacy\">Privacy</a>.</small></p>";

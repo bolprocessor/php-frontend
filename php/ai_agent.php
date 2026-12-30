@@ -84,6 +84,8 @@ if($project <> '' OR $no_project) {
 			$status = ai_agent_status(TRUE);
 			if($status['auth'] == "no") echo "<p class=\"red-text\">⚠️ Claude Code is not signed in: it will ask you to sign in with your Claude account first. See <a class=\"linkdotted\" href=\"ai_agent.php\" onclick=\"window.open('ai_agent.php','ai_setup','width=700,height=650,left=250'); return false;\">SET UP</a>.</p>";
 			}
+		echo ai_sandbox_error_html(); // 2026-12-30 Linux: installed, but blocked by the system
+		if(ai_git_bash_missing()) echo "<p><small>⚠️ Git for Windows was not found: the agent needs it to test your projects properly. See <a class=\"linkdotted\" href=\"ai_agent.php\" onclick=\"window.open('ai_agent.php','ai_setup','width=700,height=650,left=250'); return false;\">SET UP</a>.</small></p>"; // 2026-12-30
 		echo "<form method=\"post\" action=\"".$url_this_page."\">";
 		echo "<input type=\"hidden\" name=\"action\" value=\"ask\">";
 		$name = basename($project);
@@ -137,6 +139,7 @@ else {
 		echo "<form method=\"post\" action=\"".$url_this_page."\" style=\"display:inline;\"><input type=\"hidden\" name=\"action\" value=\"manual\"><input class=\"edit\" type=\"submit\" value=\"CLAUDE CODE WORKS IN MY TERMINAL\"></form></p>";
 		}
 	}
+echo ai_git_bash_html(); // 2026-12-30 Windows
 
 // 2. Sign-in and first start
 if($status['found'] OR $status['manual']) {
