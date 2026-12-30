@@ -54,10 +54,11 @@ Messages
     reverb: multiplier of the part of the sound sent to the reverb, 1 = unchanged (64), about 4 (127), 0 = dry.
 
 /bp/stop
-    The performance is stopped or paused, or PANIC: silence all notes.
+    The performance is stopped or paused, or PANIC: silence all notes. It may be sent twice.
+    After a pause, the notes silenced don't start again, but their /bp/off is still sent.
 
 /bp/end
-    The performance is over.
+    The performance is over. Not sent after STOP or PANIC, which end with /bp/stop.
 
 Examples
 --------

@@ -578,7 +578,7 @@ function scrt_errors_report($offset) {
 			}
 		$report[] = htmlspecialchars($line).($n > 1 ? " (".$n." times)" : "");
 		}
-	$report[] = "Instrument n is played by SynthDef ‘bpn’: check that it is defined in ‘supercollider_resources’ or ‘supercollider_resources_private’.";
+	$report[] = "An instrument is played by the SynthDef with its name: check that it is defined in ‘supercollider_resources’ or ‘supercollider_resources_private’.";
 	return $report;
 	}
 

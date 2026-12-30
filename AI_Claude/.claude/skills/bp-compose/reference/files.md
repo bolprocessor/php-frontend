@@ -141,7 +141,7 @@ Run script +sc.trySubscript
 
 ## Interaction (-in): text
 
-A grammar or data with a line `-in.NAME` on top performs the tasks of that file when MIDI messages arrive on a MIDI input, in real time (real-time MIDI, and also real-time Csound, SuperCollider or OSC when MIDI ports are set). One instruction per line, `//` for comments; a line `Note convention = English` (or French, Indian) tells how to read its notes, without changing the project's. Example `../ctests/-in.abc1`, used by `-gr.koto3`; read it for the complete list. Main instructions (`note` is a key such as `C4`, `c` a MIDI channel):
+A grammar or data with a line `-in.NAME` on top performs the tasks of that file when MIDI messages arrive on a MIDI input, in real time (real-time MIDI, and also real-time Csound, SuperCollider or OSC when MIDI ports are set). One instruction per line, `//` for comments; a line `Note convention = English` (or French, Indian) tells how to read its notes, without changing the project's. Example `../ctests/-in.koto3`, used by `-gr.koto3`; read `../ctests/-in.abc1` for the complete list. Main instructions (`note` is a key such as `C4`, `c` a MIDI channel):
 
 - `IN Quit note channel c`, `IN Mute ON note channel c`, `IN Mute OFF ...`, `IN Play again item ...`, `IN Skip next item ...`
 - `IN Start play note channel c` with `Synchronize start ON`, `IN Synchronize start ON-OFF note channel c`; `IN Synchro tag Wx = note channel c` (the performance waits at `<<Wx>>` until the key)
