@@ -5013,7 +5013,7 @@ function display_console_state() {
 			else echo "👉&nbsp;&nbsp;<a onclick=\"window.open('".nice_url($link)."','trace','width=800,height=800'); return false;\"  href=\"".nice_url($link)."\">Click to run the compiler</a>, then <a href=\"".$url_this_page."\">reload this page</a>.";
 			}
 		else
-			echo "Some files are missing or misplaced.<br />👉&nbsp;&nbsp;Visit <a target=\"_blank\" class=\"linkdotted\" href=\"https://bolprocessor.org/check-bp3/#install\">https://bolprocessor.org/check-bp3/</a><br />and follow instructions!";
+			echo "Some files are missing or misplaced.<br />👉&nbsp;&nbsp;Visit <a target=\"_blank\" class=\"linkdotted\" href=\"https://bolprocessor.org/install/\">https://bolprocessor.org/install/</a><br />and follow instructions!";
 		display_darklight();
 	 	}
 	 echo "</span>";

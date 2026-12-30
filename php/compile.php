@@ -18,7 +18,7 @@ if(windows_system()) {
 
 echo "<p style=\"text-align:center; width:90%;\">System = ".$user_os."</p>";
 if(!file_exists($bp_application_path."source")) {
-	echo "<p>The ‘source’ folder is missing or misplaced. Follow instructions on page bolprocessor.org/check-bp3/ and check your installation!</p>";
+	echo "<p>The ‘source’ folder is missing or misplaced. Follow instructions on page bolprocessor.org/install/ and check your installation!</p>";
 	echo "<p><a href=\"index.php\">Return to Bol Processor home page</a></p>";
 	die();
 	}

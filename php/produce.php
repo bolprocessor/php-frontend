@@ -43,7 +43,7 @@ if(!file_exists($bp_application_path.$console)) {
 		echo "</p>";
 		}
 	else
-		echo "<p style=\"text-align:center; width:90%;\">Source files (the “source” folder) have not been found.<br />Visit <a target=\"_blank\" class=\"linkdotted\"  href=\"https://bolprocessor.org/check-bp3/#install\">https://bolprocessor.org/install/</a> and follow instructions!</p>";
+		echo "<p style=\"text-align:center; width:90%;\">Source files (the “source” folder) have not been found.<br />Visit <a target=\"_blank\" class=\"linkdotted\"  href=\"https://bolprocessor.org/install/\">https://bolprocessor.org/install/</a> and follow instructions!</p>";
 	die();
 	}
 $bad_image = FALSE;
