@@ -2,7 +2,7 @@
 "Quantization"	"Quantization"	"ms (deft 10)"	"0"	"10"
 "Quantize"	"Quantize"		"1"	"1"
 "Time_res"	"Time resolution"	"ms (deft 10)"	"0"	"10"
-"MIDIsyncDelay"	"Sync delay"	"ms after wait (deft 380)"	"0"	"380"
+"MIDIsyncDelay"	"Sync delay"	"ms after wait (deft 0)"	"0"	"0"
 "Nature_of_time"	"Striated time"		"1"	"1"
 "Pclock"	"Pclock"	"Pclock/Qclock is the period of metronome (seconds)"	"0"	"1"
 "Qclock"	"Qclock"		"0"	"1"

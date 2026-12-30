@@ -6405,6 +6405,7 @@ function footer_keyboard_mapping($dir,$keyboard_file) {
                 return;
             	}
             if (!mappingEnabled) return;
+            if (e.ctrlKey || e.metaKey) return; // 2026-12-30 Shortcuts (copy, paste, undo...) typed the word mapped to their letter - fixed by Claude
             let key = e.key;
             if (key === "Backspace" ||
                 key === "Delete" ||
@@ -7036,8 +7037,8 @@ function filter_input_explanation() {
 	if($file_format <> "rtmidi" AND $file_format <> "csoundrt" AND $file_format <> "scrt" AND $file_format <> "osc") return;
 	echo "<p>MIDI input filters are used to process incoming events, for example<br />from a connected piano keyboard or other MIDI devices — including<br />another instance of the BP3.</p>
 	<ul>
-	<li>By default (option ‘0’), events are ‘rejected’ and nothing happens.</li>
-	<li>If an event is accepted (option ‘1’), it can trigger a script command<br />declared in the score.</li>
+	<li>If an event is rejected (option ‘0’), nothing happens.</li>
+	<li>By default (option ‘1’), events are accepted. An accepted event can trigger a script command<br />declared in the score.</li>
 	<li>Accepted events can also be routed to the current MIDI output<br />(option ‘2’).</li>
 	<li>Some settings might be changed by the console for consistency.</li>
 	</ul>";
@@ -9203,7 +9204,7 @@ function convert_to_json($dir,$settings_file) {
 	$settings['ComputeWhilePlay']['unit'] = "";
 	$settings['ComputeWhilePlay']['boolean'] = 1;
 	$settings['MaxConsoleTime']['value'] = "60";
-	$settings['MIDIsyncDelay']['value'] = "380";
+	$settings['MIDIsyncDelay']['value'] = "0";
 	$settings['DefaultBlockKey']['value'] = "60";
 	$settings['MaxItemsProduce']['value'] = "20";
 	$settings['Time_res']['value'] = "10";

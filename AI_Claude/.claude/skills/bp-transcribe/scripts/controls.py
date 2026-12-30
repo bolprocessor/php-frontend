@@ -10,8 +10,8 @@ Translated:
                       _script(MIDI set basic channel to 1)   (P = 1..128)
   other controllers   _script(MIDI controller #N = V channel C)
 Switches (controllers 64 to 69, the pedals) are handled by midiread.switches().
-Polyphonic pressure can't be written (the console has no tool for it, and its script
-"MIDI decimal send" stops the item in a MIDI file): such messages are only counted.
+Polyphonic pressure isn't written (the console has no tool for it, except the script
+"MIDI decimal send", which the transcriber doesn't use): such messages are only counted.
 
 The console attaches volume, panoramic, pitch bend, pressure and modulation to each note
 (SendInitialControls() in MakeSound.c): when a note starts, it sends its own values if they
