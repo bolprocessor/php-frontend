@@ -170,6 +170,59 @@ function ai_user_home($claude = '') {
 	return ai_home();
 	}
 
+function ai_model_name($model) {
+	// "claude-opus-5-6" ➡ "Claude Opus 5.6" (a date at the end is dropped); an unknown form is returned unchanged
+	$name = preg_replace("/(-20[0-9]{6}|\[[^\]]*\])+$/",'',$model);
+	if(!preg_match("/^claude(-[a-z0-9]+)+$/",$name)) return $model;
+	$name = preg_replace("/(?<=[0-9])-(?=[0-9])/",'.',$name);
+	return ucwords(str_replace("-",' ',$name));
+	}
+
+function ai_model_used() {
+	// 2026-12-30 Model of the latest answer of the agent: array('model','date'). It is read in the records that Claude Code keeps of the sessions
+	// of the folder AI_Claude (~/.claude/projects/FOLDER/*.jsonl), since 'claude' has no command telling its model, which the user may change with /model.
+	// Only the name of the model is taken. FALSE if there is no answer yet, NULL if the records can't be read (e.g. by 'daemon' on Linux).
+	$home = ai_user_home();
+	if($home == '') return NULL;
+	$projects = $home.DIRECTORY_SEPARATOR.".claude".DIRECTORY_SEPARATOR."projects";
+	if(!@is_readable($projects)) return (@is_dir($home) AND @is_readable($home) AND !@file_exists(dirname($projects))) ? FALSE : NULL;
+	$files = array();
+	foreach(array_unique(array(realpath(ai_agent_folder()) ?: ai_agent_folder(),ai_agent_folder())) as $folder) {
+		// Claude Code names the folder of a project after its path, other characters than letters and digits being replaced with '-'
+		$dir = $projects.DIRECTORY_SEPARATOR.preg_replace("/[^A-Za-z0-9]/u",'-',$folder);
+		foreach((array)@scandir($dir) as $file) {
+			if(is_string($file) AND str_ends_with($file,".jsonl")) $files[$dir.DIRECTORY_SEPARATOR.$file] = (int)@filemtime($dir.DIRECTORY_SEPARATOR.$file);
+			}
+		}
+	arsort($files);
+	foreach(array_slice($files,0,10,TRUE) as $file => $date) {
+		$handle = @fopen($file,"rb");
+		if($handle === FALSE) continue;
+		$size = (int)@filesize($file);
+		if($size > 2000000) fseek($handle,$size - 2000000); // the end is enough
+		$lines = explode("\n",(string)stream_get_contents($handle));
+		fclose($handle);
+		for($i = count($lines) - 1; $i >= 0; $i--) {
+			if(strpos($lines[$i],'"model"') === FALSE) continue;
+			$record = @json_decode($lines[$i],TRUE);
+			if(!is_array($record) OR ($record['type'] ?? '') <> "assistant" OR !empty($record['isSidechain'])) continue;
+			$model = $record['message']['model'] ?? '';
+			if(!is_string($model) OR $model == '' OR $model[0] == '<') continue; // "<synthetic>": message of Claude Code itself
+			$time = strtotime((string)($record['timestamp'] ?? ''));
+			return array('model' => $model,'date' => ($time === FALSE) ? $date : $time);
+			}
+		}
+	return FALSE;
+	}
+
+function ai_model_html() {
+	$used = ai_model_used();
+	$change = "To see or change it, type <b>/model</b> in Claude Code.";
+	if(is_array($used)) return "Model: <span class=\"green-text\" title=\"".htmlspecialchars($used['model'])."\"><b>".htmlspecialchars(ai_model_name($used['model']))."</b></span> (in its latest answer, ".date('Y-m-d',$used['date'])."). ".$change;
+	if($used === FALSE) return "The model of Claude will be shown here after its first answer. ".$change;
+	return "The Bol Processor can't read which model of Claude is used. ".$change;
+	}
+
 function ai_folder_trusted() {
 	// TRUE if Claude Code trusts the folder AI_Claude (answer "Yes, I trust this folder" at its first start, recorded in ~/.claude.json for this
 	// folder or a folder above it), FALSE if not, NULL if its configuration can't be read (e.g. by 'daemon' on Linux). Read only.

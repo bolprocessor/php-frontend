@@ -218,7 +218,7 @@ if($midi_import_file <> '') {
 		// 2026-12-29 The score is always minimised: the console has checked that durations are unchanged, so the comparison below remains valid - by Claude
 		$midi_minimise = minimise_score($midi_score);
 		$midi_score = $midi_minimise['score'];
-		$midi_method = preg_match("/\((exact|performance|nested|phrases|speeds) method/",$midi_report,$match) ? $match[1] : '';
+		$midi_method = preg_match("/\((exact|performance|nested|phrases|speeds)( \(structured\))? method/",$midi_report,$match) ? (isset($match[2]) ? "structured " : '').$match[1] : ''; // "performance (structured)": 2026-12-30
 		$more_data = "\n// ".$midi_source." transcribed".($midi_method <> '' ? " (".$midi_method." method)" : '')." on ".date('Y-m-d')."\n".$midi_declarations."\n".$midi_score;
 		$_POST['thistext'] = $midi_content;
 		$need_to_save = TRUE;
@@ -2307,7 +2307,7 @@ if(!$hide AND !isset($_POST['analyze_tonal'])) {
 				$link_sample = "preview_samples.php?file=".urlencode($data_units);
 				echo "<input type=\"hidden\" name=\"minimise_set\" value=\"1\">";
 				echo "<input class=\"edit\" style=\"font-size:11px;\" onmouseover=\"checksaved();\" onclick=\"if(checksaved()) window.open('".$link_create_set."','".$window_name_create_set."','width=800,height=800,left=100'); return false;\" type=\"submit\" name=\"create_set\" title=\"Create MIDI file sample set for AI training\" value=\"".$create_button."\">";
-				echo "(".$number_samples."&nbsp;<a href=\"\" onclick=\"window.open('".$link_sample."','".$window_name_samples."','width=1200,height=800,left=200'); return false;\">samples</a>) ".format_doc_link('ai-recognition-of-polymetric-notation');
+				echo "(".$number_samples."&nbsp;<a href=\"\" onclick=\"window.open('".$link_sample."','".$window_name_samples."','width=1200,height=800,left=200'); return false;\">samples</a>) ".format_doc_link('ai-recognition-of-polymetric-notation')."<br />";
 				}
 			}
 		if($tie_mssg <> '' AND $error_mssg == '') echo "<br />";

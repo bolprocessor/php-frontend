@@ -8037,7 +8037,7 @@ function format_doc_link($format) {
 	$pages = array("rtmidi" => "real-time-midi","data" => "bp-data","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists","ai-agent" => "ai-agent","parsing-items" => "parsing-items","minimising" => "minimising-a-polymetric-structure","ai-recognition-of-polymetric-notation" => "ai-recognition-of-polymetric-notation","tonal-analysis" => "tonal-analysis");
 	if(!isset($pages[$format])) return '';
 	$url = "https://bolprocessor.org/".$pages[$format]."/";
-	return " ➡ <a href=\"".$url."\" target=\"_blank\" title=\"Help on this output format (bolprocessor.org)\" onclick=\"var w = window.open(this.href,'bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus(); return false;\">doc</a>";
+	return " ➡&nbsp;<a href=\"".$url."\" target=\"_blank\" title=\"Help on this output format (bolprocessor.org)\" onclick=\"var w = window.open(this.href,'bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus(); return false;\">doc</a>";
 	}
 
 function show_file_format_choice($type,$file_format,$url_this_page,$filename) {

@@ -113,6 +113,7 @@ if($project <> '' OR $no_project) {
 		echo "</form>";
 		echo "<form id=\"ai_deactivate\" method=\"post\" action=\"".$url_this_page."\"><input type=\"hidden\" name=\"action\" value=\"deactivate\"></form>";
 		echo "<p><small>The agent answers in a new window of the terminal, where you can go on talking with it. Before changing a file, it keeps its former version as ‘_bak’.</small></p>";
+		echo "<p><small>".($status['found'] ? "Claude Code ".htmlspecialchars($status['version']).". " : '').ai_model_html()."</small></p>"; // 2026-12-30
 		}
 	echo "</body></html>";
 	die();
@@ -125,9 +126,10 @@ echo "<p>The AI agent is <b>Claude Code</b>, the program of Anthropic, working i
 echo "<h3>1. Claude Code</h3>";
 if($status['found']) {
 	echo "<p>✅ Claude Code ".htmlspecialchars($status['version'])." was found: <span style=\"font-family:monospace;\">".htmlspecialchars($status['path'])."</span></p>";
+	echo "<p>".ai_model_html()."</p>"; // 2026-12-30
 	}
 else {
-	if($status['manual']) echo "<p>✅ You said that Claude Code works in a terminal.</p>";
+	if($status['manual']) echo "<p>✅ You said that Claude Code works in a terminal.</p><p>".ai_model_html()."</p>";
 	else echo "<p>❌ Claude Code was not found.</p>";
 	echo "<p>To install it, type in a terminal".(windows_system() ? " (<b>PowerShell</b>)" : '').":<br />".oscrt_command_html(ai_install_command())."</p>";
 	if(windows_system()) echo "<p><small>The installer may say that a folder ‘.local\\bin’ is not in your PATH, and that a temporary file could not be removed: ignore both, the Bol Processor finds Claude Code without them.</small></p>";
