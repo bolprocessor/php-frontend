@@ -31,7 +31,8 @@ NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 
 
 def note_name(k):
-    return NAMES[k % 12] + str(k // 12 - 1)
+    # keys 0 to 11 are C00 to B00 in the console (2026-12-30: written C-1 to B-1, they were lost)
+    return NAMES[k % 12] + (str(k // 12 - 1) if k >= 12 else '00')
 
 
 def same(a, b):
