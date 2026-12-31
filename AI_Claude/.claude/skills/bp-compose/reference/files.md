@@ -162,7 +162,7 @@ A key (note and channel) can be given to one task only. Details: https://bolproc
 
 ## Synthesizer sound (-sy): text
 
-A line `-sy.NAME` on top of a grammar or data names a sound loaded in the user's synthesizer before a performance in real-time MIDI (system exclusive messages). The button "Sounds from SyntHub" of the project page writes this file: never write or change its messages yourself, and keep the line when you change a project. Program changes on its channel are not sent.
+A line `-sy.NAME` on top of a grammar or data names a sound loaded in the user's synthesizer before a performance in real-time MIDI (system exclusive messages). The button "Sounds from SyntHub" of the project page writes this file in `../synthub_resources_private/`: never write or change its messages yourself, and keep the line when you change a project. Program changes on its channel are not sent.
 
 ## Lights (-li): text
 
