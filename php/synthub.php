@@ -66,7 +66,7 @@ require_once("_header.php");
 display_darklight();
 if($chosen <> '') {
 	// The page of the project adds the line and saves itself, as with settings_list.php
-	$url_project = ($is_grammar ? "grammar.php" : "data.php")."?file=".urlencode($project)."&newsynth=".urlencode($chosen);
+	$url_project = ($is_grammar ? "grammar.php" : "data.php")."?file=".urlencode(str_replace('/',SLASH,$project))."&newsynth=".urlencode($chosen);
 	echo "<h2>Sounds from SyntHub</h2><p>✅ Saved as <span class=\"green-text\">‘".htmlspecialchars($chosen)."’</span>.</p>";
 	echo "<p><a class=\"linkdotted\" href=\"".$url_project."\">Add it to the project</a> (if its page has been closed)</p>";
 	echo "<script>if(window.opener && !window.opener.closed) { window.opener.location.replace(".json_encode($url_project)."); window.close(); }</script>";

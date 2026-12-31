@@ -4,6 +4,7 @@ set_time_limit(0);
 
 if(isset($_GET['file'])) $file = urldecode($_GET['file']);
 else $file = '';
+$file = str_replace('/',SLASH,$file); // 2026-12-31 On Windows, an address written with '/' (e.g. by synthub.php) made "ctests/-gr.NAME" the name of the file, so that its resources and MIDI ports were not found - by Claude
 $url_this_page = "grammar.php?file=".urlencode($file);
 save_settings("last_grammar_page",$url_this_page);
 $table = explode(SLASH,$file);
