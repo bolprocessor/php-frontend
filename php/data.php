@@ -1122,6 +1122,14 @@ if(isset($_POST['create_settings_file']) AND isset($_POST['new_settings_file']) 
 		}
 	}
 	
+if(isset($_GET['newsynth']) AND $_GET['newsynth'] <> '') { // 2026-12-31 Sound chosen in synthub.php
+	$content = @file_get_contents($this_file,TRUE);
+	$extract_data = extract_data(FALSE,TRUE,$content);
+	$_POST['thistext'] = synthub_new_choice($extract_data['content'],$url_this_page);
+	$no_save_midiresources = TRUE;
+	$need_to_save = TRUE;
+	}
+
 if(isset($_GET['newsettings'])) {
 	$settings_file = urldecode($_GET['newsettings']);
 	$content = @file_get_contents($this_file,TRUE);
@@ -1467,6 +1475,7 @@ $grammar_file = $extract_data['grammar'];
 $objects_file = $extract_data['objects'];
 $csound_file = $extract_data['csound'];
 $sc_file = $extract_data['supercollider']; // 2026-11-20 SuperCollider resource ('-sc' file)
+$synth_file = $extract_data['synth']; // 2026-12-31 Sound of the synthesizer ('-sy' file)
 $lights_file = $extract_data['lights']; // 2026-12-29 Lights ('-li' file)
 $python_file = $extract_data['python']; // 2026-11-24 Python program receiving real-time OSC ('-py.NAME' line)
 $tonality_file = $extract_data['tonality'];
@@ -1721,6 +1730,7 @@ if(!isset($_POST['analyze_tonal'])) {
 	else {
 		echo "<input type=\"hidden\" name=\"output_file\" value=\"".$output_file."\">";
 		display_midi_ports($filename,$interaction_file);
+		if($file_format == "rtmidi") synthub_project_line($synth_file,$dir,$file,$url_this_page); // 2026-12-31 Sound loaded in the synthesizer (_synthub.php)
 		}
 	read_midiressources($filename);
 	echo "</td>";
@@ -1787,6 +1797,7 @@ if($interaction_file <> '') { // 2026-12-04 Interaction file, used in real time 
 	if(!file_exists($dir.$interaction_file)) echo "<p>⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> was not found: MIDI interactions will be ignored</p>";
 	else $link_options .= "&interaction=".urlencode($dir.$interaction_file);
 	}
+if($synth_file <> '' AND file_exists($dir.$synth_file)) $link_options .= "&synth=".urlencode($dir.$synth_file); // 2026-12-31 Sound loaded in the synthesizer, in real-time MIDI
 if($lights_file <> '' AND file_exists($dir.$lights_file)) $link_options .= "&lights=".urlencode($dir.$lights_file); // 2026-12-29 Lights (DMX512), in real time; a missing file is reported by dmx_line()
 if($keyboard_file <> '') {
 	if(!file_exists($dir.$keyboard_file)) {

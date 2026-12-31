@@ -103,6 +103,7 @@ else {
 	$glossary_path = urldecode($_GET['glossary'] ?? ''); // 2026-12-06 Glossary ("-gl"): definitions of variables replaced when items are played (Glossary.c)
 	if($glossary_path <> '' AND !file_exists($glossary_path)) $glossary_path = '';
 	$interaction_path = urldecode($_GET['interaction'] ?? ''); // 2026-12-04 Interaction file ("-in"): tasks assigned to MIDI messages received in real time
+	$synth_path = urldecode($_GET['synth'] ?? ''); // 2026-12-31 Sound loaded in the synthesizer ("-sy"), in real-time MIDI (_synthub.php)
 	$lights_path = urldecode($_GET['lights'] ?? ''); // 2026-12-29 Lights file ("-li"): lamps (DMX512) and their cues, in real time (_dmx.php)
 	$note_convention = $_GET['note_convention'] ?? '';
 	$alphabet_path = urldecode($_GET['alphabet'] ?? '');
@@ -270,6 +271,7 @@ else {
 	// 2026-12-04 The interaction file only acts on the MIDI input, so it is given with real-time MIDI (also real-time Csound, SuperCollider and OSC with MIDI ports), 2026-12-19 or with OSC input
 	if($interaction_path <> '' AND file_exists($interaction_path) AND (strpos($command," --rtmidi") !== FALSE OR strpos($command," --osc-in ") !== FALSE))
 		$command .= " -in ".quote_if_spaces($interaction_path);
+	if($file_format == "rtmidi" AND $synth_path <> '' AND file_exists($synth_path) AND in_array($instruction,["produce","produce-all","play","play-all"])) $command .= " -sy ".quote_if_spaces($synth_path); // 2026-12-31
 	// 2026-12-29 Lights (DMX512), sent by Art-Net to the address set for this machine (dmx_line() in _dmx.php)
 	if(in_array($instruction,["produce","produce-all","play","play-all"]) AND in_array($file_format,["rtmidi","csoundrt","scrt","osc"])) $command .= dmx_option($lights_path,$file_format);
 	// 2026-12-29 Files: dates of the cues and levels of the lights, next to the output file

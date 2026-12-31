@@ -91,6 +91,7 @@ require_once("_scrt.php");
 // Real-time OSC (Max, Pd...): destination and project panel (2026-11-21)
 require_once("_oscrt.php");
 require_once("_dmx.php"); // 2026-12-29 Lights (DMX512)
+require_once("_synthub.php"); // 2026-12-31 Sounds from SyntHub, loaded in a synthesizer
 require_once("_touchosc.php"); // 2026-12-20 TouchOSC layouts made from interaction files
 require_once("_openstagecontrol.php"); // 2026-12-20 Open Stage Control sessions, the same layouts
 // AI agent: Claude Code with the knowledge package of "AI_Claude" (2026-11-27)
@@ -641,6 +642,7 @@ function extract_data($is_grammar,$compact,$content) {
 	if($is_grammar) $is_true_bp = TRUE;
 	$extract_data['grammar'] = $extract_data['metronome'] = $extract_data['time_structure'] = $extract_data['headers'] = $extract_data['alphabet'] = $extract_data['grammar'] = $extract_data['objects'] = $extract_data['csound'] = $extract_data['tonality'] = $extract_data['settings'] = $extract_data['data'] = $extract_data['orchestra'] = $extract_data['timebase'] = $extract_data['interaction'] = $extract_data['midisetup'] = $extract_data['timebase'] = $extract_data['keyboard'] = $extract_data['glossary'] = $extract_data['cstables'] = $extract_data['weights'] = $extract_data['data'] = '';
 	$extract_data['supercollider'] = ''; // 2026-11-20 '-sc' file
+	$extract_data['synth'] = ''; // 2026-12-31 '-sy' file: sound loaded in the synthesizer
 	$extract_data['lights'] = ''; // 2026-12-29 '-li' file: lights (DMX512)
 	$extract_data['python'] = ''; // 2026-11-24 '-py.NAME' line: Python program NAME.py receiving real-time OSC
 	$extract_data['templates'] = $found_templates = $need_end_line = FALSE;
@@ -711,6 +713,8 @@ function extract_data($is_grammar,$compact,$content) {
 			$extract_data['csound'] = fix_file_name($line,"cs");
 		else if(str_starts_with($line,"-sc.") AND !is_integer(strpos($line,"<")))
 			$extract_data['supercollider'] = trim($line); // 2026-11-20 SuperCollider resource
+		else if(str_starts_with($line,"-sy.") AND !is_integer(strpos($line,"<")))
+			$extract_data['synth'] = trim($line); // 2026-12-31 Sound of the synthesizer
 		else if(str_starts_with($line,"-li.") AND !is_integer(strpos($line,"<")))
 			$extract_data['lights'] = trim($line); // 2026-12-29 Lights (DMX512)
 		else if(str_starts_with($line,"-py.") AND !is_integer(strpos($line,"<")))
@@ -3744,6 +3748,8 @@ function type_of_file($thisfile) {
 			$type = "orchestra"; break;
 		case '-in':
 			$type = "interaction"; break;
+		case '-sy': // 2026-12-31
+			$type = "synthub"; break;
 		case '-li': // 2026-12-29
 			$type = "lights"; break;
 		case '-md':

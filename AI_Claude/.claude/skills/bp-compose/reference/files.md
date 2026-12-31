@@ -160,6 +160,10 @@ A grammar or data with a line `-in.NAME` on top performs the tasks of that file 
 
 A key (note and channel) can be given to one task only. Details: https://bolprocessor.org/interactions-in-midi-and-csound/#interaction-files-in. `bptest.sh` passes the `-in` file of the project, and the console reports its incorrect lines and those with no effect in BP3 (`=> Interaction file: ...`); the interactions themselves can't be tested without a MIDI input: say so in your report.
 
+## Synthesizer sound (-sy): text
+
+A line `-sy.NAME` on top of a grammar or data names a sound loaded in the user's synthesizer before a performance in real-time MIDI (system exclusive messages). The button "Sounds from SyntHub" of the project page writes this file: never write or change its messages yourself, and keep the line when you change a project. Program changes on its channel are not sent.
+
 ## Lights (-li): text
 
 A grammar or data with a line `-li.NAME` on top controls stage lights (DMX512, sent by Art-Net or sACN) in real-time formats (real-time MIDI, Csound, SuperCollider, OSC). With a MIDI file, a Csound score or an event list, the console options `--cuesout FILE` (list of cues with dates) and `--dmxout FILE` (all levels, OLA show) write them to files; the interface does it by itself. The file describes the lamps and their cues. Example: `../ctests/-li.stage`, used by `-gr.lights` with `-al.stage`.
