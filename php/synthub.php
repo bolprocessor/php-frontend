@@ -1,5 +1,5 @@
 <?php
-// 2026-12-31 Search of a sound on SyntHub for a project (?project=ctests/-gr.NAME), or content of a sound saved (?file=ctests/-sy.NAME), see _synthub.php - by Claude
+// 2026-12-31 Search of a sound on SyntHub for a project (?project=ctests/-gr.NAME), or content of a sound saved (?file=synthub_resources_private/-sy.NAME), see _synthub.php - by Claude
 if(isset($_POST['listen'])) ob_start(); // _basic_tasks.php must not add anything to the JSON answer
 require_once("_basic_tasks.php");
 
@@ -30,14 +30,13 @@ if(isset($_GET['file'])) {
 	display_darklight();
 	echo "<h2>Sound of a synthesizer “".htmlspecialchars(basename($file))."”</h2>";
 	foreach(synthub_describe($bp_application_path.$file) as $key => $value) echo "<p>".$key.": <span class=\"green-text\">".htmlspecialchars($value)."</span></p>";
-	echo "<p>Write its name on top of a grammar or data of the same folder to load it before a performance in real-time MIDI.</p>";
+	echo "<p>Write its name on top of a grammar or data to load it before a performance in real-time MIDI.</p>";
 	die();
 	}
 
 $project = synthub_checked_path($_GET['project'] ?? '',"/(^|\/)(-gr\.|-da\.)[^\/]+$|\.(bpgr|bpda)$/");
 if($project == '') die("Project not found");
 $is_grammar = (type_of_file(basename($project))['type'] == "grammar");
-$dir = $bp_application_path.substr($project,0,strlen($project) - strlen(basename($project)));
 $url_this_page = "synthub.php?project=".urlencode($project);
 $synths = synthub_synths();
 $synth = $_REQUEST['synth'] ?? '';
@@ -59,7 +58,14 @@ if(isset($_POST['save_id'])) {
 	}
 if(isset($_POST['use'])) {
 	$sound = synthub_sound($_POST['use'],86400,$message);
-	if($sound !== FALSE) $chosen = synthub_save($dir,$sound,$channel,$message);
+	if($sound !== FALSE) $chosen = synthub_save($sound,$channel,$message);
+	}
+// Sounds already saved: used again without asking SyntHub, or moved to the trash
+$saved_file = $_POST['use_saved'] ?? ($_POST['delete_saved'] ?? '');
+if($saved_file <> '' AND in_array($saved_file,synthub_saved_sounds(),TRUE)) {
+	if(isset($_POST['use_saved'])) $chosen = $saved_file;
+	else if(@rename($dir_synthub_resources_private.$saved_file,$dir_trash_folder.$saved_file)) $done = "‘".$saved_file."’ has been moved to the trash.";
+	else $message = "‘".$saved_file."’ could not be deleted.";
 	}
 
 require_once("_header.php");
@@ -132,6 +138,17 @@ function synthubListen(button,id) {
 	}
 </script>";
 		}
+	}
+$saved_sounds = synthub_saved_sounds();
+if(count($saved_sounds) > 0) {
+	echo "<h3>Your sounds</h3><form method=\"post\" action=\"".$url_this_page."&synth=".urlencode($synth)."&channel=".$channel."&words=".urlencode($words)."&offset=".$offset."\"><table class=\"thinborder\">";
+	foreach($saved_sounds as $saved_file) {
+		$d = synthub_describe($dir_synthub_resources_private.$saved_file);
+		echo "<tr><td style=\"padding:4px;\"><b>".htmlspecialchars($d['Sound'] ?? $saved_file)."</b><br /><small>".$saved_file."</small></td>";
+		echo "<td style=\"padding:4px;\">".htmlspecialchars($d['Synthesizer'] ?? '')."<br /><small>channel ".htmlspecialchars($d['Channel'] ?? '?').", ".htmlspecialchars($d['Licence'] ?? '')."</small></td>";
+		echo "<td style=\"padding:4px;\"><button type=\"submit\" class=\"save\" name=\"use_saved\" value=\"".$saved_file."\">USE THIS SOUND</button> <button type=\"submit\" class=\"edit\" name=\"delete_saved\" value=\"".$saved_file."\" onclick=\"return confirm('Move this sound to the trash? Projects using it will no longer load it.');\">delete</button></td></tr>";
+		}
+	echo "</table></form>";
 	}
 echo "<form method=\"post\" action=\"".$url_this_page."&synth=".urlencode($synth)."&channel=".$channel."\"><input type=\"hidden\" name=\"words\" value=\"".htmlspecialchars($words)."\"><input type=\"hidden\" name=\"offset\" value=\"".$offset."\"><p><small>SyntHub identifier (optional, allows more sounds to be read; see <a class=\"linkdotted\" target=\"_blank\" href=\"https://synthub.org/account/\">your account</a>): <input type=\"text\" name=\"synthub_id\" size=\"30\" value=\"".htmlspecialchars($synthub_id ?? '')."\"> <input type=\"submit\" class=\"edit\" name=\"save_id\" value=\"SAVE\"></small></p></form>";
 ?>

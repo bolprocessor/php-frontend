@@ -1798,7 +1798,7 @@ if($interaction_file <> '') { // 2026-12-04 Interaction file, used in real time 
 	if(!file_exists($dir.$interaction_file)) echo "<p>⚠️ <span class=\"red-text\">WARNING:</span> <span class=\"green-text\">‘".$interaction_file."’</span> was not found: MIDI interactions will be ignored</p>";
 	else $link_options .= "&interaction=".urlencode($dir.$interaction_file);
 	}
-if($synth_file <> '' AND file_exists($dir.$synth_file)) $link_options .= "&synth=".urlencode($dir.$synth_file); // 2026-12-31 Sound loaded in the synthesizer, in real-time MIDI
+if($synth_file <> '' AND ($synth_path = synthub_path($synth_file,$dir)) <> '') $link_options .= "&synth=".urlencode($synth_path); // 2026-12-31 Sound loaded in the synthesizer, in real-time MIDI
 if($lights_file <> '' AND file_exists($dir.$lights_file)) $link_options .= "&lights=".urlencode($dir.$lights_file); // 2026-12-29 Lights (DMX512), in real time; a missing file is reported by dmx_line()
 if($keyboard_file <> '') {
 	if(!file_exists($dir.$keyboard_file)) {

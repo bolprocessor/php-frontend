@@ -1233,7 +1233,7 @@ function folder_list($dir,$list,$path) {
 		if(!is_dir($dir.$thisfile)) continue;
 		// 2026-12-19 Not targets of MOVE, at any level, nor their subfolders: folders whose name starts with one of these (resource folders, private ones included, are filled by their own pages; the trash adds the private ones itself)
 		$not_target = FALSE;
-		foreach(array("AI_recognition","csound_resources","tonality_resources","BolProcessor.app","Csound examples") as $prefix)
+		foreach(array("AI_recognition","csound_resources","tonality_resources","synthub_resources","BolProcessor.app","Csound examples") as $prefix)
 			if(str_starts_with($thisfile,$prefix)) $not_target = TRUE;
 		if($not_target) continue;
 		$new_path = $path.SLASH.$thisfile;

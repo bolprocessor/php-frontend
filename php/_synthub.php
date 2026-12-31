@@ -1,7 +1,7 @@
 <?php
 // 2026-12-31 Sounds from SyntHub (https://synthub.org), loaded in a synthesizer before a performance in real-time MIDI - by Claude
 // SyntHub gives settings of synthesizers (system exclusive messages), not sounds: they need the synthesizer, or a program such as Dexed (Yamaha DX7).
-// The page is synthub.php. The sound chosen is saved as "-sy.NAME" in the folder of the project, which names it on top; the console gets it with option
+// The page is synthub.php. The sound chosen is saved as "-sy.NAME" in "synthub_resources_private", and the project names it on top; the console gets it with option
 // "-sy" (SynthSound.c, which describes the file). Once saved, a sound doesn't need SyntHub any more.
 // SyntHub is only asked when the user clicks: one search or one sound at a time, as its conditions require (https://synthub.org/database-rights/).
 // The number of sounds read without identifier is limited; a user may type the identifier of their account ($synthub_id in _settings.php).
@@ -141,9 +141,28 @@ function synthub_licence($sound) {
 	return $licence;
 	}
 
-function synthub_save($dir,$sound,$channel,&$error) {
-	// Saves the sound as "-sy.NAME" in the folder of the project and returns this name, or ''. A file with other content is never replaced
-	global $permissions;
+function synthub_path($synth_file,$dir) {
+	// Path of the "-sy" file named by a project of folder $dir, or ''. A file found next to the project (as they were first saved) is moved to "synthub_resources_private"
+	global $dir_synthub_resources_private;
+	if($synth_file == '' OR basename($synth_file) <> $synth_file) return '';
+	$path = $dir_synthub_resources_private.$synth_file;
+	if(is_file($path)) return $path;
+	if(!is_file($dir.$synth_file)) return '';
+	return @rename($dir.$synth_file,$path) ? $path : $dir.$synth_file;
+	}
+
+function synthub_saved_sounds() {
+	// Names of the "-sy" files of "synthub_resources_private"
+	global $dir_synthub_resources_private;
+	$files = array();
+	foreach(@scandir($dir_synthub_resources_private) ?: array() as $file) if(preg_match("/^-sy\.[A-Za-z0-9_]+$/",$file) AND is_file($dir_synthub_resources_private.$file)) $files[] = $file;
+	return $files;
+	}
+
+function synthub_save($sound,$channel,&$error) {
+	// Saves the sound as "-sy.NAME" in "synthub_resources_private" and returns this name, or ''. A file with other content is never replaced
+	global $permissions,$dir_synthub_resources_private;
+	$dir = $dir_synthub_resources_private;
 	$synth = $sound['device'] ?? '';
 	$synths = synthub_synths();
 	if(!isset($synths[$synth])) {
@@ -170,7 +189,7 @@ function synthub_save($dir,$sound,$channel,&$error) {
 		@chmod($dir.$file,$permissions);
 		return $file;
 		}
-	$error = "The sound could not be saved in the folder of the project.";
+	$error = "The sound could not be saved in folder ‘synthub_resources_private’.";
 	return '';
 	}
 
@@ -211,9 +230,10 @@ function synthub_project_line($synth_file,$dir,$project,$url_this_page) {
 	// Below the MIDI ports of a project in real-time MIDI: sound of the synthesizer, button opening synthub.php
 	echo "<p style=\"clear:both;\">🎹 ";
 	if($synth_file <> '') {
-		if(!is_file($dir.$synth_file)) echo "Sound of the synthesizer: <span class=\"green-text\">‘".htmlspecialchars($synth_file)."’</span> <span class=\"red-text\">was not found</span><br />";
+		$path = synthub_path($synth_file,$dir);
+		if($path == '') echo "Sound of the synthesizer: <span class=\"green-text\">‘".htmlspecialchars($synth_file)."’</span> <span class=\"red-text\">is not on this computer</span>: choose it again on SyntHub<br />";
 		else {
-			$d = synthub_describe($dir.$synth_file);
+			$d = synthub_describe($path);
 			echo "<b>".htmlspecialchars($d['Sound'] ?? $synth_file)."</b> (".htmlspecialchars($d['Synthesizer'] ?? '').", channel ".htmlspecialchars($d['Channel'] ?? '?').") will be sent to the MIDI output<br />";
 			foreach(synthub_synths() as $s) if($s['name'] == ($d['Synthesizer'] ?? '')) echo "<small>⚠️ It is only heard if this output is connected to ".$s['needs'].". Other instruments (Pianoteq, General MIDI…) ignore it and keep their own sound.</small><br />";
 			}

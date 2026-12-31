@@ -228,6 +228,13 @@ foreach(array($osc_resources,$osc_resources_private) as $osc_folder) {
 	}
 $dir_osc_resources = $bp_application_path.$osc_resources.SLASH;
 $dir_osc_resources_private = $bp_application_path.$osc_resources_private.SLASH;
+// 2026-12-31 Sounds of synthesizers chosen on SyntHub ('-sy' files, see _synthub.php): only a private folder, since they are neither distributed nor changed by updates - by Claude
+$synthub_resources_private = "synthub_resources_private";
+if(!file_exists($bp_application_path.$synthub_resources_private)) {
+	mkdir($bp_application_path.$synthub_resources_private);
+	chmod($bp_application_path.$synthub_resources_private,$permissions);
+	}
+$dir_synthub_resources_private = $bp_application_path.$synthub_resources_private.SLASH;
 // Kind of the resources handled by the pages of '-cs' files (csound.php, csorchestra.php...): "supercollider" when they handle a '-sc' file (supercollider.php, scsynthdef.php)
 if(!isset($cs_kind)) $cs_kind = "csound";
 delete_obsolete_resources(); // 2026-11-24 Before rename_new_fixed_resources(), which would rename an obsolete file shadowed by a user file
@@ -6116,6 +6123,7 @@ function hidden_directory($name) {
 		case "osc_resources_private": // 2026-11-24
 		case "supercollider_resources":
 		case "supercollider_resources_private":
+		case "synthub_resources_private": // 2026-12-31
 		case "tonality_resources":
 		case "tonality_resources_private":
 		case "temp_bolprocessor":
