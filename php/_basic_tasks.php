@@ -1288,9 +1288,63 @@ function new_project_button($type,$directory,$filename) {
 		}
 	$url = "new_project.php?type=".$type."&mode=".$mode."&folder=".urlencode($directory)."&name=";
 	$question = "Name of the new ".$kind." file in ‘".$directory."’:";
-	$onclick = "var n = prompt(".htmlspecialchars(json_encode($question,JSON_UNESCAPED_UNICODE),ENT_QUOTES).",".htmlspecialchars(json_encode($suggestion),ENT_QUOTES)."); if(n != null && n.trim() != '') window.open('".$url."' + encodeURIComponent(n.trim()),'_blank');";
+	// 2027-01-01 The name is typed in a dialog of the page instead of prompt(): Edge and Chrome (Windows, Linux) block window.open() more than 5 s after the last click or key typed in the page, so no tab opened if typing the name took longer. Here the click on CREATE, or the Enter key, allows it - by Claude
+	$script = '';
+	static $script_written = FALSE;
+	if(!$script_written) {
+		$script_written = TRUE;
+		$script = <<<'JS'
+<script>
+function newProjectDialog(question,suggestion,url) {
+	var old = document.getElementById('new_project_dialog');
+	if(old != null) old.remove();
+	var d = document.createElement('dialog');
+	d.id = 'new_project_dialog';
+	d.style.cssText = 'padding:1em; border-radius:8px; background-color:white; color:black;';
+	var label = document.createElement('p');
+	label.textContent = question;
+	label.style.marginTop = '0';
+	var input = document.createElement('input');
+	input.type = 'text';
+	input.size = 40;
+	input.value = suggestion;
+	var buttons = document.createElement('p');
+	buttons.style.cssText = 'text-align:right; margin-bottom:0;';
+	function button(text,style,action) {
+		var b = document.createElement('button');
+		b.type = 'button';
+		b.className = style;
+		b.textContent = text;
+		b.onclick = action;
+		buttons.appendChild(b);
+		buttons.appendChild(document.createTextNode(' '));
+		}
+	function create() {
+		var name = input.value.trim();
+		if(name == '') { input.focus(); return; }
+		window.open(url + encodeURIComponent(name),'_blank');
+		d.close();
+		}
+	button('Cancel','edit',function() { d.close(); });
+	button('CREATE','save',create);
+	input.addEventListener('keydown',function(e) {
+		e.stopPropagation();
+		if(e.key == 'Enter' && !e.isComposing) { e.preventDefault(); create(); }
+		});
+	d.addEventListener('close',function() { d.remove(); });
+	d.appendChild(label);
+	d.appendChild(input);
+	d.appendChild(buttons);
+	document.body.appendChild(d);
+	d.showModal();
+	input.select();
+	}
+</script>
+JS;
+		}
+	$onclick = "newProjectDialog(".htmlspecialchars(json_encode($question,JSON_UNESCAPED_UNICODE),ENT_QUOTES).",".htmlspecialchars(json_encode($suggestion),ENT_QUOTES).",'".$url."');";
 	// "read-only-keep": not hidden by read_only_page_script() on the read-only page of a fixed file, since the new file goes to the user's folder
-	return "<button type=\"button\" class=\"save read-only-keep\" title=\"Create a new ".$kind." file and open it in a new tab\" onclick=\"".$onclick."\">".$label."</button>";
+	return $script."<button type=\"button\" class=\"save read-only-keep\" title=\"Create a new ".$kind." file and open it in a new tab\" onclick=\"".$onclick."\">".$label."</button>";
 	}
 
 function link_to_help() {
