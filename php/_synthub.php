@@ -457,33 +457,61 @@ function dexed_through_command($needed) {
 	return "To get ".$ports." of them, type this line in a terminal, then restart this computer:<br /><code>".htmlspecialchars($command)."</code> <button type=\"button\" class=\"edit\" data-name=\"".htmlspecialchars($command)."\" onclick=\"copyMidiPortName(this); return false;\">copy</button>";
 	}
 
-function dexed_through_html($dx7) {
-	// Linux, page of a project: HTML shown when the outputs of the DX7 sounds are not different ports "Midi Through", or ''. Its button assigns them and saves the MIDI ports.
+function dexed_more_ports($needed,$missing) {
+	// HTML telling how to get enough virtual ports
+	if(PHP_OS_FAMILY == "Linux") return "Each copy of Dexed needs its own port “Midi Through” (it can’t listen to the ports “VirMIDI”). This computer doesn’t have enough of them. ".dexed_through_command($needed);
+	$html = "Each copy of Dexed needs its own virtual port: ".($missing > 1 ? $missing." more ports are needed" : "one more port is needed").". ";
+	if(PHP_OS_FAMILY == "Windows") return $html."Open the window of <b>loopMIDI</b>, the program that creates virtual ports on Windows: click the Start button, type “loopMIDI” and press Enter. Type a new name such as “loopMIDI Port 2” in the field <b>New port-name</b>, and click <b>+</b>. Then reload this page.";
+	return $html."Open <b>Audio MIDI Setup</b>, show the MIDI Studio, double-click <b>IAC Driver</b> and add a bus. Then reload this page.";
+	}
+
+function dexed_ports_html($dx7) {
+	// Page of a project: HTML shown when the outputs of the DX7 sounds are not different virtual ports, or ''. Its button assigns free ports, named in the page, and saves the MIDI ports.
 	// $dx7: parts playing a sound of the DX7 (part => index of its output, or -1). Other outputs are not changed, nor those connected to a device (a real DX7)
-	global $MIDIoutputname,$NumberMIDIoutputs;
-	if(PHP_OS_FAMILY <> "Linux" OR !dexed_wanted() OR count($dx7) == 0) return '';
-	$taken = $change = array();
+	global $MIDIoutputname,$NumberMIDIoutputs,$MIDIinputname,$NumberMIDIinputs;
+	if(!dexed_wanted() OR count($dx7) == 0) return '';
+	$linux = (PHP_OS_FAMILY == "Linux");
+	$taken = $change = $missing = $existing = array();
+	// With several instruments, the page also checks that the ports named in the project exist (the list takes a moment)
+	if(count($dx7) > 1 AND midi_ports_available()['ok']) $existing = array_column(midi_ports_available()['outputs'],'name');
 	foreach($dx7 as $part => $i) {
 		if($i < 0) return ''; // More outputs are needed first
 		$name = trim($MIDIoutputname[$i] ?? '');
-		if(dexed_through($name) AND !in_array($name,$taken,TRUE)) $taken[$i] = $name;
-		else if($name == '' OR $name == "new output" OR dexed_through($name) OR stripos($name,"VirMIDI") === 0) $change[$i] = $part;
+		// Dexed can't listen to the synthesizer of Windows, nor to VirMIDI
+		$none = ($name == '' OR $name == "new output" OR ($linux AND stripos($name,"VirMIDI") === 0) OR (PHP_OS_FAMILY == "Windows" AND stripos($name,"Microsoft ") === 0));
+		if(!$none AND count($existing) > 0 AND !in_array($name,$existing,TRUE)) {
+			$missing[] = "‘".htmlspecialchars($name)."’";
+			$none = TRUE;
+			}
+		if($none OR in_array($name,$taken,TRUE)) $change[$i] = $part;
+		else $taken[$i] = $name;
 		}
 	if(count($change) == 0) return '';
 	$available = midi_ports_available();
 	if(!$available['ok']) return '';
-	// Ports used by the outputs of other instruments are left to them
+	// Ports used by other outputs, and by the inputs of the project, are left to them
 	$used = $taken;
-	for($i = 0; $i < intval($NumberMIDIoutputs); $i++) if(!isset($change[$i]) AND !in_array($i,$dx7,TRUE) AND dexed_through(trim($MIDIoutputname[$i] ?? ''))) $used[] = trim($MIDIoutputname[$i]);
-	$free = array();
-	foreach($available['outputs'] as $port) if(dexed_through($port['name']) AND !in_array($port['name'],$used,TRUE)) $free[] = $port;
+	for($i = 0; $i < intval($NumberMIDIoutputs); $i++) if(!isset($change[$i]) AND !in_array($i,$dx7,TRUE)) $used[] = trim($MIDIoutputname[$i] ?? '');
+	for($i = 0; $i < intval($NumberMIDIinputs); $i++) $used[] = trim($MIDIinputname[$i] ?? '');
+	$free = $others = array();
+	foreach($available['outputs'] as $port) {
+		// A virtual port is both an output and an input. So are some devices: loopMIDI comes first, and the page names the ports
+		if(dexed_input_name($port['name']) == '' OR in_array($port['name'],$used,TRUE)) continue;
+		if(PHP_OS_FAMILY == "Windows" AND stripos($port['name'],"loopMIDI") !== 0) $others[] = $port;
+		else $free[] = $port;
+		}
+	$free = array_merge($free,$others);
 	$html = "<p><span class=\"red-text\">➡</span> ";
-	if(count($free) < count($change)) return $html."Each copy of Dexed needs its own port “Midi Through” (it can’t listen to the ports “VirMIDI”). This computer doesn’t have enough of them. ".dexed_through_command(count($used) + count($change))."</p>";
-	$set = array();
-	foreach(array_keys($change) as $n => $i) $set[] = array($i,$free[$n]['number'],$free[$n]['name']);
-	return $html."Dexed can only listen to the ports “Midi Through”. <button type=\"button\" class=\"save\" onclick=\"synthThroughPorts(".htmlspecialchars(json_encode($set),ENT_QUOTES)."); return false;\">USE THE PORTS “MIDI THROUGH”</button></p>
+	if(count($missing) > 0) $html .= "<span class=\"red-text\">No MIDI output is named ".implode(" nor ",$missing)." on this computer.</span> ";
+	if(count($free) < count($change)) return $html.dexed_more_ports(count($linux ? array_filter(array_unique($used),"dexed_through") : $used) + count($change),count($change) - count($free))."</p>";
+	$set = $names = array();
+	foreach(array_keys($change) as $n => $i) {
+		$set[] = array($i,$free[$n]['number'],$free[$n]['name']);
+		$names[] = "part ".$change[$i]." ➡ <span class=\"green-text\">".htmlspecialchars($free[$n]['name'])."</span>";
+		}
+	return $html."Each copy of Dexed needs its own virtual port. Free: ".implode(", ",$names)." <button type=\"button\" class=\"save\" onclick=\"synthVirtualPorts(".htmlspecialchars(json_encode($set),ENT_QUOTES)."); return false;\">USE ".(count($set) > 1 ? "THESE PORTS" : "THIS PORT")."</button></p>
 <script>
-function synthThroughPorts(ports) {
+function synthVirtualPorts(ports) {
 	var number, name, save = document.getElementsByName('savemidiport');
 	ports.forEach(function(p) {
 		number = document.getElementsByName('MIDIoutput_' + p[0]);
@@ -527,7 +555,7 @@ function dexed_ports($synth_path,$midiport,&$problems) {
 				}
 			}
 		if($found <> '') $ports[$found][] = $part;
-		else if($other <> '') $problems[] = "Part ".$part." is sent to MIDI output ‘".$other."’, to which Dexed can’t listen: use ".(PHP_OS_FAMILY == "Linux" ? "a port “Midi Through” (see the page of the project)." : "a virtual port.");
+		else if($other <> '') $problems[] = "Part ".$part." is sent to MIDI output ‘".$other."’, to which Dexed can’t listen: use ".(PHP_OS_FAMILY == "Linux" ? "a port “Midi Through”" : "a virtual port")." (see the page of the project).";
 		else if($unnamed) $problems[] = "Part ".$part." is sent to a MIDI output whose port is not chosen: type its name on the page of the project, and save it.";
 		else $problems[] = "Part ".$part." is sent to no MIDI output: see their FILTER on the page of the project.";
 		}
@@ -811,7 +839,7 @@ function synthub_project_line($synth_file,$dir,$project,$url_this_page) {
 			if(($d['maker'] ?? '') == "43") {
 				$dx7++;
 				$dx7_outputs[$p['part']] = array_key_first($outputs) ?? -1;
-				foreach($outputs as $i => $output) if(dexed_through($output)) {
+				foreach($outputs as $i => $output) if(PHP_OS_FAMILY == "Linux" AND dexed_through($output)) {
 					$dx7_outputs[$p['part']] = $i;
 					break;
 					}
@@ -844,7 +872,7 @@ function synthPartsToOutputs(parts) {
 			}
 		echo "<p><small>Notes without _part() are played by all outputs.</small></p>";
 		}
-	if($needed < 2 OR (!$conflict AND count($shared) >= $needed)) echo dexed_through_html($dx7_outputs); // Linux
+	if($needed < 2 OR (!$conflict AND count($shared) >= $needed)) echo dexed_ports_html($dx7_outputs);
 	if(count($needs) > 0) echo "<p><small>⚠️ Each output must be connected to ".$escape(implode(", or ",array_keys($needs))).". Other instruments (Pianoteq, General MIDI…) keep their own sound.</small></p>";
 	if($dx7 > 0) echo "<p><small>".dexed_line_html($project,$dx7)."</small></p>";
 	echo "<p>".$sounds_button." <button type=\"button\" class=\"edit\" onclick=\"".$escape(str_replace("NAME","'-'",$reload)." return false;")."\">Don’t use this setup</button></p></div>";
