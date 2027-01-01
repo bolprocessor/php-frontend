@@ -13,7 +13,7 @@ function synthub_synths() {
 	// Only synthesizers whose messages are known to change the sound being played, not those in memory: see synthub_messages()
 	$dexed = "Without a DX7, use <a class=\"linkdotted\" target=\"_blank\" href=\"https://asb2m10.github.io/dexed/\">Dexed</a>, a free program imitating it.";
 	// The home page of Dexed has download buttons for Windows and MacOS only, but its releases contain a Linux version (x86-64) with a standalone program
-	if(PHP_OS_FAMILY == "Linux") $dexed = "Without a DX7, use Dexed, a free program imitating it: <a class=\"linkdotted\" target=\"_blank\" href=\"https://github.com/asb2m10/dexed/releases\">download</a> the file whose name ends with <b>lnx.zip</b>, unzip it and start the program ‘Dexed’ (PC processors only, not ARM).";
+	if(PHP_OS_FAMILY == "Linux") $dexed = "Without a DX7, use Dexed, a free program imitating it: <a class=\"linkdotted\" target=\"_blank\" href=\"https://github.com/asb2m10/dexed/releases\">download</a> the file whose name ends with <b>lnx.zip</b>, then follow <a class=\"linkdotted\" target=\"_blank\" href=\"https://bolprocessor.org/synthub/#dexed-on-linux\">these steps</a> (PC processors only, not ARM).";
 	return array(
 		'yamaha/dx7.knobkraft' => array('name' => "Yamaha DX7",'needs' => "a Yamaha DX7, or the free program Dexed",'advice' => $dexed),
 		'roland/d_50' => array('name' => "Roland D-50",'needs' => "a Roland D-50 or D-550",'advice' => "⚠️ These sounds can only be played by a real D-50 or D-550 (its reception of system exclusive messages being on). SyntHub has few or no recordings of them. Without this instrument, choose Yamaha DX7.")
@@ -226,6 +226,148 @@ function add_synth_to_content($content,$synth_file) {
 	return implode(chr(10),$out);
 	}
 
+// 2027-01-01 Dexed, which imitates the Yamaha DX7, is started by PLAY or PRODUCE (produce.php) if the project loads a sound of this synthesizer and Dexed isn't running - by Claude
+// It can't be known whether the user has a real DX7: a checkbox of synthub.php turns this off for the machine ($dexed_off in _settings.php). $dexed_path is its place if not a usual one.
+// Dexed is never stopped by the interface.
+
+function dexed_needed($synth_path) {
+	// TRUE if the "-sy" file is a sound of the DX7: its message starts with F0 43
+	return ($synth_path <> '' AND preg_match("/^\s*F0\s*43\s/mi",(string)@file_get_contents($synth_path)) === 1);
+	}
+
+function dexed_wanted() {
+	global $dexed_off;
+	return (($dexed_off ?? '') <> "1");
+	}
+
+function dexed_can_start() {
+	// On Linux with XAMPP, the web server belongs to user 'daemon': Dexed would have neither the user's settings (MIDI input, sound card) nor access to the sound
+	return (PHP_OS_FAMILY <> "Linux" OR linux_standalone());
+	}
+
+function dexed_valid($path) {
+	// On MacOS the application is a folder. An alias named "Dexed.app" is a file
+	if(!is_string($path) OR strlen($path) > 500 OR preg_match("/[\"$`<>\\x00-\\x1F]/",$path) OR (PHP_OS_FAMILY <> "Windows" AND strpos($path,"\\") !== FALSE) OR !preg_match("/^dexed[^\/]*$/i",basename(str_replace("\\","/",$path)))) return FALSE;
+	if(PHP_OS_FAMILY == "Darwin") return (str_starts_with($path,"/") AND str_ends_with($path,".app") AND @is_file($path."/Contents/MacOS/Dexed"));
+	if(PHP_OS_FAMILY == "Windows") return (preg_match("/^([A-Za-z]:|\\\\\\\\|\/\/).*\.exe$/i",$path) === 1 AND @is_file($path));
+	return (str_starts_with($path,"/") AND @is_file($path) AND @is_executable($path));
+	}
+
+function dexed_home() {
+	$info = (function_exists("posix_geteuid") AND function_exists("posix_getpwuid")) ? @posix_getpwuid(posix_geteuid()) : FALSE;
+	return (is_array($info) AND ($info['dir'] ?? '') <> '') ? $info['dir'] : (string)getenv("HOME");
+	}
+
+function dexed_program() {
+	// Path of Dexed, or '' if it was not found
+	global $dexed_path;
+	static $found = NULL;
+	if(isset($dexed_path) AND $dexed_path <> '' AND dexed_valid($dexed_path)) return $dexed_path;
+	if($found !== NULL) return $found;
+	$candidates = array();
+	if(PHP_OS_FAMILY == "Darwin") {
+		$candidates = array("/Applications/Dexed.app",dexed_home()."/Applications/Dexed.app");
+		foreach($candidates as $path) if(dexed_valid($path)) return $found = $path;
+		exec("/usr/bin/mdfind \"kMDItemCFBundleIdentifier == 'com.digitalsuburban.Dexed'c\" 2>/dev/null",$candidates);
+		$candidates = array_filter($candidates,function($path) {return strpos($path,"/.Trash") === FALSE;});
+		}
+	else if(PHP_OS_FAMILY == "Windows") {
+		// The installer of Dexed suggests "Program Files\Dexed"; there is also a zip file
+		foreach(array("ProgramW6432","ProgramFiles","ProgramFiles(x86)") as $name) if((string)getenv($name) <> '') $candidates[] = getenv($name)."\\Dexed\\Dexed.exe";
+		$candidates[] = "C:\\Program Files\\Dexed\\Dexed.exe";
+		foreach(array("Dexed*","Downloads\\Dexed*","Desktop\\Dexed*","Documents\\Dexed*") as $folder) $candidates = array_merge($candidates,@glob("C:\\Users\\*\\".$folder."\\Dexed.exe",GLOB_NOESCAPE) ?: array());
+		}
+	else $candidates = array(dexed_home()."/Dexed/Dexed",dexed_home()."/Applications/Dexed/Dexed",dexed_home()."/.local/bin/Dexed","/opt/Dexed/Dexed","/usr/local/bin/Dexed","/usr/bin/Dexed","/usr/bin/dexed");
+	foreach($candidates as $path) if(dexed_valid($path)) return $found = $path;
+	return $found = '';
+	}
+
+function dexed_running() {
+	$output = array();
+	if(PHP_OS_FAMILY == "Windows") {
+		exec("tasklist /FI \"IMAGENAME eq Dexed.exe\" /NH 2>NUL",$output);
+		return (stripos(implode(' ',$output),"dexed.exe") !== FALSE);
+		}
+	exec((PHP_OS_FAMILY == "Darwin" ? "/usr/bin/" : '')."pgrep -i -x dexed 2>/dev/null",$output);
+	return (count($output) > 0);
+	}
+
+function dexed_start(&$message) {
+	// Starts Dexed and waits until it can receive a sound. FALSE with the reason in $message if it did not start
+	global $temp_dir;
+	$program = dexed_program();
+	$message = "Dexed was not found";
+	if($program == '') return FALSE;
+	$message = "Dexed did not start. Start it yourself, then play again.";
+	$start = microtime(TRUE);
+	if(PHP_OS_FAMILY == "Darwin") {
+		// -g: its window doesn't hide that of the performance. "env -i": "open" gives its environment to the application, and the standalone application ends the programs in which
+		// it finds BOLPROCESSOR_FOLDER
+		$command = "env -i HOME=".escapeshellarg(dexed_home())." PATH=/usr/bin:/bin /usr/bin/open -g -a ".escapeshellarg($program)." 2>&1";
+		if(mamp_session_console()) mac_session_run($command,$ok);
+		else {
+			exec($command,$output,$status);
+			$ok = ($status == 0);
+			}
+		if(!$ok) return FALSE;
+		// Measured with Dexed 1.1.1: it is registered as an application ("checkin") 0.4 s after its launch and receives a sound at 0.6 s. The first launch of the day took 5 s
+		while(microtime(TRUE) - $start < 20) {
+			$output = array();
+			exec("/usr/bin/lsappinfo list 2>/dev/null | /usr/bin/grep -A 12 '^ *[0-9]*) \"Dexed\"' | /usr/bin/grep 'checkin time ='",$output);
+			if(count($output) > 0) break;
+			usleep(200000);
+			}
+		if(!dexed_running()) return FALSE;
+		usleep((int) (1000000 * max(1.5,min(5,(microtime(TRUE) - $start) / 2))));
+		}
+	else if(PHP_OS_FAMILY == "Windows") {
+		// PowerShell ends once the window of Dexed is open (20 s at most). Its output goes to a file, as in windows_start_program()
+		$program = str_replace("/","\\",$program);
+		$q = function($text) {return "'".str_replace("'","''",$text)."'";};
+		$answer = rtrim(realpath($temp_dir),"/\\")."\\dexed_start.txt";
+		@unlink($answer);
+		$script = "\$p = Start-Process -FilePath ".$q($program)." -WorkingDirectory ".$q(dirname($program))." -PassThru; for(\$i = 0; \$i -lt 100; \$i++) { Start-Sleep -Milliseconds 200; \$p.Refresh(); if(\$p.HasExited -or \$p.MainWindowHandle -ne 0) { break } }; if(-not \$p.HasExited) { 'started' }";
+		$process = @popen("powershell -NoProfile -Command \"".$script."\" > \"".$answer."\" 2>NUL","r");
+		if($process === FALSE) return FALSE;
+		pclose($process);
+		if(strpos((string)@file_get_contents($answer),"started") === FALSE AND !dexed_running()) return FALSE;
+		usleep(1500000);
+		}
+	else {
+		if(!dexed_can_start()) return FALSE;
+		$environment = "env -u LD_LIBRARY_PATH -u BOLPROCESSOR_FOLDER ".(getenv("DISPLAY") === FALSE ? "DISPLAY=".oscrt_linux_display()." " : '');
+		exec("cd ".escapeshellarg(dirname($program))."; ".$environment."nohup ".escapeshellarg($program)." > /dev/null 2>&1 < /dev/null &");
+		// ALSA lists the programs using MIDI, with their connections: Dexed is ready when its input is connected. Without any (no input ticked), no need to wait for long
+		$seen = 0;
+		while(microtime(TRUE) - $start < 15) {
+			usleep(200000);
+			$state = dexed_alsa_state((string)@file_get_contents("/proc/asound/seq/clients"));
+			if($state == "connected") break;
+			if($state == "seen" AND ++$seen > 15) break;
+			if(microtime(TRUE) - $start > 3 AND !dexed_running()) return FALSE;
+			}
+		if(!dexed_running()) return FALSE;
+		usleep(500000);
+		}
+	$message = "Dexed has been started. If you hear nothing, tick its MIDI input in <b>Options ➡ Audio/MIDI Settings</b> (only once).";
+	return TRUE;
+	}
+
+function dexed_alsa_state($clients) {
+	// Content of /proc/asound/seq/clients: "connected" if a port of Dexed receives from another one, "seen" if Dexed is only listed, or ''
+	foreach(preg_split("/^(?=Client +\d+ :)/m",$clients) as $client) if(preg_match("/^Client +\d+ : \"[^\"]*dexed/i",$client)) return (strpos($client,"Connected From:") !== FALSE) ? "connected" : "seen";
+	return '';
+	}
+
+function dexed_line_html($project) {
+	// On the page of a project loading a sound of the DX7: what PLAY and PRODUCE will do about Dexed
+	$link = function($text) use($project) {return "<a class=\"linkdotted\" href=\"#\" onclick=\"if(checksaved()) window.open('synthub.php?project=".urlencode($project)."#dexed','synthub','width=900,height=800,left=100'); return false;\">".$text."</a>";};
+	if(!dexed_can_start()) return "Start Dexed before playing.";
+	if(!dexed_wanted()) return "Dexed is not started automatically (".$link("change").").";
+	if(dexed_program() == '') return "Dexed was not found on this computer. If it is installed, ".$link("tell where it is").".";
+	return "Dexed will be started when you play, if it is not running (".$link("change").").";
+	}
+
 function synthub_project_line($synth_file,$dir,$project,$url_this_page) {
 	// Below the MIDI ports of a project in real-time MIDI: sound of the synthesizer, button opening synthub.php
 	echo "<p style=\"clear:both;\">🎹 ";
@@ -236,6 +378,7 @@ function synthub_project_line($synth_file,$dir,$project,$url_this_page) {
 			$d = synthub_describe($path);
 			echo "<b>".htmlspecialchars($d['Sound'] ?? $synth_file)."</b> (".htmlspecialchars($d['Synthesizer'] ?? '').", channel ".htmlspecialchars($d['Channel'] ?? '?').") will be sent to the MIDI output<br />";
 			foreach(synthub_synths() as $s) if($s['name'] == ($d['Synthesizer'] ?? '')) echo "<small>⚠️ It is only heard if this output is connected to ".$s['needs'].". Other instruments (Pianoteq, General MIDI…) ignore it and keep their own sound.</small><br />";
+			if(dexed_needed($path)) echo "<small>".dexed_line_html($project)."</small><br />";
 			}
 		}
 	$url = "synthub.php?project=".urlencode($project);

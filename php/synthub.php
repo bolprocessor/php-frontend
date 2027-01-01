@@ -56,6 +56,17 @@ if(isset($_POST['save_id'])) {
 		$done = "The identifier has been ".($new_id == '' ? "deleted" : "saved").".";
 		}
 	}
+if(isset($_POST['save_dexed'])) { // 2027-01-01
+	$new_path = trim((string)($_POST['dexed_path'] ?? ''),"\"' \t\r\n");
+	if($new_path <> '' AND !dexed_valid($new_path)) $message = "Dexed was not found at this place.";
+	else {
+		$dexed_path = str_replace("\\","/",$new_path);
+		$dexed_off = isset($_POST['dexed_on']) ? '' : "1";
+		save_settings("dexed_path",$dexed_path);
+		save_settings("dexed_off",$dexed_off);
+		$done = "The settings of Dexed have been saved.";
+		}
+	}
 if(isset($_POST['use'])) {
 	$sound = synthub_sound($_POST['use'],86400,$message);
 	if($sound !== FALSE) $chosen = synthub_save($sound,$channel,$message);
@@ -149,6 +160,14 @@ if(count($saved_sounds) > 0) {
 		echo "<td style=\"padding:4px;\"><button type=\"submit\" class=\"save\" name=\"use_saved\" value=\"".$saved_file."\">USE THIS SOUND</button> <button type=\"submit\" class=\"edit\" name=\"delete_saved\" value=\"".$saved_file."\" onclick=\"return confirm('Move this sound to the trash? Projects using it will no longer load it.');\">delete</button></td></tr>";
 		}
 	echo "</table></form>";
+	}
+// 2027-01-01 Dexed started by PLAY and PRODUCE
+if(dexed_can_start()) {
+	$dexed_found = dexed_program();
+	$dexed_example = (PHP_OS_FAMILY == "Darwin") ? "/Applications/Dexed.app" : ((PHP_OS_FAMILY == "Windows") ? "C:\\Program Files\\Dexed\\Dexed.exe" : "/home/me/Dexed/Dexed");
+	echo "<h3 id=\"dexed\">Dexed</h3><form method=\"post\" action=\"".$url_this_page."&synth=".urlencode($synth)."&channel=".$channel."\"><input type=\"hidden\" name=\"words\" value=\"".htmlspecialchars($words)."\"><input type=\"hidden\" name=\"offset\" value=\"".$offset."\">";
+	echo "<p><label><input type=\"checkbox\" name=\"dexed_on\"".(dexed_wanted() ? " checked" : '')."> Start Dexed when a project plays a sound of the DX7, if it is not running</label><br /><small>Uncheck it if you have a real DX7, or use Dexed as a plug-in of another program.</small></p>";
+	echo "<p><small>".($dexed_found <> '' ? "Found: <span class=\"green-text\">".htmlspecialchars($dexed_found)."</span>" : "<span class=\"red-text\">Dexed was not found.</span> If it is installed, type its place, e.g. ".htmlspecialchars($dexed_example))."<br />Place of Dexed (only if it is not found): <input type=\"text\" name=\"dexed_path\" size=\"50\" value=\"".htmlspecialchars($dexed_path ?? '')."\"> <input type=\"submit\" class=\"edit\" name=\"save_dexed\" value=\"SAVE\"></small></p></form>";
 	}
 echo "<form method=\"post\" action=\"".$url_this_page."&synth=".urlencode($synth)."&channel=".$channel."\"><input type=\"hidden\" name=\"words\" value=\"".htmlspecialchars($words)."\"><input type=\"hidden\" name=\"offset\" value=\"".$offset."\"><p><small>SyntHub identifier (optional, allows more sounds to be read; see <a class=\"linkdotted\" target=\"_blank\" href=\"https://synthub.org/account/\">your account</a>): <input type=\"text\" name=\"synthub_id\" size=\"30\" value=\"".htmlspecialchars($synthub_id ?? '')."\"> <input type=\"submit\" class=\"edit\" name=\"save_id\" value=\"SAVE\"></small></p></form>";
 ?>

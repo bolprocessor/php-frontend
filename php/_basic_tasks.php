@@ -4801,7 +4801,10 @@ function write_settings_file($settings_file,$old_content,$content) {
 	// $content: the lines of settings. Returns FALSE if the file is write-protected. Nothing is written if nothing changed.
 	$new_content = "<"."?php\n".$content."\n?".">\n";
 	if($new_content === $old_content) return TRUE;
-	return @file_put_contents($settings_file,$new_content) !== FALSE;
+	if(@file_put_contents($settings_file,$new_content) === FALSE) return FALSE;
+	// 2027-01-01 PHP keeps the compiled file in memory (OPcache, always present since PHP 8.5) and looks for changes every 2 s only: a page loaded just after SAVE got the former settings - by Claude
+	if(function_exists("opcache_invalidate")) @opcache_invalidate((string)realpath($settings_file),TRUE);
+	return TRUE;
 	}
 
 function save_settings($variable,$value) {
