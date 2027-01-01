@@ -162,7 +162,11 @@ A key (note and channel) can be given to one task only. Details: https://bolproc
 
 ## Synthesizer sound (-sy): text
 
-A line `-sy.NAME` on top of a grammar or data names a sound loaded in the user's synthesizer before a performance in real-time MIDI (system exclusive messages). The button "Sounds from SyntHub" of the project page writes this file in `../synthub_resources_private/`: never write or change its messages yourself, and keep the line when you change a project. Program changes on its channel are not sent.
+A line `-sy.NAME` on top of a grammar or data names a setup of synthesizers, used in real-time MIDI only. It is a text file of `../synthub_resources_private/` giving an instrument to each part: lines `Part N = INSTRUMENT [channel C]` (N 1 to 30, channel 1 by default), e.g. `Part 2 = Flute_DX7`, played by the notes after `_part(2)`. INSTRUMENT is a file `INSTRUMENT.txt` of the same folder, downloaded by the user with the button "Sounds from SyntHub" of the project page.
+
+- You may write or change a setup with the instruments found in this folder. Never write or change an instrument (system exclusive messages).
+- Each part needs its own MIDI output, set by the user on the project page (GIVE EACH PART ITS OWN OUTPUT).
+- Keep the `-sy` line when you change a project. Program changes are not sent to the output and channel of an instrument.
 
 ## Lights (-li): text
 

@@ -14,26 +14,5 @@ if(!file_exists($bp_application_path.$console)) {
 	echo json_encode($answer);
 	exit;
 	}
-$command = $bp_application_path.$console." --list-midi";
-$lines = NULL;
-if(mamp_session_console()) {
-	// MacOS: Apache outside the user's session can't reach the MIDI server, see mac_session_run()
-	$lines = mac_session_run($command,$session_ok);
-	if(!$session_ok) $lines = NULL;
-	}
-if($lines === NULL) $lines = send_to_console($command);
-$understood = FALSE;
-$errors = [];
-foreach($lines as $line) {
-	$line = trim($line);
-	if(preg_match('/^MIDI (output|input) = ([0-9]+(?::[0-9]+)?):? « (.*) »$/u',$line,$m)) {
-		$answer[$m[1]."s"][] = ["number" => $m[2],"name" => $m[3]];
-		$understood = TRUE;
-		}
-	else if(preg_match('/^No MIDI (output|input) available$/',$line)) $understood = TRUE;
-	else if(str_starts_with($line,"=>")) $errors[] = htmlspecialchars($line);
-	}
-if($understood) $answer['ok'] = TRUE;
-else if(count($errors) > 0) $answer['message'] = implode("<br />",$errors);
-else $answer['message'] = "This console doesn’t list MIDI ports: it may be older than this interface. Update it or compile it again.";
+$answer = midi_ports_available() + $answer;
 echo json_encode($answer);

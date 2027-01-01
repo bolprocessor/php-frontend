@@ -866,9 +866,9 @@ if($path <> '') {
 			echo "<h4 style=\"text-align:center;\">Lights</h4>";
 			display_directory(FALSE,$dir,"lights");
 			}
-		if(display_directory(TRUE,$dir,"synthub") > 0) { // 2026-12-31 Sounds of synthesizers (-sy), only if there are any - by Claude
-			echo "<h4 style=\"text-align:center;\">Synthesizer sounds</h4>";
-			display_directory(FALSE,$dir,"synthub");
+		if(display_directory(TRUE,$dir,"synth") > 0) { // 2026-12-31 Sounds of synthesizers (-sy), only if there are any - by Claude
+			echo "<h4 style=\"text-align:center;\">Synthesizers</h4>";
+			display_directory(FALSE,$dir,"synth");
 			}
 		echo "</td>";
 		}

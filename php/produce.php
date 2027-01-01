@@ -679,18 +679,15 @@ if($instruction <> "help" AND isset($lights_path) AND strpos($command," --dmx ")
 	if(ob_get_level() > 0) ob_flush();
 	flush();
 	}
-// 2027-01-01 Sound of a Yamaha DX7 ("-sy") in real-time MIDI: Dexed is started if it isn't running (_synthub.php). If it can't be, the performance goes on, since a real DX7 may be used
-if($instruction <> "help" AND strpos($command," -sy ") !== FALSE AND dexed_needed($synth_path) AND dexed_wanted() AND !dexed_running()) {
-	if(!dexed_can_start()) echo "<p><span class=\"red-text\">➡ Dexed is not running.</span> Start it, then play again (unless you use a real DX7).</p>\n";
-	else if(dexed_program() <> '') {
-		$dexed_message = '';
-		echo "<p id=\"dexed_starting\"><small><b><span class=\"red-text\">Dexed ➡</span></b> Starting Dexed…</small></p>\n";
-		if(ob_get_level() > 0) ob_flush();
-		flush();
-		$dexed_ok = dexed_start($dexed_message);
-		echo "<script>var ds = document.getElementById('dexed_starting'); if(ds) ds.style.display = 'none';</script>";
-		echo $dexed_ok ? "<p><small><b><span class=\"red-text\">Dexed ➡</span></b> ".$dexed_message."</small></p>\n" : "<p><span class=\"red-text\">➡ ".$dexed_message."</span></p>\n";
-		}
+// 2027-01-01 Sounds of a Yamaha DX7 ("-sy") in real-time MIDI: Dexed is started if it isn't running, one copy per instrument (_synthub.php). If it can't be, the performance goes on, since a real DX7 may be used
+if($instruction <> "help" AND strpos($command," -sy ") !== FALSE AND count(dexed_parts($synth_path)) > 0 AND dexed_wanted()) {
+	$dexed_message = '';
+	echo "<p id=\"dexed_starting\"><small><b><span class=\"red-text\">Dexed ➡</span></b> Checking Dexed…</small></p>\n";
+	if(ob_get_level() > 0) ob_flush();
+	flush();
+	$dexed_result = dexed_prepare($synth_path,$midiport,$dexed_message);
+	echo "<script>var ds = document.getElementById('dexed_starting'); if(ds) ds.style.display = 'none';</script>";
+	if($dexed_message <> '') echo ($dexed_result === FALSE) ? "<p><span class=\"red-text\">➡ ".$dexed_message."</span></p>\n" : "<p><small><b><span class=\"red-text\">Dexed ➡</span></b> ".$dexed_message."</small></p>\n";
 	if(ob_get_level() > 0) ob_flush();
 	flush();
 	}

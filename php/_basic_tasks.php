@@ -228,7 +228,7 @@ foreach(array($osc_resources,$osc_resources_private) as $osc_folder) {
 	}
 $dir_osc_resources = $bp_application_path.$osc_resources.SLASH;
 $dir_osc_resources_private = $bp_application_path.$osc_resources_private.SLASH;
-// 2026-12-31 Sounds of synthesizers chosen on SyntHub ('-sy' files, see _synthub.php): only a private folder, since they are neither distributed nor changed by updates - by Claude
+// 2026-12-31 Sounds of synthesizers chosen on SyntHub ('-sy' files and their instruments, see _synthub.php): only a private folder, since they are neither distributed nor changed by updates - by Claude
 $synthub_resources_private = "synthub_resources_private";
 if(!file_exists($bp_application_path.$synthub_resources_private)) {
 	mkdir($bp_application_path.$synthub_resources_private);
@@ -649,7 +649,7 @@ function extract_data($is_grammar,$compact,$content) {
 	if($is_grammar) $is_true_bp = TRUE;
 	$extract_data['grammar'] = $extract_data['metronome'] = $extract_data['time_structure'] = $extract_data['headers'] = $extract_data['alphabet'] = $extract_data['grammar'] = $extract_data['objects'] = $extract_data['csound'] = $extract_data['tonality'] = $extract_data['settings'] = $extract_data['data'] = $extract_data['orchestra'] = $extract_data['timebase'] = $extract_data['interaction'] = $extract_data['midisetup'] = $extract_data['timebase'] = $extract_data['keyboard'] = $extract_data['glossary'] = $extract_data['cstables'] = $extract_data['weights'] = $extract_data['data'] = '';
 	$extract_data['supercollider'] = ''; // 2026-11-20 '-sc' file
-	$extract_data['synth'] = ''; // 2026-12-31 '-sy' file: sound loaded in the synthesizer
+	$extract_data['synth'] = ''; // 2026-12-31 '-sy' file: instruments loaded in synthesizers
 	$extract_data['lights'] = ''; // 2026-12-29 '-li' file: lights (DMX512)
 	$extract_data['python'] = ''; // 2026-11-24 '-py.NAME' line: Python program NAME.py receiving real-time OSC
 	$extract_data['templates'] = $found_templates = $need_end_line = FALSE;
@@ -3756,7 +3756,7 @@ function type_of_file($thisfile) {
 		case '-in':
 			$type = "interaction"; break;
 		case '-sy': // 2026-12-31
-			$type = "synthub"; break;
+			$type = "synth"; break;
 		case '-li': // 2026-12-29
 			$type = "lights"; break;
 		case '-md':
@@ -7168,6 +7168,41 @@ function display_midi_ports($filename,$interaction_file = '') {
 	global $lights_file; // 2026-12-29 Lights of the project (_dmx.php)
 	if(isset($lights_file) AND $lights_file <> '' AND isset($dir)) dmx_line($lights_file,$dir.$lights_file);
 	return;
+	}
+
+function midi_ports_available() {
+	// 2027-01-01 (formerly in midi_ports.php) MIDI ports of this computer, listed by the console (--list-midi): 'ok', 'outputs' and 'inputs' (lists of 'number' and 'name'), 'message' (HTML)
+	// 'full' is the name of an input in other programs such as Dexed, which begins with that of its device on MacOS
+	global $bp_application_path,$console;
+	static $answer = NULL;
+	if($answer !== NULL) return $answer;
+	$answer = ["ok" => FALSE, "outputs" => [], "inputs" => [], "message" => ''];
+	$command = $bp_application_path.$console." --list-midi";
+	$lines = NULL;
+	if(mamp_session_console()) {
+		// MacOS: Apache outside the user's session can't reach the MIDI server, see mac_session_run()
+		$lines = mac_session_run($command,$session_ok);
+		if(!$session_ok) $lines = NULL;
+		}
+	if($lines === NULL) $lines = send_to_console($command);
+	$understood = FALSE;
+	$errors = [];
+	foreach($lines as $line) {
+		$line = trim($line);
+		if(preg_match('/^MIDI (output|input) = ([0-9]+(?::[0-9]+)?):? « (.*) »$/u',$line,$m)) {
+			$answer[$m[1]."s"][] = ["number" => $m[2],"name" => $m[3],"full" => $m[3]];
+			$understood = TRUE;
+			}
+		else if(preg_match('/^Full name of MIDI input ([0-9]+): « (.*) »$/u',$line,$m)) {
+			foreach($answer['inputs'] as $i => $input) if($input['number'] === $m[1]) $answer['inputs'][$i]['full'] = $m[2];
+			}
+		else if(preg_match('/^No MIDI (output|input) available$/',$line)) $understood = TRUE;
+		else if(str_starts_with($line,"=>")) $errors[] = htmlspecialchars($line);
+		}
+	if($understood) $answer['ok'] = TRUE;
+	else if(count($errors) > 0) $answer['message'] = implode("<br />",$errors);
+	else $answer['message'] = "This console doesn’t list MIDI ports: it may be older than this interface. Update it or compile it again.";
+	return $answer;
 	}
 
 function midi_ports_list_button() {
