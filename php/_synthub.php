@@ -292,6 +292,24 @@ function dexed_running() {
 	return (count($output) > 0);
 	}
 
+function dexed_has_input() {
+	// Settings that Dexed saves when it quits: FALSE if no MIDI input is ticked (or Dexed was never used), TRUE if one is, NULL if it can't be known
+	if(PHP_OS_FAMILY == "Windows") {
+		$folder = (string)getenv("APPDATA");
+		if($folder == '' AND (string)getenv("USERPROFILE") <> '') $folder = getenv("USERPROFILE")."\\AppData\\Roaming";
+		$file = $folder."\\Dexed\\Dexed.settings";
+		}
+	else {
+		$folder = dexed_home().(PHP_OS_FAMILY == "Darwin" ? "/Library/Application Support" : "/.config");
+		$file = $folder."/Dexed.settings";
+		}
+	if($folder == '' OR !@is_dir($folder)) return NULL;
+	if(!@file_exists($file)) return FALSE;
+	$content = @file_get_contents($file);
+	if($content === FALSE OR strpos($content,"<PROPERTIES") === FALSE) return NULL;
+	return (strpos($content,"<MIDIINPUT ") !== FALSE);
+	}
+
 function dexed_start(&$message) {
 	// Starts Dexed and waits until it can receive a sound. FALSE with the reason in $message if it did not start
 	global $temp_dir;
@@ -299,6 +317,7 @@ function dexed_start(&$message) {
 	$message = "Dexed was not found";
 	if($program == '') return FALSE;
 	$message = "Dexed did not start. Start it yourself, then play again.";
+	$has_input = dexed_has_input(); // Before it starts
 	$start = microtime(TRUE);
 	if(PHP_OS_FAMILY == "Darwin") {
 		// -g: its window doesn't hide that of the performance. "env -i": "open" gives its environment to the application, and the standalone application ends the programs in which
@@ -321,17 +340,39 @@ function dexed_start(&$message) {
 		usleep((int) (1000000 * max(1.5,min(5,(microtime(TRUE) - $start) / 2))));
 		}
 	else if(PHP_OS_FAMILY == "Windows") {
-		// PowerShell ends once the window of Dexed is open (20 s at most). Its output goes to a file, as in windows_start_program()
+		// PowerShell ends 2 s after the window of Dexed is open (waiting 20 s at most). Its output goes to a file, as in windows_start_program()
 		$program = str_replace("/","\\",$program);
 		$q = function($text) {return "'".str_replace("'","''",$text)."'";};
 		$answer = rtrim(realpath($temp_dir),"/\\")."\\dexed_start.txt";
 		@unlink($answer);
-		$script = "\$p = Start-Process -FilePath ".$q($program)." -WorkingDirectory ".$q(dirname($program))." -PassThru; for(\$i = 0; \$i -lt 100; \$i++) { Start-Sleep -Milliseconds 200; \$p.Refresh(); if(\$p.HasExited -or \$p.MainWindowHandle -ne 0) { break } }; if(-not \$p.HasExited) { 'started' }";
-		$process = @popen("powershell -NoProfile -Command \"".$script."\" > \"".$answer."\" 2>NUL","r");
+		// Windows gives the front to the window of Dexed, which hid that of the performance: for 2 s after its opening it is put behind the others, and the window that was in front gets back the keyboard.
+		// Moving it must not prevent Dexed from starting, hence "try"
+		$script = <<<'PS'
+$ProgressPreference = 'SilentlyContinue'
+$w = $null
+try { $w = Add-Type -PassThru -Name Win -Namespace BP -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);' } catch {}
+$front = [IntPtr]::Zero
+try { $front = $w::GetForegroundWindow() } catch {}
+$p = Start-Process -FilePath PROGRAM -WorkingDirectory FOLDER -PassThru
+for($i = 0; $i -lt 400; $i++) { Start-Sleep -Milliseconds 50; $p.Refresh(); if($p.HasExited -or $p.MainWindowHandle -ne 0) { break } }
+for($i = 0; $i -lt 20; $i++) {
+	try {
+		$p.Refresh()
+		$h = $p.MainWindowHandle
+		if($i -lt 3 -or $w::GetForegroundWindow() -eq $h) {
+			[void]$w::SetWindowPos($h, [IntPtr]1, 0, 0, 0, 0, 0x13)
+			if($front -ne [IntPtr]::Zero) { [void]$w::SetForegroundWindow($front) }
+			}
+		} catch {}
+	Start-Sleep -Milliseconds 100
+	}
+if(-not $p.HasExited) { 'started' }
+PS;
+		$script = strtr($script,array("PROGRAM" => $q($program),"FOLDER" => $q(dirname($program))));
+		$process = @popen("powershell -NoProfile -EncodedCommand ".base64_encode(mb_convert_encoding($script,"UTF-16LE","UTF-8"))." > \"".$answer."\" 2>NUL","r");
 		if($process === FALSE) return FALSE;
 		pclose($process);
 		if(strpos((string)@file_get_contents($answer),"started") === FALSE AND !dexed_running()) return FALSE;
-		usleep(1500000);
 		}
 	else {
 		if(!dexed_can_start()) return FALSE;
@@ -349,7 +390,9 @@ function dexed_start(&$message) {
 		if(!dexed_running()) return FALSE;
 		usleep(500000);
 		}
-	$message = "Dexed has been started. If you hear nothing, tick its MIDI input in <b>Options ➡ Audio/MIDI Settings</b> (only once).";
+	$message = "Dexed has been started.";
+	if($has_input === FALSE) $message .= "</small><br /><big><span class=\"red-text\">➡ You will hear nothing: Dexed has no MIDI input yet.</span></big><br />In the window of Dexed, click <b>Options ➡ Audio/MIDI Settings</b> and tick the port used as MIDI output by this project. Then STOP and play again. Dexed will remember it.<small>";
+	else if($has_input === NULL) $message .= " If you hear nothing, tick its MIDI input in <b>Options ➡ Audio/MIDI Settings</b> (only once).";
 	return TRUE;
 	}
 
