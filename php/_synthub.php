@@ -457,12 +457,33 @@ function dexed_through_command($needed) {
 	return "To get ".$ports." of them, type this line in a terminal, then restart this computer:<br /><code>".htmlspecialchars($command)."</code> <button type=\"button\" class=\"edit\" data-name=\"".htmlspecialchars($command)."\" onclick=\"copyMidiPortName(this); return false;\">copy</button>";
 	}
 
+function loopmidi_steps_html($names) {
+	// Windows: how to create virtual ports. $names: those to create, between quotes
+	return "<ol><li>Click the <b>Start</b> button of Windows, type <b>loopMIDI</b> and press <b>Enter</b>. Its window opens, with the list of your virtual ports.<br /><small>Not found? <a class=\"linkdotted\" target=\"_blank\" href=\"https://www.tobias-erichsen.de/software/loopmidi.html\">Download loopMIDI</a> and install it.</small></li>"
+		."<li>At the bottom of this window, in <b>New port-name</b>, type ".implode(", click <b>+</b>, then type ",$names)." and click <b>+</b>.</li>"
+		."<li>Come back to this page and reload it.</li></ol>"
+		."<p><small>👉 Create several ports at once, for example up to “loopMIDI Port 8”: you will not need to do it again when you add instruments.<br />👉 You can close the window of loopMIDI, but don’t quit the program: its ports exist only while it is running. Right-click its icon near the clock to start it automatically with Windows.</small></p>";
+	}
+
+function virtual_ports_help_html() {
+	// Below the list of MIDI ports (midi_ports_list_button()): what virtual ports are and how to create them, closed until it is clicked
+	if(PHP_OS_FAMILY <> "Windows") return '';
+	return "<details style=\"margin-bottom:6px;\"><summary style=\"cursor:pointer;\">How to create virtual ports with loopMIDI</summary><p>A virtual port connects the Bol Processor to another program of this computer, for example Dexed. Typing its name on this page doesn’t create it. On Windows, virtual ports are created by <b>loopMIDI</b>, a separate program:</p>".loopmidi_steps_html(array("a name such as “loopMIDI Port 2”"))."</details>";
+	}
+
 function dexed_more_ports($needed,$missing) {
 	// HTML telling how to get enough virtual ports
 	if(PHP_OS_FAMILY == "Linux") return "Each copy of Dexed needs its own port “Midi Through” (it can’t listen to the ports “VirMIDI”). This computer doesn’t have enough of them. ".dexed_through_command($needed);
 	$html = "Each copy of Dexed needs its own virtual port: ".($missing > 1 ? $missing." more ports are needed" : "one more port is needed").". ";
-	if(PHP_OS_FAMILY == "Windows") return $html."Open the window of <b>loopMIDI</b>, the program that creates virtual ports on Windows: click the Start button, type “loopMIDI” and press Enter. Type a new name such as “loopMIDI Port 2” in the field <b>New port-name</b>, and click <b>+</b>. Then reload this page.";
-	return $html."Open <b>Audio MIDI Setup</b>, show the MIDI Studio, double-click <b>IAC Driver</b> and add a bus. Then reload this page.";
+	$paste = " If you already have a free virtual port with another name, paste its name in the output instead.";
+	if(PHP_OS_FAMILY == "Windows") {
+		// Names not yet used
+		$existing = array_column(midi_ports_available()['outputs'],'name');
+		$names = array();
+		for($n = 2; count($names) < $missing; $n++) if(!in_array("loopMIDI Port ".$n,$existing,TRUE)) $names[] = "“loopMIDI Port ".$n."”";
+		return $html."Virtual ports are created in <b>loopMIDI</b>, a separate program of this computer:</p>".loopmidi_steps_html($names)."<p>".ltrim($paste);
+		}
+	return $html."Open <b>Audio MIDI Setup</b>, show the MIDI Studio, double-click <b>IAC Driver</b> and add ".($missing > 1 ? $missing." buses" : "a bus").". Then reload this page.".$paste;
 	}
 
 function dexed_ports_html($dx7) {
@@ -493,14 +514,15 @@ function dexed_ports_html($dx7) {
 	$used = $taken;
 	for($i = 0; $i < intval($NumberMIDIoutputs); $i++) if(!isset($change[$i]) AND !in_array($i,$dx7,TRUE)) $used[] = trim($MIDIoutputname[$i] ?? '');
 	for($i = 0; $i < intval($NumberMIDIinputs); $i++) $used[] = trim($MIDIinputname[$i] ?? '');
-	$free = $others = array();
+	$free = array();
 	foreach($available['outputs'] as $port) {
-		// A virtual port is both an output and an input. So are some devices: loopMIDI comes first, and the page names the ports
-		if(dexed_input_name($port['name']) == '' OR in_array($port['name'],$used,TRUE)) continue;
-		if(PHP_OS_FAMILY == "Windows" AND stripos($port['name'],"loopMIDI") !== 0) $others[] = $port;
-		else $free[] = $port;
+		// Devices such as an APC mini are also both an output and an input: only ports known as virtual are suggested
+		$input = dexed_input_name($port['name']);
+		if($input == '' OR in_array($port['name'],$used,TRUE)) continue;
+		if(PHP_OS_FAMILY == "Windows" AND stripos($port['name'],"loopMIDI") !== 0) continue;
+		if(PHP_OS_FAMILY == "Darwin" AND !preg_match("/\bIAC\b/i",$input)) continue;
+		$free[] = $port;
 		}
-	$free = array_merge($free,$others);
 	$html = "<p><span class=\"red-text\">➡</span> ";
 	if(count($missing) > 0) $html .= "<span class=\"red-text\">No MIDI output is named ".implode(" nor ",$missing)." on this computer.</span> ";
 	if(count($free) < count($change)) return $html.dexed_more_ports(count($linux ? array_filter(array_unique($used),"dexed_through") : $used) + count($change),count($change) - count($free))."</p>";

@@ -7313,7 +7313,7 @@ function toggleMidiPortsList() {
 			return;
 			}
 		box.innerHTML = midiPortsTable('MIDI outputs available',answer.outputs) + midiPortsTable('MIDI inputs available',answer.inputs)
-			+ '<p style=\"margin-top:0;\"><small>👉 Type a number or name in a ‘MIDI output’ or ‘MIDI input’ line, then click SAVE MIDI ports</small></p>';
+			+ '<p style=\"margin-top:0;\"><small>👉 Type a number or name in a ‘MIDI output’ or ‘MIDI input’ line, then click SAVE MIDI ports</small></p>' + ".json_encode(virtual_ports_help_html(),JSON_HEX_TAG | JSON_UNESCAPED_UNICODE).";
 		}).catch(function() {
 		box.innerHTML = '<p>⚠️ The list of MIDI ports could not be obtained</p>';
 		});
