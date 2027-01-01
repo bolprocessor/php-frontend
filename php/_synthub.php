@@ -450,9 +450,11 @@ function dexed_through($port) {
 function dexed_through_command($needed) {
 	// Linux: HTML telling how to get several ports "Midi Through", since there is only one by default
 	$file = "/etc/modprobe.d/midi-through.conf";
-	$ports = max(4,$needed);
+	$ports = max(8,$needed);
 	if(preg_match("/^\s*options\s+snd[-_]seq[-_]dummy\s+.*ports=(\d+)/m",(string)@file_get_contents($file),$match) AND intval($match[1]) >= $needed) return "Restart this computer to get the new ports “Midi Through”.";
-	return "To get ".$ports." of them, type this line in a terminal, then restart this computer:<br /><code>echo \"options snd-seq-dummy ports=".$ports."\" | sudo tee ".$file."</code>";
+	$command = "echo \"options snd-seq-dummy ports=".$ports."\" | sudo tee ".$file;
+	// copyMidiPortName() is on the page, written by midi_ports_list_button()
+	return "To get ".$ports." of them, type this line in a terminal, then restart this computer:<br /><code>".htmlspecialchars($command)."</code> <button type=\"button\" class=\"edit\" data-name=\"".htmlspecialchars($command)."\" onclick=\"copyMidiPortName(this); return false;\">copy</button>";
 	}
 
 function dexed_through_html($dx7) {
