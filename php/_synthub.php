@@ -38,24 +38,30 @@ function synthub_get($path,&$error,$raw = FALSE) {
 	$headers = array("Accept: application/json");
 	$path = "/u/".$synthub_id.$path;
 	$status = 0;
+	$reason = '';
 	if(function_exists('curl_init')) {
 		$ch = curl_init(synthub_api().$path);
 		curl_setopt_array($ch,array(CURLOPT_RETURNTRANSFER => TRUE,CURLOPT_USERAGENT => "PHP",CURLOPT_CONNECTTIMEOUT => 10,CURLOPT_TIMEOUT => 20,CURLOPT_HTTPHEADER => $headers));
+		curl_certificates($ch); // 2027-01-02
 		$response = curl_exec($ch);
+		if($response === FALSE) $reason = curl_error($ch);
 		$status = (int) curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
 		unset($ch);
 		}
 	else {
-		$context = stream_context_create(array('http' => array('timeout' => 20,'ignore_errors' => TRUE,'header' => "User-Agent: PHP\r\n".implode("\r\n",$headers)."\r\n")));
+		$context = stream_certificates(array('http' => array('timeout' => 20,'ignore_errors' => TRUE,'header' => "User-Agent: PHP\r\n".implode("\r\n",$headers)."\r\n")));
 		$response = FALSE;
+		error_clear_last();
 		if(($stream = @fopen(synthub_api().$path,"r",FALSE,$context)) !== FALSE) {
 			$answer = stream_get_meta_data($stream)['wrapper_data'] ?? array();
 			if(is_array($answer) AND isset($answer[0]) AND preg_match("/ (\d{3})/",$answer[0],$match)) $status = (int) $match[1];
 			$response = stream_get_contents($stream);
 			fclose($stream);
 			}
+		else $reason = preg_replace("/^fopen\([^)]*\): /",'',error_get_last()['message'] ?? '');
 		}
-	if($response === FALSE OR $status == 0) $error = "SyntHub can't be reached. Check the Internet connection.";
+	$reason = str_replace($synthub_id,"…",$reason); // It may be copied in a request for help
+	if($response === FALSE OR $status == 0) $error = "SyntHub can't be reached.".($reason <> '' ? " The reason given by PHP is: “".mb_substr(synthub_line_of_text($reason),0,300)."”" : " Check the Internet connection.");
 	else if($status == 401 OR $status == 403) $error = "SyntHub does not accept your identifier. ".(preg_match("/^u[0-9a-f]{8}$/",$synthub_id) ? "It looks like the public one, which names the author of a sound. Copy your personal address as explained at the bottom of this page, paste it there and click SAVE." : "If it is that of your personal address (see the bottom of this page), the problem is at SyntHub: try again later. Its answer: “".mb_substr(synthub_line_of_text(json_decode((string)$response,TRUE)['error'] ?? ''),0,200)."”");
 	else if($status == 429) $error = "SyntHub refuses to give more sounds for now, although your identifier was sent. Try again later. Its answer: “".mb_substr(synthub_line_of_text($response),0,300)."”";
 	else if($status == 404) $error = "SyntHub no longer has this sound.";

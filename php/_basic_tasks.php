@@ -5347,7 +5347,7 @@ function csound_latest_release() {
 	if(!is_array($data)) $data = array();
 	if(isset($data['checked']) AND (time() - $data['checked']) < 86400)
 		return isset($data['tag']) ? $data : FALSE;
-	$context = stream_context_create(array('http' => array('timeout' => 3,'header' => "User-Agent: BolProcessor\r\nAccept: application/vnd.github+json\r\n")));
+	$context = stream_certificates(array('http' => array('timeout' => 3,'header' => "User-Agent: BolProcessor\r\nAccept: application/vnd.github+json\r\n")));
 	$json = @file_get_contents("https://api.github.com/repos/csound/csound/releases/latest",FALSE,$context);
 	$release = ($json !== FALSE) ? json_decode($json,TRUE) : NULL;
 	if(is_array($release) AND isset($release['tag_name']) AND preg_match('/^v?([0-9]+(?:\.[0-9]+)*)$/',$release['tag_name'],$match)) {
@@ -9786,6 +9786,25 @@ function adjust_spaces_in_score($line,$delete_comments) {
 	return $line;
 	}
 
+function web_certificates() {
+	// 2027-01-02 List of certificates ("cacert.pem" of curl.se) for requests to secure sites on Windows, where the PHP of MAMP may have none: every request then failed - by Claude
+	return (PHP_OS_FAMILY == "Windows" AND is_file(__DIR__."/cacert.pem")) ? str_replace("\\","/",__DIR__)."/cacert.pem" : '';
+	}
+
+function curl_certificates($ch) {
+	$list = web_certificates();
+	if($list == '') return;
+	curl_setopt($ch,CURLOPT_CAINFO,$list);
+	// Those of Windows are also accepted, since an antivirus or a company may have added its own
+	if(defined("CURLSSLOPT_NATIVE_CA")) @curl_setopt($ch,CURLOPT_SSL_OPTIONS,CURLSSLOPT_NATIVE_CA);
+	}
+
+function stream_certificates($options) {
+	$list = web_certificates();
+	if($list <> '' AND !is_file((string)ini_get("openssl.cafile"))) $options['ssl'] = array('cafile' => $list);
+	return stream_context_create($options);
+	}
+
 function getLatestTaggedVersion() {
     $url = 'https://api.github.com/repos/bolprocessor/bolprocessor/releases/latest';
     if(function_exists('curl_init')) {
@@ -9796,11 +9815,12 @@ function getLatestTaggedVersion() {
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => 20
         ]);
+        curl_certificates($ch);
         $response = curl_exec($ch);
         unset($ch); // 2026-12-14 curl_close() has no effect since PHP 8.0 and is deprecated in PHP 8.5
         }
     else { // 2026-11-22 The PHP of the standalone application (PHP Desktop) has no curl extension - by Claude
-        $context = stream_context_create(array('http' => array('timeout' => 10,'header' => "User-Agent: PHP\r\n")));
+        $context = stream_certificates(array('http' => array('timeout' => 10,'header' => "User-Agent: PHP\r\n")));
         $response = @file_get_contents($url,FALSE,$context);
         }
     if ($response === false) return false;
