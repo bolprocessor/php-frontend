@@ -142,12 +142,23 @@ $no_save_midiresources = FALSE;
 $error_mssg = '';
 
 echo "<form method=\"post\" action=\"".$url_this_page."\" enctype=\"multipart/form-data\">";
+$mxl_score = ''; // Score of a compressed MusicXML file (.mxl)
 if(isset($_FILES['import_file']) AND $_FILES['import_file']['tmp_name'] <> '') {
 	// 2026-12-01 A single file input for MIDI and MusicXML: the type is given by the extension
 	$import_extension = strtolower(pathinfo($_FILES['import_file']['name'],PATHINFO_EXTENSION));
 	if($import_extension == "mid" OR $import_extension == "midi") $_FILES['midi_import'] = $_FILES['import_file'];
 	else if($import_extension == "musicxml" OR $import_extension == "xml") $_FILES['music_xml_import'] = $_FILES['import_file'];
-	else echo "<h4><span class=\"red-text\">Import failed:</span> <span class=\"green-text\">".htmlspecialchars($_FILES['import_file']['name'])."</span> <span class=\"red-text\">is neither a MIDI file (.mid, .midi) nor a MusicXML file (.musicxml, .xml)!</span></h4>";
+	else if($import_extension == "mxl") {
+		// 2027-01-02 Compressed MusicXML: the score is taken out of the zip file, then imported as a MusicXML file
+		$mxl = mxl_score($_FILES['import_file']['tmp_name']);
+		if($mxl['error'] == '') {
+			$mxl_score = $mxl['score'];
+			$_FILES['music_xml_import'] = $_FILES['import_file'];
+			}
+		else echo "<h4><span class=\"red-text\">Import failed:</span> <span class=\"green-text\">".htmlspecialchars($_FILES['import_file']['name'])."</span> <span class=\"red-text\">".$mxl['error']."</span></h4>";
+		unset($mxl);
+		}
+	else echo "<h4><span class=\"red-text\">Import failed:</span> <span class=\"green-text\">".htmlspecialchars($_FILES['import_file']['name'])."</span> <span class=\"red-text\">is neither a MIDI file (.mid, .midi) nor a MusicXML file (.musicxml, .xml, .mxl)!</span></h4>";
 	}
 unset($_FILES['import_file']);
 $midi_import_file = $midi_source = $midi_import_label = '';
@@ -278,12 +289,13 @@ if($reload_musicxml OR (isset($_FILES['music_xml_import']) AND $_FILES['music_xm
 		$_POST['thistext'] = $content;
 		if(!$reload_musicxml) {
 			$tmpFile = $_FILES['music_xml_import']['tmp_name'];
-			move_uploaded_file($tmpFile,$music_xml_file) or die('Problem uploading this MusicXML file');
+			if($mxl_score <> '') file_put_contents($music_xml_file,$mxl_score) or die('Problem uploading this MusicXML file');
+			else move_uploaded_file($tmpFile,$music_xml_file) or die('Problem uploading this MusicXML file');
 			chmod($music_xml_file,0666);
 			$table = explode('.',$upload_filename);
-			$extension = end($table);
+			$extension = strtolower(end($table));
 			}
-		if(!$reload_musicxml AND $extension <> "musicxml" AND $extension <> "xml") {
+		if(!$reload_musicxml AND $extension <> "musicxml" AND $extension <> "xml" AND $extension <> "mxl") {
 			echo "<h4><span class=\"red-text\">Uploading failed:</span> <span class=\"green-text\">".$upload_filename."</span> <span class=\"red-text\">does not have the extension of a MusicXML file!</span></h4>";
 			}
 		else {
@@ -336,6 +348,7 @@ if($reload_musicxml OR (isset($_FILES['music_xml_import']) AND $_FILES['music_xm
 			$found_hidden_notes = $found_playback_notes = FALSE;
 			// 2026-11-13: keep the length of overfull measures (notes that exceed the time signature are played faster) - added by Claude
 			$compress_overfull = isset($_POST['compress_overfull']);
+			$factor_controls = (!$reload_musicxml OR isset($_POST['factor_controls'])); // 2027-01-02 Main tempo and velocity written once, on top of the score
 			$ignore_fermata = isset($_POST['ignore_fermata']);
 			$ignore_mordents = isset($_POST['ignore_mordents']);
 			$chromatic_trills = isset($_POST['chromatic_trills']);
@@ -655,6 +668,7 @@ if($reload_musicxml OR (isset($_FILES['music_xml_import']) AND $_FILES['music_xm
 				if($accept_signs) $list_settings .= "// Reading tempo signs: “allegro” etc.\n";
 				if($extend_last_measure > 0) $list_settings .= "// Extended duration of last measure by ".$extend_last_measure." %\n";
 				if($compress_overfull) $list_settings .= "// Keeping the length of overfull measures\n";
+				if($factor_controls) $list_settings .= "// Main tempo and velocity (or volume) written once on top of the score\n";
 				for($i = 0; $i < $number_parts; $i++) {
 					if($apply_rndtime[$i])
 						$list_settings .= "// Time randomisation = ".$rndtime[$i]." ms in part ‘".$part_label[$i]."’\n";
@@ -713,7 +727,7 @@ if($reload_musicxml OR (isset($_FILES['music_xml_import']) AND $_FILES['music_xm
 				if(isset($_POST[$index])) $accept_pedal[$i] = $_POST[$index];
 				else $accept_pedal[$i] = FALSE;
 				}
-			$convert_score = convert_musicxml($this_score,$repeat_section,$divisions,$fifths,$mode,$midi_channel,$dynamic_control,$select_part,$ignore_dynamics,$tempo_option,$create_channels,$include_breaths,$include_slurs,$include_measures,$ignore_fermata,$ignore_mordents,$chromatic_mordents,$ignore_turns,$chromatic_turns,$ignore_trills,$chromatic_trills,$ignore_arpeggios,$reload_musicxml,$test_musicxml,$change_metronome_average,$change_metronome_min,$change_metronome_max,$current_metronome_average,$current_metronome_min,$current_metronome_max,$list_corrections,$trace_tempo,$trace_ornamentations,$breath_length,$breath_tag,$trace_measures,$measures,$accept_signs,$include_parts,$number_parts,$apply_rndtime,$rndtime,$apply_rndvel,$rndvel,$extend_last_measure,$number_measures,$accept_pedal,$compress_overfull);
+			$convert_score = convert_musicxml($this_score,$repeat_section,$divisions,$fifths,$mode,$midi_channel,$dynamic_control,$select_part,$ignore_dynamics,$tempo_option,$create_channels,$include_breaths,$include_slurs,$include_measures,$ignore_fermata,$ignore_mordents,$chromatic_mordents,$ignore_turns,$chromatic_turns,$ignore_trills,$chromatic_trills,$ignore_arpeggios,$reload_musicxml,$test_musicxml,$change_metronome_average,$change_metronome_min,$change_metronome_max,$current_metronome_average,$current_metronome_min,$current_metronome_max,$list_corrections,$trace_tempo,$trace_ornamentations,$breath_length,$breath_tag,$trace_measures,$measures,$accept_signs,$include_parts,$number_parts,$apply_rndtime,$rndtime,$apply_rndvel,$rndvel,$extend_last_measure,$number_measures,$accept_pedal,$compress_overfull,$factor_controls);
 			$data .= $convert_score['data'];
 			$report = $convert_score['report'];
 	//		$data = normalize_ampersand($data); // Added 2025-12-15, was used in La Campanella
@@ -735,7 +749,13 @@ if($reload_musicxml OR (isset($_FILES['music_xml_import']) AND $_FILES['music_xm
 			if($reload_musicxml) $more_data .= $list_settings;
 			$more_data .= $declarations;
 			if(isset($_POST['delete_current'])) $_POST['thistext'] = '';
-			$data = $first_scale.$data;
+			$top_controls = '';
+			if($factor_controls) {
+				$factored = factor_controls($data,$convert_score['metronome_average'] > 0);
+				$data = $factored['data'];
+				$top_controls = $factored['top']; // Before the scale, since extract_data() expects '_mm()' at the beginning of the line
+				}
+			$data = $top_controls.$first_scale.$data;
 			$more_data .= "\n".$data;
 
 			echo "<h3><span class=\"red-text\">Importing MusicXML file:</span> <span class=\"green-text\">".$upload_filename."</span></h3>";
@@ -807,6 +827,9 @@ if($reload_musicxml OR (isset($_FILES['music_xml_import']) AND $_FILES['music_xm
 			echo "<input type=\"checkbox\" name=\"accept_signs\"";
 			if($accept_signs) echo " checked";
 			echo ">&nbsp;Interpret tempo signs such as “allegro”<br />";
+			echo "<input type=\"checkbox\" name=\"factor_controls\"";
+			if($factor_controls) echo " checked";
+			echo ">&nbsp;Write the main tempo and velocity (or volume) only once, on top of the score,<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e.g. “_mm(100) _vel(64)”, instead of repeating them in every measure<br />";
 			echo "<hr>";
 			$found_pedal_command = FALSE;
 			for($i = 0;  $i < $number_parts; $i++) {
@@ -1089,9 +1112,15 @@ if(isset($_POST['implode'])) {
 	$initial_controls = '';
 	for($i = $start_line = 0; $i < $imax; $i++) {
 		$line = trim($table[$i]);
-		$these_controls = '';
+		$these_controls = $measure_label = '';
 		if(is_integer($pos=strpos($line,"{"))) {
 			$these_controls = trim(substr($line,0,$pos));
+			if(preg_match('/\[—[^\]]*—\]/u',$these_controls,$m)) {
+				// 2027-01-02 The label of the measure made the controls of each item look different, so they were repeated in every measure
+				$measure_label = $m[0]." ";
+				$these_controls = trim(preg_replace('/\s*\[—[^\]]*—\]\s*/u',' ',$these_controls));
+				$line = $these_controls." ".substr($line,$pos);
+				}
 			if($initial_controls == '' AND $these_controls <> '') {
 				$initial_controls = $these_controls;
 				$start_line = $i;
@@ -1099,7 +1128,7 @@ if(isset($_POST['implode'])) {
 			}
 		$line = str_replace($these_controls,'',$line);
 		$these_controls = str_replace($initial_controls,'',$these_controls);
-		$newtable[] = trim($these_controls." ".$line);
+		$newtable[] = trim(trim($these_controls)." ".$measure_label.trim($line));
 		}
 	if($initial_controls <> '') $newtable[$start_line] = $initial_controls." ".$newtable[$start_line];
 	$newcontent = implode("\n",$newtable);
@@ -1894,13 +1923,13 @@ if(!isset($_POST['analyze_tonal'])) {
 	// 2026-12-01 Import a MIDI file (_midi_import.php) or a MusicXML file: a single file input, the type given by the extension
 	echo "<div style=\"background-color:transparent; text-align:left;\">";
 	echo "<button type=\"button\" class=\"save\" onclick=\"if(checksaved()) document.getElementById('import_file').click();\">Import MIDI or MusicXML file</button>";
-	echo "<input id=\"import_file\" style=\"display:none;\" onchange=\"import_file_chosen(this);\" type=\"file\" name=\"import_file\" accept=\".mid,.midi,.musicxml,.xml\">";
+	echo "<input id=\"import_file\" style=\"display:none;\" onchange=\"import_file_chosen(this);\" type=\"file\" name=\"import_file\" accept=\".mid,.midi,.musicxml,.xml,.mxl\">";
 	echo "&nbsp;<span id=\"import_file_name\" class=\"green-text\"></span>";
 	echo "<span id=\"import_file_button\" style=\"display:none;\">&nbsp;<input type=\"submit\" onclick=\"if(!checksaved()) return false;\" class=\"save\" value=\"← IMPORT\"></span>";
-	echo "<div id=\"import_file_warning\" class=\"red-text\" style=\"display:none;\">This is neither a MIDI file (.mid, .midi) nor a MusicXML file (.musicxml, .xml)!</div>";
+	echo "<div id=\"import_file_warning\" class=\"red-text\" style=\"display:none;\">This is neither a MIDI file (.mid, .midi) nor a MusicXML file (.musicxml, .xml, .mxl)!</div>";
 	echo "<div id=\"import_midi_options\" style=\"display:none; font-size:small;\"><input type=\"checkbox\" name=\"midi_performance\"> played by a person (tempo following the performer)<br /><i>Transcribing may take a few minutes for a long piece</i></div>";
 	echo "</div>";
-	echo "<script>function import_file_chosen(input) { var name = input.files.length ? input.files[0].name : ''; var ext = name.split('.').pop().toLowerCase(); var midi = name != '' && (ext == 'mid' || ext == 'midi'); var xml = name != '' && (ext == 'musicxml' || ext == 'xml'); document.getElementById('import_file_name').textContent = name; document.getElementById('import_midi_options').style.display = midi ? 'block' : 'none'; document.getElementById('import_file_button').style.display = (midi || xml) ? 'inline' : 'none'; document.getElementById('import_file_warning').style.display = (name != '' && !midi && !xml) ? 'block' : 'none'; }</script>";
+	echo "<script>function import_file_chosen(input) { var name = input.files.length ? input.files[0].name : ''; var ext = name.split('.').pop().toLowerCase(); var midi = name != '' && (ext == 'mid' || ext == 'midi'); var xml = name != '' && (ext == 'musicxml' || ext == 'xml' || ext == 'mxl'); document.getElementById('import_file_name').textContent = name; document.getElementById('import_midi_options').style.display = midi ? 'block' : 'none'; document.getElementById('import_file_button').style.display = (midi || xml) ? 'inline' : 'none'; document.getElementById('import_file_warning').style.display = (name != '' && !midi && !xml) ? 'block' : 'none'; }</script>";
 	echo "</div>";
 	echo "<div style=\"text-align:left; background-color:transparent;\"><input id=\"saveButton\" class=\"save\" type=\"submit\" formaction=\"".$url_this_page."#topedit\" name=\"savethisfile\" value=\"SAVE ‘".begin_with(15,$filename)."’\"></div>";
 
@@ -2382,7 +2411,15 @@ function create_parts($line,$i_item,$temp_dir,$temp_folder,$minchunk_size,$maxch
 		$initial_controls = preg_replace("/\[[^\]]*\]/u",'',$initial_controls);
 		// Pick up initial tempo if any
 		$tempo = preg_replace("/.*_tempo\(([^\)]+)\).*/u","$1",$initial_controls);
+		if($label == "units" AND preg_match('/_mm\(([0-9.]+)\)/',$initial_controls,$m) AND $m[1] > 0) {
+			// 2027-01-02 Samples are played at 60 beats/mn: the metronome of the item replaces that of the settings
+			if($m[1] == 60) $initial_tempo = '';
+			else if(ctype_digit($m[1])) $initial_tempo = " _tempo(".simplify($m[1]."/60",1000)['fraction'].") ";
+			else $initial_tempo = " _tempo(".round($m[1] / 60,4).") ";
+			}
 		if($tempo <> $initial_controls) $initial_tempo .= "_tempo(".$tempo.") ";
+		if($label == "units" AND preg_match_all('/_(?:vel|volume)\([0-9]+\)/',$initial_controls,$m)) // 2027-01-02
+			$initial_tempo .= implode(' ',$m[0])." ";
 		if($label <> "chunk" AND $label <> "units") {
 			// Pick up specified tonal scale if any
 			$scale = preg_replace("/.*_scale\(([^\,]+)[^\)]+\).+/u","$1",$line);

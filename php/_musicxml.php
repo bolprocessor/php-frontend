@@ -11,7 +11,7 @@ $super_trace = FALSE;
 $trace_breath = TRUE;
 $trace_breath = FALSE;
 
-function convert_musicxml($the_score,$repeat_section,$divisions,$fifths,$mode,$midi_channel,$dynamic_control,$select_part,$ignore_dynamics,$tempo_option,$create_channels,$include_breaths,$include_slurs,$include_measures,$ignore_fermata,$ignore_mordents,$chromatic_mordents,$ignore_turns,$chromatic_turns,$ignore_trills,$chromatic_trills,$ignore_arpeggios,$reload_musicxml,$test_musicxml,$change_metronome_average,$change_metronome_min,$change_metronome_max,$current_metronome_average,$current_metronome_min,$current_metronome_max,$list_corrections,$trace_tempo,$trace_ornamentations,$breath_length,$breath_tag,$trace_measures,$measures,$accept_signs,$include_parts,$number_parts,$apply_rndtime,$rndtime,$apply_rndvel,$rndvel,$extend_last_measure,$number_measures,$accept_pedal,$compress_overfull = FALSE) {
+function convert_musicxml($the_score,$repeat_section,$divisions,$fifths,$mode,$midi_channel,$dynamic_control,$select_part,$ignore_dynamics,$tempo_option,$create_channels,$include_breaths,$include_slurs,$include_measures,$ignore_fermata,$ignore_mordents,$chromatic_mordents,$ignore_turns,$chromatic_turns,$ignore_trills,$chromatic_trills,$ignore_arpeggios,$reload_musicxml,$test_musicxml,$change_metronome_average,$change_metronome_min,$change_metronome_max,$current_metronome_average,$current_metronome_min,$current_metronome_max,$list_corrections,$trace_tempo,$trace_ornamentations,$breath_length,$breath_tag,$trace_measures,$measures,$accept_signs,$include_parts,$number_parts,$apply_rndtime,$rndtime,$apply_rndvel,$rndvel,$extend_last_measure,$number_measures,$accept_pedal,$compress_overfull = FALSE,$factor_controls = FALSE) {
 	global $super_trace,$trace_breath;
 	global $max_term_in_fraction;
 	global $notes_diesis,$notes_bemol,$standard_diatonic_scale;
@@ -1534,8 +1534,9 @@ function convert_musicxml($the_score,$repeat_section,$divisions,$fifths,$mode,$m
 						if($number_volume_part[$section][$score_part] > 0) {
 							$volume = round($sum_volume_part[$section][$score_part] / $number_volume_part[$section][$score_part]);
 							if($volume > 127) $volume = 127;
-							if($dynamic_control[$score_part] == "volume") $data .= " _volume(".$volume.")";
-							else $data .= " _vel(".$volume.")"; 
+							$mark = $factor_controls ? "VV" : ''; // See factor_controls()
+							if($dynamic_control[$score_part] == "volume") $data .= " _volume(".$mark.$volume.")";
+							else $data .= " _vel(".$mark.$volume.")"; 
 							if(!isset($default_volume[$section][$score_part]))
 								$default_volume[$section][$score_part] = $volume;
 						//	if(!isset($old_volume[$score_part])) $old_volume[$score_part] = $volume;
@@ -1547,8 +1548,9 @@ function convert_musicxml($the_score,$repeat_section,$divisions,$fifths,$mode,$m
 						else {
 							// We must repeat volume on each measure to play it separately
 							if(!isset($old_volume[$score_part])) $old_volume[$score_part] = 64;
-							if($dynamic_control[$score_part] == "volume") $data .= " _volume(".$old_volume[$score_part].")";
-							else $data .= " _vel(".$old_volume[$score_part].")";
+							$mark = $factor_controls ? "VV" : '';
+							if($dynamic_control[$score_part] == "volume") $data .= " _volume(".$mark.$old_volume[$score_part].")";
+							else $data .= " _vel(".$mark.$old_volume[$score_part].")";
 							}
 						}
 					if($test_musicxml)
@@ -1721,7 +1723,8 @@ function convert_musicxml($the_score,$repeat_section,$divisions,$fifths,$mode,$m
 					$simplify = simplify($fraction,$max_term_in_fraction);
 					$fraction = $simplify['fraction'];
 					$current_tempo = $fraction;
-					if($fraction <> "1") $data = str_replace("TEMPO_THIS_MEASURE",$fraction,$data);
+					if($factor_controls) $data = str_replace("TEMPO_THIS_MEASURE","MM".$metronome_this_measure,$data); // See factor_controls()
+					else if($fraction <> "1") $data = str_replace("TEMPO_THIS_MEASURE",$fraction,$data);
 					else $data = str_replace("_tempo(TEMPO_THIS_MEASURE)",'',$data);
 					
 					// note 33
@@ -2500,5 +2503,146 @@ function remove_hidden_notes($lines,$realised_ornaments) {
 			}
 		}
 	return array('lines' => $new_lines,'removed' => $removed);
+	}
+
+function factor_controls($data,$found_metronome) {
+	// 2027-01-02 The tempo and the velocity (or volume) repeated in every measure are written only once, on top of the score:
+	// '_mm(100) _vel(64)' instead of '_tempo(5/3) _vel(64)' everywhere. The most frequent values are taken, and only the measures
+	// (or parts) with other values keep theirs, the tempo being then relative to the new metronome.
+	// convert_musicxml() has marked these values: '_tempo(MM100)', '_vel(VV64)', '_volume(VV64)'. Called after cleanup_score(),
+	// which would otherwise delete the fields left without any control.
+	// Returns 'data' and 'top', the controls to write on top of the score.
+	global $max_term_in_fraction;
+	$top = '';
+	$main_metronome = 60;
+	if(preg_match_all('/_tempo\(MM([0-9]+)\)/',$data,$m)) {
+		$count = array_count_values($m[1]);
+		arsort($count);
+		$main_metronome = intval(array_key_first($count));
+		if($main_metronome < 1) $main_metronome = 60;
+		// A score without any tempo is played with the metronome of the project
+		if($found_metronome OR count($count) > 1 OR $main_metronome <> 60) $top .= "_mm(".$main_metronome.") ";
+		}
+	$data = preg_replace_callback('/_tempo\(MM([0-9]+)\) ?/',function($m) use ($main_metronome,$max_term_in_fraction) {
+		if($m[1] == $main_metronome) return '';
+		$simplify = simplify($m[1]."/".$main_metronome,$max_term_in_fraction);
+		return "_tempo(".$simplify['fraction'].") ";
+		},$data);
+	// A score using both velocity and volume (in different parts) keeps them in its measures, otherwise each would change the other parts
+	$control = '';
+	$found_velocity = is_integer(strpos($data,"_vel(VV"));
+	$found_volume = is_integer(strpos($data,"_volume(VV"));
+	if($found_velocity AND !$found_volume) $control = "_vel";
+	if($found_volume AND !$found_velocity) $control = "_volume";
+	if($control <> '') {
+		preg_match_all('/'.$control.'\(VV([0-9]+)\)/',$data,$m);
+		$count = array_count_values($m[1]);
+		arsort($count);
+		$main_value = array_key_first($count);
+		$top .= $control."(".$main_value.") ";
+		$data = preg_replace('/'.$control.'\(VV'.$main_value.'\) ?/','',$data);
+		}
+	$data = preg_replace('/(_vel|_volume)\(VV([0-9]+)\)/',"$1($2)",$data);
+	$data = preg_replace('/\[—[^\]]*—\] *{ *} */u','',$data); // Empty measure at the beginning of a repetition
+	$data = preg_replace('/{ *} */u','',$data);
+	return array('data' => remove_double_braces($data),'top' => $top);
+	}
+
+function remove_double_braces($data) {
+	// '{{9/2,A,B}}' --> '{9/2,A,B}', the outer braces having lost their controls
+	$stack = $close = $remove = array();
+	$length = strlen($data);
+	for($i = 0; $i < $length; $i++) {
+		if($data[$i] == '{') $stack[] = $i;
+		else if($data[$i] == '}' AND count($stack) > 0) $close[array_pop($stack)] = $i;
+		}
+	foreach($close as $start => $end) {
+		$next = $start + 1 + strspn($data,' ',$start + 1);
+		if(!isset($close[$next])) continue;
+		$after = $close[$next] + 1;
+		if($after + strspn($data,' ',$after) == $end) $remove[$start] = $remove[$end] = TRUE;
+		}
+	$result = '';
+	for($i = 0; $i < $length; $i++) if(!isset($remove[$i])) $result .= $data[$i];
+	return $result;
+	}
+
+function mxl_score($file) {
+	// 2027-01-02 Score of a compressed MusicXML file (.mxl): a zip file whose META-INF/container.xml names the score
+	// (its first 'rootfile'). Returns 'score' (text) and 'error' ('' if none).
+	$result = array('score' => '','error' => '');
+	$names = @filesize($file) > 0 ? mxl_entry($file,'') : FALSE;
+	if($names === FALSE) {
+		$result['error'] = "is not a valid compressed MusicXML file (.mxl)!";
+		return $result;
+		}
+	$root = '';
+	$container = mxl_entry($file,"META-INF/container.xml");
+	if(is_string($container) AND preg_match('/<rootfile\s[^>]*?full-path\s*=\s*(["\'])(.*?)\1/su',$container,$m))
+		$root = html_entity_decode($m[2],ENT_QUOTES | ENT_XML1,'UTF-8');
+	if($root == '' OR !in_array($root,$names)) {
+		$root = '';
+		foreach($names as $name) { // No usable container: take the first score
+			if(strpos($name,"META-INF/") === 0 OR strpos($name,"__MACOSX/") === 0) continue;
+			if(preg_match('/\.(xml|musicxml)$/i',$name)) {
+				$root = $name;
+				break;
+				}
+			}
+		}
+	if($root == '') {
+		$result['error'] = "does not contain a MusicXML score!";
+		return $result;
+		}
+	$score = mxl_entry($file,$root);
+	if(is_string($score) AND MB_CONVERT_OK AND (substr($score,0,2) == "\xFE\xFF" OR substr($score,0,2) == "\xFF\xFE"))
+		$score = mb_convert_encoding(substr($score,2),'UTF-8',(substr($score,0,2) == "\xFE\xFF") ? 'UTF-16BE' : 'UTF-16LE');
+	if(!is_string($score)) $result['error'] = "cannot be decompressed, or its score is larger than ".MAXFILESIZE." bytes!";
+	else if(!is_integer(strpos($score,"<score-"))) $result['error'] = "does not contain a MusicXML score!";
+	else $result['score'] = $score;
+	return $result;
+	}
+
+function mxl_entry($file,$entry) {
+	// Content of an entry of a zip file, or the list of its entries if $entry is ''. FALSE if it can't be read.
+	if(class_exists("ZipArchive")) {
+		$zip = new ZipArchive();
+		if($zip->open($file) !== TRUE) return FALSE;
+		$result = FALSE;
+		if($entry == '') {
+			$result = array();
+			for($i = 0; $i < $zip->numFiles; $i++) $result[] = $zip->getNameIndex($i);
+			}
+		else {
+			$stat = $zip->statName($entry);
+			if($stat !== FALSE AND $stat['size'] <= MAXFILESIZE) $result = $zip->getFromName($entry);
+			}
+		$zip->close();
+		return $result;
+		}
+	// PHP without its zip extension (e.g. not enabled in XAMPP): read the central directory of the file
+	$data = @file_get_contents($file);
+	if($data === FALSE) return FALSE;
+	$end = strrpos($data,"PK\x05\x06");
+	if($end === FALSE OR strlen($data) < $end + 22) return FALSE;
+	$directory = unpack("vcount/Vsize/Voffset",substr($data,$end + 10,10));
+	$pos = $directory['offset'];
+	$names = array();
+	for($i = 0; $i < $directory['count']; $i++) {
+		if(substr($data,$pos,4) <> "PK\x01\x02" OR strlen($data) < $pos + 46) return FALSE;
+		$head = unpack("vmethod/x8/Vcompressed/Vsize/vname/vextra/vcomment/x8/Voffset",substr($data,$pos + 10,36));
+		$name = substr($data,$pos + 46,$head['name']);
+		if($entry == '') $names[] = $name;
+		else if($name == $entry) {
+			if($head['size'] > MAXFILESIZE OR strlen($data) < $head['offset'] + 30) return FALSE;
+			$local = unpack("vname/vextra",substr($data,$head['offset'] + 26,4));
+			$content = substr($data,$head['offset'] + 30 + $local['name'] + $local['extra'],$head['compressed']);
+			if($head['method'] == 8) $content = function_exists("gzinflate") ? @gzinflate($content,MAXFILESIZE) : FALSE;
+			else if($head['method'] <> 0) return FALSE;
+			return (is_string($content) AND strlen($content) == $head['size']) ? $content : FALSE;
+			}
+		$pos += 46 + $head['name'] + $head['extra'] + $head['comment'];
+		}
+	return $entry == '' ? $names : FALSE;
 	}
 ?>

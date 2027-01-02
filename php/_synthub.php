@@ -56,7 +56,7 @@ function synthub_get($path,&$error) {
 			}
 		}
 	if($response === FALSE OR $status == 0) $error = "SyntHub can't be reached. Check the Internet connection.";
-	else if($status == 401 OR $status == 403) $error = "SyntHub does not accept your identifier. ".(preg_match("/^u[0-9a-f]{8}$/",$synthub_id) ? "It looks like the public one, which names the author of a sound. Copy your personal address as explained at the bottom of this page, paste it there and click SAVE." : "If it is that of your personal address (see the bottom of this page), the problem is at SyntHub. Its answer: “".mb_substr(synthub_line_of_text(json_decode((string)$response,TRUE)['error'] ?? ''),0,200)."”");
+	else if($status == 401 OR $status == 403) $error = "SyntHub does not accept your identifier. ".(preg_match("/^u[0-9a-f]{8}$/",$synthub_id) ? "It looks like the public one, which names the author of a sound. Copy your personal address as explained at the bottom of this page, paste it there and click SAVE." : "If it is that of your personal address (see the bottom of this page), the problem is at SyntHub: try again later. Its answer: “".mb_substr(synthub_line_of_text(json_decode((string)$response,TRUE)['error'] ?? ''),0,200)."”");
 	else if($status == 429) $error = "SyntHub refuses to give more sounds for now, although your identifier was sent. Try again later. Its answer: “".mb_substr(synthub_line_of_text($response),0,300)."”";
 	else if($status == 404) $error = "SyntHub no longer has this sound.";
 	else if($status <> 200) $error = "SyntHub answered with error ".$status.".";
@@ -74,7 +74,20 @@ function synthub_valid_id($id) {
 	}
 
 function synthub_search($synth,$words,$offset,&$error) {
-	return synthub_get("/v1/presets?device=".str_replace("%2F","/",rawurlencode($synth))."&query=".rawurlencode($words)."&limit=".SYNTHUB_PAGE."&offset=".intval($offset),$error);
+	// 2027-01-02 The answer is kept 30 minutes: the page shows the list again after each DOWNLOAD, SAVE or delete, without asking SyntHub, which may refuse too many requests
+	global $temp_dir;
+	$path = "/v1/presets?device=".str_replace("%2F","/",rawurlencode($synth))."&query=".rawurlencode($words)."&limit=".SYNTHUB_PAGE."&offset=".intval($offset);
+	$copy = rtrim($temp_dir,"/\\")."/synthub_search_".md5($path).".json";
+	if(is_file($copy) AND (time() - filemtime($copy)) < 1800) {
+		$data = json_decode((string)@file_get_contents($copy),TRUE);
+		if(is_array($data)) {
+			$error = '';
+			return $data;
+			}
+		}
+	$data = synthub_get($path,$error);
+	if($data !== FALSE) @file_put_contents($copy,json_encode($data));
+	return $data;
 	}
 
 function synthub_sound($id,$max_age,&$error) {
