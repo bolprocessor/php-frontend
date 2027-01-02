@@ -197,7 +197,7 @@ if(isset($_POST['savemidiport'])) {
 
 if(isset($_POST['new_file_format'])) {
 	$file_format = $_POST['new_file_format'];
-	if($file_format == "rtmidi" OR $file_format == "csoundrt" OR $file_format == "scrt" OR $file_format == "osc") read_midiressources($filename);
+	read_midiressources($filename); // 2027-01-02 In all formats, since the number of ports comes from the form of the former format
 	$no_save_midiresources = TRUE;
 	}
 save_settings2("grammar_file_format",$filename,$file_format); // To _settings.php

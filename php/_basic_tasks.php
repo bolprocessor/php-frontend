@@ -6688,24 +6688,76 @@ function read_midiport($thefile) {
 	return $result;
 	}
 
+// 2027-01-02 A project has two sets of MIDI ports: "midi" (real-time MIDI, whose outputs play the notes) and "interaction" (real-time Csound, SuperCollider and OSC, where MIDI ports only serve interaction).
+// They are saved in the folder of MIDI resources as NAME_midiport and NAME_midiport_interaction. The console reads and writes a single file of the session, trace_SESSION_NAME_midiport; the set it holds is named in trace_SESSION_NAME_midiport_set
+function midiport_set($format) {
+	return in_array($format,["csoundrt","scrt","osc"]) ? "interaction" : "midi";
+	}
+
+function midiport_saved_file($filename,$set) {
+	global $dir_midi_resources;
+	return $dir_midi_resources.$filename."_midiport".($set == "interaction" ? "_interaction" : '');
+	}
+
+function midiport_prepare($temp_file,$filename,$set,$synth) {
+	// Puts the right set in the file of the session. $synth: TRUE if the project names a setup of synthesizers ("-sy")
+	// Until the ports of "interaction" are saved, they are those of "midi", with an output not connected if these play synthesizers (without any output, the console would take the first one)
+	global $permissions;
+	$current = trim((string)@file_get_contents($temp_file."_set"));
+	if($current == $set AND file_exists($temp_file)) return;
+	$content = @file_get_contents(midiport_saved_file($filename,$set));
+	if($content === FALSE AND $set == "interaction") {
+		$content = @file_get_contents(midiport_saved_file($filename,"midi"));
+		if($content !== FALSE AND $synth) $content = "MIDIoutput\t0\t-1\tnew output\tvoid\nMIDIoutFilter\t0\t".str_repeat('1',18)."\nMIDIchannelFilter\t0\t".str_repeat('1',16)."\nMIDIpartFilter\t0\t".str_repeat('1',MAXPARTS)."\n".preg_replace("/^MIDI(output|outFilter|channelFilter|partFilter)\t.*(\R|$)/m",'',$content);
+		if(trim((string)$content) == '') $content = FALSE;
+		}
+	if($content === FALSE) {
+		if($current == '' AND $set == "midi") return; // File of a session started before there were two sets
+		@unlink($temp_file);
+		}
+	else {
+		file_put_contents($temp_file,$content);
+		@chmod($temp_file,$permissions);
+		}
+	@unlink($temp_file."_refresh"); // It was about the other set
+	file_put_contents($temp_file."_set",$set);
+	@chmod($temp_file."_set",$permissions);
+	}
+
 function read_midiressources($filename) {
 	global $temp_midi_ressources, $MIDIacceptFilter, $MIDIpassFilter;
-	global $dir_midi_resources,$MIDIinput,$MIDIoutput,$MIDIinputname,$MIDIoutputname,$MIDIinputcomment,$MIDIoutputcomment,$NumberMIDIinputs;
+	global $dir_midi_resources,$MIDIinput,$MIDIoutput,$MIDIinputname,$MIDIoutputname,$MIDIinputcomment,$MIDIoutputcomment,$NumberMIDIinputs,$NumberMIDIoutputs;
 	
+	// 2027-01-02 Nothing is kept of the ports read before, which may be those of the other set
+	global $file_format,$this_file,$channel_pass,$part_pass,$MIDIchannelFilter,$MIDIpartFilter,$MIDIoutFilter;
+	$MIDIinput = $MIDIoutput = $MIDIinputname = $MIDIoutputname = $MIDIinputcomment = $MIDIoutputcomment = array();
+	$MIDIinput[0] = -1;
+	$MIDIoutput[0] = 0;
+	$MIDIinputname[0] = $MIDIoutputname[0] = $MIDIoutputcomment[0] = $MIDIinputcomment[0] = '';
+	$channel_pass = $part_pass = $MIDIchannelFilter = $MIDIpartFilter = $MIDIoutFilter = $MIDIacceptFilter = $MIDIpassFilter = array();
+	foreach(array_keys($GLOBALS) as $name) if(preg_match("/Filter_(in|out)$/",$name)) $GLOBALS[$name] = array();
+	$set = midiport_set($file_format ?? '');
+	midiport_prepare($temp_midi_ressources."midiport",$filename,$set,preg_match("/^\s*-sy\./m",(string)@file_get_contents($this_file)) == 1);
 	// First try to read  in the "temp" folder
 //	echo "@@ try temp_midi_ressources<br />";
 	$result = read_midiport($temp_midi_ressources."midiport");
 	// Then try the "midi_ressources" folder, which is permanent
 	if(!$result['found']) {
 	//	echo "@@ try dir_midi_resources<br />";
-		$result = read_midiport($dir_midi_resources.$filename."_midiport");
+		$result = read_midiport(midiport_saved_file($filename,$set));
 		}
 	if(!$result['found']) {
 	//	echo "@@ not found<br />";
 		$NumberMIDIinputs = 0;
+		if(!isset($_POST['create_output'])) $NumberMIDIoutputs = 1;
 		$MIDIinput[0] = 1;
 		$MIDIoutput[0] = 0;
 		$MIDIinputname[0] = $MIDIoutputname[0] = $MIDIoutputcomment[0] = $MIDIinputcomment[0] = '';
+		for($i = 1; $i < intval($NumberMIDIoutputs); $i++) if(!isset($MIDIoutput[$i])) { // 2027-01-02 Outputs of a form not saved
+			$MIDIoutput[$i] = -1;
+			$MIDIoutputname[$i] = "new output";
+			$MIDIoutputcomment[$i] = '';
+			}
 		// In this case, no MIDI filters have been set. The form will set undefined parameters to value '1'.
 		}
 	return $result;
@@ -6910,8 +6962,12 @@ function save_midiressources($filename,$warn) {
 			if($warn) echo "<p class=\"red-text warning\">👉 NoteOn and NoteOff have been set on in the filter of MIDI output ".$MIDIoutput[$i]."</p>";
 			}
 		}
+	// 2027-01-02 The form tells to which set of ports it belongs
+	global $file_format;
+	$set = (($_POST['midiport_set'] ?? '') <> '') ? ($_POST['midiport_set'] == "interaction" ? "interaction" : "midi") : midiport_set($file_format ?? '');
 	save_midiport($temp_midi_ressources."midiport",$acceptFilters,$passFilters,$outFilters);
-	save_midiport($dir_midi_resources.$filename."_midiport",$acceptFilters,$passFilters,$outFilters);
+	file_put_contents($temp_midi_ressources."midiport_set",$set);
+	save_midiport(midiport_saved_file($filename,$set),$acceptFilters,$passFilters,$outFilters);
 	save_midiport($temp_dir."trace_".my_session_id()."_startup.bpda_midiport",$acceptFilters,$passFilters,$outFilters);
 	return;
 	}
@@ -7174,6 +7230,9 @@ function display_midi_ports($filename,$interaction_file = '') {
 		}
 	echo "<input type=\"hidden\" name=\"NumberMIDIinputs\" value=\"".$NumberMIDIinputs."\">";
 	echo "<input type=\"hidden\" name=\"NumberMIDIoutputs\" value=\"".$NumberMIDIoutputs."\">";
+	global $file_format;
+	echo "<input type=\"hidden\" name=\"midiport_set\" value=\"".midiport_set($file_format)."\">";
+	if(midiport_set($file_format) == "interaction") echo "<p><small>MIDI ports for interaction in real-time Csound, SuperCollider and OSC.<br />Those of real-time MIDI are kept separately.</small></p>";
 	$text_over_number = "Port number";
 	$number_size = 2;
 	if(linux_system()) { // 2026-12-03: client:port, since a client may have several ports
@@ -7182,14 +7241,17 @@ function display_midi_ports($filename,$interaction_file = '') {
 		}
 	$text_over_name = "Name of device";
 	$text_over_comment = "Your comment";
+	// 2027-01-02 Labels placed exactly above the boxes of the first output and the first input
+	$label = function($text) {return "<small style=\"position:absolute; left:2px; bottom:100%; margin-bottom:3px; line-height:1; background-color:transparent;\">".$text."</small>";};
+	echo "<div style=\"height:1.2em; background-color:transparent;\"></div>";
 	for($i = 0; $i < $NumberMIDIoutputs; $i++) {
 		if($MIDIoutput[$i] == -1) $value = '';
 		else $value = $MIDIoutput[$i];
 		if(!isset($MIDIoutputcomment[$i]) OR $MIDIoutputcomment[$i] == "void") $comment = '';
 		else $comment = $MIDIoutputcomment[$i];
 		echo "<span style=\"white-space:nowrap;\">MIDI output&nbsp;&nbsp;<input type=\"text\" title=\"".$text_over_number."\" onchange=\"tellsave()\" name=\"MIDIoutput_".$i."\" size=\"".$number_size."\" value=\"".$value."\">";
-		echo "&nbsp;<input type=\"text\" title=\"".$text_over_name."\" style=\"margin-bottom:6px;\" onchange=\"tellsave()\" name=\"MIDIoutputname_".$i."\" size=\"15\" value=\"".$MIDIoutputname[$i]."\">";
-		echo "&nbsp;<input type=\"text\" title=\"".$text_over_comment."\" name=\"MIDIoutputcomment_".$i."\" size=\"15\" value=\"".$comment."\">";
+		echo "&nbsp;<span style=\"position:relative; background-color:transparent;\">".($i == 0 ? $label("name") : '')."<input type=\"text\" title=\"".$text_over_name."\" style=\"margin-bottom:6px;\" onchange=\"tellsave()\" name=\"MIDIoutputname_".$i."\" size=\"15\" value=\"".$MIDIoutputname[$i]."\"></span>";
+		echo "&nbsp;<span style=\"position:relative; background-color:transparent;\">".($i == 0 ? $label("comment") : '')."<input type=\"text\" title=\"".$text_over_comment."\" name=\"MIDIoutputcomment_".$i."\" size=\"15\" value=\"".$comment."\"></span>";
 		echo "&nbsp;<button type=\"button\" onclick=\"clearFields('MIDIoutput_".$i."','MIDIoutputname_".$i."','MIDIoutputcomment_".$i."')\">Delete</button>";
 		echo "&nbsp;<button class=\"edit\" onclick=\"toggledisplay_output(".$i."); return false;\">FILTER</button></span>";
 		filter_form_output($i);
@@ -7198,14 +7260,15 @@ function display_midi_ports($filename,$interaction_file = '') {
 	echo "<input class=\"save\" style=\"float:right;\" type=\"submit\" name=\"create_output\" value=\"Add an output\"><br />";
 	echo "<span style=\"white-space:nowrap;\"><input class=\"save\" type=\"submit\" onclick=\"clearsave();\" formaction=\"".$url_this_page."#topmidiports\" name=\"savemidiport\" value=\"SAVE MIDI ports\">";
 	echo str_replace(' ',"&nbsp;"," 👉 Delete name if changing number")."</span><br /><br />";
+	echo "<div style=\"height:1.2em; background-color:transparent;\"></div>";
 	for($i = 0; $i < $NumberMIDIinputs; $i++) {
 		if($MIDIinput[$i] == -1) $value = '';
 		else $value = $MIDIinput[$i];
 		if(!isset($MIDIinputcomment[$i]) OR $MIDIinputcomment[$i] == "void") $comment = '';
 		else $comment = $MIDIinputcomment[$i];
 		echo "<span style=\"white-space:nowrap;\">MIDI input&nbsp;&nbsp;&nbsp;&nbsp;<input type=\"text\" title=\"".$text_over_number."\" onchange=\"tellsave()\" name=\"MIDIinput_".$i."\" size=\"".$number_size."\" value=\"".$value."\">";
-		echo "&nbsp;<input type=\"text\" title=\"".$text_over_name."\" style=\"margin-bottom:6px;\" onchange=\"tellsave()\" name=\"MIDIinputname_".$i."\" size=\"15\" value=\"".$MIDIinputname[$i]."\">";
-		echo "&nbsp;<input type=\"text\" title=\"".$text_over_comment."\" name=\"MIDIinputcomment_".$i."\" size=\"15\" value=\"".$comment."\">";
+		echo "&nbsp;<span style=\"position:relative; background-color:transparent;\">".($i == 0 ? $label("name") : '')."<input type=\"text\" title=\"".$text_over_name."\" style=\"margin-bottom:6px;\" onchange=\"tellsave()\" name=\"MIDIinputname_".$i."\" size=\"15\" value=\"".$MIDIinputname[$i]."\"></span>";
+		echo "&nbsp;<span style=\"position:relative; background-color:transparent;\">".($i == 0 ? $label("comment") : '')."<input type=\"text\" title=\"".$text_over_comment."\" name=\"MIDIinputcomment_".$i."\" size=\"15\" value=\"".$comment."\"></span>";
 		echo "&nbsp;<button type=\"button\" onclick=\"clearFields('MIDIinput_".$i."', 'MIDIinputname_".$i."', 'MIDIinputcomment_".$i."')\">Delete</button>";
 		echo "&nbsp;<button class=\"edit\" onclick=\"toggledisplay_input(".$i."); return false;\">FILTER</button></span>";
 		filter_form_input($i);
@@ -7365,7 +7428,8 @@ function enter_notes_button($filename,$NumberMIDIinputs,$dir,$settings_file) {
 	$window_name = "capture";
 	$link_capture = "produce.php?instruction=enter_notes";
 	if($settings_file <> '' AND file_exists($dir.$settings_file)) $link_capture .= "&settings=".urlencode($dir.$settings_file); // 2026-12-30 The settings only give the note convention: they may be missing
-	$link_capture .= "&title=".urlencode($filename)."&keepalive=1";
+	global $file_format;
+	$link_capture .= "&title=".urlencode($filename)."&keepalive=1&midiport_set=".midiport_set($file_format ?? ''); // 2027-01-02 The MIDI input shown on the page
 	echo "&nbsp;<input onclick=\"if(checksaved()) {window.open('".$link_capture."&page=' + encodeURIComponent(notePageId()),'".$window_name."','width=800,height=800,left=200'); return false;}\" type=\"button\" name=\"produce\" value=\"MIDI enter notes\" class=\"produce\">";
 	return;
 	}
@@ -8176,10 +8240,10 @@ function show_note_convention_form($type,$note_convention,$settings_file) {
 
 function format_doc_link($format) {
 	// 2026-12-26 Link "doc" opening, in a new window, the page of an output format on the website (section https://bolprocessor.org/output/) - by Claude
-	$pages = array("rtmidi" => "real-time-midi","data" => "bp-data","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists","ai-agent" => "ai-agent","parsing-items" => "parsing-items","minimising" => "minimising-a-polymetric-structure","ai-recognition-of-polymetric-notation" => "ai-recognition-of-polymetric-notation","tonal-analysis" => "tonal-analysis");
+	$pages = array("rtmidi" => "real-time-midi","data" => "bp-data","midi" => "midi-file","csound" => "csound","csoundrt" => "real-time-csound","scrt" => "supercollider","osc" => "osc-connection","eventlist" => "event-lists","ai-agent" => "ai-agent","parsing-items" => "parsing-items","minimising" => "minimising-a-polymetric-structure","ai-recognition-of-polymetric-notation" => "ai-recognition-of-polymetric-notation","tonal-analysis" => "tonal-analysis","synthub" => "synthub","osc-input" => "interactions-in-midi-and-csound/#osc-input");
 	if(!isset($pages[$format])) return '';
-	$url = "https://bolprocessor.org/".$pages[$format]."/";
-	return " ➡&nbsp;<a href=\"".$url."\" target=\"_blank\" title=\"Help on this output format (bolprocessor.org)\" onclick=\"var w = window.open(this.href,'bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus(); return false;\">doc</a>";
+	$url = "https://bolprocessor.org/".$pages[$format].(str_contains($pages[$format],"#") ? '' : "/"); // 2027-01-02 A section of a page may be given
+	return " ➡&nbsp;<a href=\"".$url."\" target=\"_blank\" title=\"Help on this ".($format == "osc-input" ? "input" : "output format")." (bolprocessor.org)\" onclick=\"var w = window.open(this.href,'bp_doc_".$format."','width=1100,height=800,left=100,top=50,scrollbars=yes,resizable=yes'); if(w) w.focus(); return false;\">doc</a>";
 	}
 
 function show_file_format_choice($type,$file_format,$url_this_page,$filename) {
@@ -9157,7 +9221,7 @@ function areFilesDifferent($file1,$file2) {
 function store_midiressources($filename) {
 	global $temp_midi_ressources, $dir_midi_resources;
 	$file1 = $temp_midi_ressources."midiport";	// The temporary file
-	$file2 = $dir_midi_resources.$filename."_midiport"; // The storage
+	$file2 = midiport_saved_file($filename,(trim((string)@file_get_contents($file1."_set")) == "interaction") ? "interaction" : "midi"); // The storage
 	if(areFilesDifferent($file1,$file2)) {
 		copy($file1,$file2);
 		}

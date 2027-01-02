@@ -105,7 +105,7 @@ function oscin_line($project = '',$interaction_path = '',$glossary_path = '') {
 	$o = oscin_settings();
 	$state = oscin_state_html();
 	echo "<p style=\"clear:both;\">OSC input: <span id=\"oscin_state\">".$state."</span>&nbsp;";
-	echo "<button type=\"button\" class=\"edit\" style=\"font-size:small;\" title=\"Receive OSC messages acting as a MIDI input\" onclick=\"oscinToggle(); return false;\">Settings</button>";
+	echo "<button type=\"button\" class=\"edit\" style=\"font-size:small;\" title=\"Receive OSC messages acting as a MIDI input\" onclick=\"oscinToggle(); return false;\">Settings</button>".format_doc_link("osc-input");
 	// 2026-12-19 Visible in all real-time formats: the OSC resource folder is not listed on the home page, and project pages link to it only in real-time OSC
 	if($project <> '' AND $interaction_path <> '' AND is_file($interaction_path) AND tosc_uses_apc_glossary($glossary_path)) {
 		$tosc_name = tosc_project_name($project).".tosc";
@@ -129,14 +129,20 @@ function oscin_line($project = '',$interaction_path = '',$glossary_path = '') {
 	// The fields have no 'name', so that they are not sent with the form of the page
 	echo "Port <input type=\"text\" id=\"oscin_port\" size=\"5\" value=\"".($o['port'] > 0 ? $o['port'] : '')."\" placeholder=\"".OSC_IN_DEFAULT_PORT."\"> (empty = off)&nbsp;";
 	echo "<input type=\"checkbox\" id=\"oscin_network\"".($o['network'] ? " checked" : "")."> also from other computers (e.g. a phone)&nbsp;";
-	echo "<button type=\"button\" class=\"edit\" style=\"font-size:small;\" onclick=\"oscinSave(); return false;\">SAVE</button>";
+	echo "<button type=\"button\" class=\"edit\" style=\"font-size:small;\" onclick=\"oscinSave(); return false;\">SAVE</button>&nbsp;";
+	echo "<button type=\"button\" class=\"edit\" style=\"font-size:small;\" onclick=\"oscinOff(); return false;\">TURN IT OFF</button>";
 	echo "<br /><span id=\"oscin_message\" class=\"red-text\"></span></span></p>";
 	echo "<script>
 	function oscinToggle() {
 		var box = document.getElementById('oscin_box');
 		box.style.display = (box.style.display == 'none') ? '' : 'none';
 		}
-	function oscinSave() {
+	function oscinOff() {
+		// 2027-01-02 Saves an empty port, then hides the settings
+		document.getElementById('oscin_port').value = '';
+		oscinSave(true);
+		}
+	function oscinSave(hide) {
 		var data = new FormData();
 		data.append('port',document.getElementById('oscin_port').value);
 		data.append('network',document.getElementById('oscin_network').checked ? '1' : '0');
@@ -146,6 +152,10 @@ function oscin_line($project = '',$interaction_path = '',$glossary_path = '') {
 			if(!d.error) {
 				document.getElementById('oscin_state').innerHTML = d.state;
 				document.getElementById('oscin_tosc').style.display = (document.getElementById('oscin_port').value.trim() == '') ? 'none' : '';
+				if(hide) {
+					message.textContent = '';
+					document.getElementById('oscin_box').style.display = 'none';
+					}
 				}
 			}).catch(function() {message.textContent = 'These values could not be saved.';});
 		}

@@ -192,17 +192,16 @@ else {
 
 	$tracefile = $trace_link = str_replace(SLASH,'/',$temp_dir."trace_".my_session_id()."_".$project_fullname.".txt");
 	$midiport = str_replace(".txt","_midiport",$tracefile);
-	if($file_format == "rtmidi" AND !file_exists($midiport)) {
-		$saved_midiport = $dir_midi_resources.$project_fullname."_midiport";
-		if(!file_exists($saved_midiport))
+	// 2027-01-02 Real-time Csound, SuperCollider and OSC have their own MIDI ports: the right ones are put in the file read by the console
+	if(in_array($file_format,["rtmidi","csoundrt","scrt","osc"])) {
+		$midiport_set = ($instruction == "enter_notes" AND ($_GET['midiport_set'] ?? '') == "interaction") ? "interaction" : midiport_set($file_format);
+		midiport_prepare($midiport,$project_fullname,$midiport_set,$synth_path <> '');
+		if($file_format == "rtmidi" AND !file_exists($midiport))
 			die_with_close_link("<p style=\"text-align:center;\"><big>You first need to SAVE MIDI ports</big></p>");
-		copy($saved_midiport,$midiport);
 		}
 	// Real-time Csound uses the MIDI ports for interaction if they have been saved (2026-11-17)
 	$csoundrt_midi = FALSE;
 	if($file_format == "csoundrt" OR $file_format == "scrt" OR $file_format == "osc") {
-		$saved_midiport = $dir_midi_resources.$project_fullname."_midiport";
-		if(!file_exists($midiport) AND file_exists($saved_midiport)) copy($saved_midiport,$midiport);
 		$csoundrt_midi = file_exists($midiport);
 		// 2026-11-25 The ticks of a time base are sent to the MIDI output (default destination if no MIDI ports were saved)
 		if($timebase_path <> '') $csoundrt_midi = TRUE;

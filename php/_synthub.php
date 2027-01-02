@@ -843,17 +843,22 @@ function synthub_project_line($synth_file,$dir,$project,$url_this_page) {
 			foreach($setups as $setup) echo "<option>".$escape($setup)."</option>";
 			echo "</select>";
 			}
+		echo "&nbsp;".format_doc_link("synthub");
 		echo "<br />".$sounds_button."</p></div>";
 		return;
 		}
 	$parts = synthub_read_setup($path);
 	echo "Synthesizer setup <span class=\"green-text\">‘".$escape($synth_file)."’</span>";
-	echo " <a class=\"edit\" target=\"_blank\" href=\"synth.php?file=".urlencode($synthub_resources_private."/".$synth_file)."\"><button type=\"button\" class=\"edit\" onclick=\"window.open(this.parentNode.href,'synth_".preg_replace("/[^A-Za-z0-9]/",'_',$synth_file)."','width=900,height=800,left=150'); return false;\">EDIT</button></a></p>";
+	echo " <a class=\"edit\" target=\"_blank\" href=\"synth.php?file=".urlencode($synthub_resources_private."/".$synth_file)."\"><button type=\"button\" class=\"edit\" onclick=\"window.open(this.parentNode.href,'synth_".preg_replace("/[^A-Za-z0-9]/",'_',$synth_file)."','width=900,height=800,left=150'); return false;\">EDIT</button></a>&nbsp;".format_doc_link("synthub");
+	if(count($parts) > 0) echo "<br /><button type=\"button\" class=\"edit\" onclick=\"var d = document.getElementById('synth_instruments'); d.style.display = (d.style.display == 'none') ? 'block' : 'none'; return false;\">Show/hide synth instruments</button>";
+	echo "</p>";
 	if(count($parts) == 0) echo "<p>👉 This setup is empty: click EDIT to choose its instruments</p>";
 	$dx7 = 0;
 	$needs = $shared = $dx7_outputs = array();
 	if(count($parts) > 0) {
-		echo "<table style=\"border-spacing:6px 0;\">";
+		// 2027-01-02 The list is hidden until the button is clicked, unless an instrument is missing or has no output. Messages asking for an action are shown below it in all cases
+		$list = "<table>";
+		$problem = FALSE;
 		foreach($parts as $p) {
 			$d = synthub_describe($p['instrument']);
 			$outputs = synthub_outputs_of_part($p['part']);
@@ -867,10 +872,14 @@ function synthub_project_line($synth_file,$dir,$project,$url_this_page) {
 					}
 				}
 			foreach(synthub_synths() as $s) if($s['name'] == ($d['Synthesizer'] ?? '')) $needs[$s['needs']] = TRUE;
-			echo "<tr><td>_part(".$p['part'].")</td><td>".(isset($d['maker']) ? "<b>".$escape($d['Sound'] ?? $p['instrument'])."</b> <small>(".$escape($d['Synthesizer'] ?? '').($p['channel'] <> 1 ? ", channel ".$p['channel'] : '').")</small>" : "<span class=\"red-text\">‘".$escape($p['instrument'])."’ is missing</span>")."</td>";
-			echo "<td>➡ ".(count($outputs) > 0 ? $escape(implode(", ",$outputs)) : "<span class=\"red-text\">no MIDI output accepts it</span>")."</td></tr>";
+			if(!isset($d['maker']) OR count($outputs) == 0) $problem = TRUE;
+			$list .= "<tr><td>_part(".$p['part'].")</td><td>".(isset($d['maker']) ? "<b>".$escape($d['Sound'] ?? $p['instrument'])."</b> <small>(".$escape($d['Synthesizer'] ?? '').($p['channel'] <> 1 ? ", channel ".$p['channel'] : '').")</small>" : "<span class=\"red-text\">‘".$escape($p['instrument'])."’ is missing</span>")."</td>";
+			$list .= "<td>➡ ".(count($outputs) > 0 ? $escape(implode(", ",$outputs)) : "<span class=\"red-text\">no MIDI output accepts it</span>")."</td></tr>";
 			}
-		echo "</table>";
+		echo "<div id=\"synth_instruments\" style=\"background-color:white; color:black; padding:6px; display:".($problem ? "block" : "none").";\">".$list."</table>";
+		if(count($parts) > 1) echo "<small>Notes without _part() are played by all outputs.</small><br />";
+		if(count($needs) > 0) echo "<small>Each output must be connected to ".$escape(implode(", or ",array_keys($needs))).". Other instruments (Pianoteq, General MIDI…) keep their own sound.</small>";
+		echo "</div>";
 		}
 	$needed = count($parts);
 	$conflict = FALSE;
@@ -892,11 +901,9 @@ function synthPartsToOutputs(parts) {
 	}
 </script>";
 			}
-		echo "<p><small>Notes without _part() are played by all outputs.</small></p>";
 		}
 	if($needed < 2 OR (!$conflict AND count($shared) >= $needed)) echo dexed_ports_html($dx7_outputs);
-	if(count($needs) > 0) echo "<p><small>⚠️ Each output must be connected to ".$escape(implode(", or ",array_keys($needs))).". Other instruments (Pianoteq, General MIDI…) keep their own sound.</small></p>";
-	if($dx7 > 0) echo "<p><small>".dexed_line_html($project,$dx7)."</small></p>";
+	if($dx7 > 0) echo "<p><small id=\"dexed_line\" data-copies=\"".$dx7."\">".dexed_line_html($project,$dx7)."</small></p>";
 	echo "<p>".$sounds_button." <button type=\"button\" class=\"edit\" onclick=\"".$escape(str_replace("NAME","'-'",$reload)." return false;")."\">Don’t use this setup</button></p></div>";
 	}
 
