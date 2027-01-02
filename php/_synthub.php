@@ -5,7 +5,7 @@
 // 2027-01-01 A setup "-sy.NAME" in the same folder, edited by synth.php, gives instruments to the parts of a project, which names it on top. The console gets it with
 // option "-sy" (SynthSound.c, which describes both files). Until then a "-sy" file was a single sound: see synthub_convert_old().
 // SyntHub is only asked when the user clicks: one search or one sound at a time, as its conditions require (https://synthub.org/database-rights/).
-// The number of sounds read without identifier is limited; a user may type the identifier of their account ($synthub_id in _settings.php).
+// Since 2027-01-02 SyntHub only answers programs giving the identifier of an account ($synthub_id in _settings.php), in the address: /u/IDENTIFIER/v1/... (https://synthub.org/api/).
 
 define("SYNTHUB_API","https://mcp.synthub.org");
 define("SYNTHUB_PAGE",20); // Sounds shown at once
@@ -31,8 +31,12 @@ function synthub_get($path,&$error) {
 	// Answer of SyntHub as an array, or FALSE with the reason in $error
 	global $synthub_id;
 	$error = '';
+	if(!isset($synthub_id) OR !synthub_valid_id($synthub_id)) {
+		$error = "SyntHub needs the identifier of your account, which is free. Type it at the bottom of this page and click SAVE.";
+		return FALSE;
+		}
 	$headers = array("Accept: application/json");
-	if(isset($synthub_id) AND synthub_valid_id($synthub_id)) $headers[] = "X-Synthub-Id: ".$synthub_id;
+	$path = "/u/".$synthub_id.$path;
 	$status = 0;
 	if(function_exists('curl_init')) {
 		$ch = curl_init(synthub_api().$path);
@@ -52,11 +56,8 @@ function synthub_get($path,&$error) {
 			}
 		}
 	if($response === FALSE OR $status == 0) $error = "SyntHub can't be reached. Check the Internet connection.";
-	else if($status == 429) {
-		// With an identifier, the reason is not the lack of an account: SyntHub's own words are shown
-		if(count($headers) > 1) $error = "SyntHub refuses to give more sounds for now, although your identifier was sent. Try again later. Its answer: “".mb_substr(synthub_line_of_text($response),0,300)."”";
-		else $error = "SyntHub limits the number of sounds read without an account. Try again later, or type your SyntHub identifier at the bottom of this page and click SAVE.";
-		}
+	else if($status == 401 OR $status == 403) $error = "SyntHub does not accept your identifier. ".(preg_match("/^u[0-9a-f]{8}$/",$synthub_id) ? "It looks like the public one, which names the author of a sound. Copy your personal address as explained at the bottom of this page, paste it there and click SAVE." : "If it is that of your personal address (see the bottom of this page), the problem is at SyntHub. Its answer: “".mb_substr(synthub_line_of_text(json_decode((string)$response,TRUE)['error'] ?? ''),0,200)."”");
+	else if($status == 429) $error = "SyntHub refuses to give more sounds for now, although your identifier was sent. Try again later. Its answer: “".mb_substr(synthub_line_of_text($response),0,300)."”";
 	else if($status == 404) $error = "SyntHub no longer has this sound.";
 	else if($status <> 200) $error = "SyntHub answered with error ".$status.".";
 	if($error <> '') return FALSE;
@@ -92,6 +93,21 @@ function synthub_sound($id,$max_age,&$error) {
 	$data = synthub_get("/v1/presets/".$id,$error);
 	if($data !== FALSE) @file_put_contents($copy,json_encode($data));
 	return $data;
+	}
+
+function synthub_sysex($sound,&$error) {
+	// 2027-01-02 Messages of a sound in hexadecimal, which SyntHub gives separately from its description (formerly in 'sysex'), or FALSE
+	$error = '';
+	if(is_string($sound['sysex'] ?? NULL) AND $sound['sysex'] <> '') return $sound['sysex'];
+	$data = synthub_get("/v1/presets/".$sound['id']."/messages",$error);
+	if($data === FALSE) return FALSE;
+	$hexa = '';
+	if(is_array($data['messages'] ?? NULL)) foreach($data['messages'] as $message) if(is_string($message)) $hexa .= $message;
+	// "vitrine": what SyntHub shows to a program without identifier. "stored": the memory of the synthesizer would be changed
+	if(!empty($data['vitrine'])) $error = "SyntHub did not give the messages of this sound: check your identifier at the bottom of this page.";
+	else if(($data['effect'] ?? '') === "stored") $error = "This sound can't be used: it would replace a sound in the memory of the synthesizer.";
+	else if($hexa == '') $error = "SyntHub gives no message for this sound.";
+	return ($error == '') ? $hexa : FALSE;
 	}
 
 function synthub_messages($synth,$hexa,$channel,&$error) {
@@ -242,7 +258,8 @@ function synthub_save($sound,&$error) {
 		$error = "This synthesizer is not supported.";
 		return '';
 		}
-	$messages = synthub_messages($synth,$sound['sysex'] ?? '',1,$error);
+	if(($hexa = synthub_sysex($sound,$error)) === FALSE) return '';
+	$messages = synthub_messages($synth,$hexa,1,$error);
 	if($messages === FALSE) return '';
 	$name = synthub_line_of_text($sound['name'] ?? '');
 	$content = "// Bol Processor: instrument of a synthesizer, used by setups “-sy.NAME”\n";

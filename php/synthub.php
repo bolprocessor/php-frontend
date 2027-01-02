@@ -11,6 +11,7 @@ if(isset($_POST['listen'])) {
 	header("Cache-Control: no-store");
 	$sound = synthub_sound($_POST['listen'],300,$error);
 	$audio = ($sound !== FALSE) ? ($sound['links']['audio'] ?? '') : '';
+	if(str_starts_with($audio,synthub_api()."/")) $audio = substr($audio,strlen(synthub_api()));
 	if($sound !== FALSE AND !str_starts_with($audio,"/")) $error = "This sound has no recording.";
 	echo json_encode(($error <> '') ? array('error' => $error) : array('url' => synthub_api().$audio));
 	die();
@@ -36,6 +37,7 @@ $message = $chosen = $done = '';
 
 if(isset($_POST['save_id'])) {
 	$new_id = trim((string)($_POST['synthub_id'] ?? ''));
+	if(preg_match("/\/u\/([^\/\s]+)/",$new_id,$match)) $new_id = $match[1]; // 2027-01-02 The whole personal address was pasted: https://mcp.synthub.org/u/IDENTIFIER/mcp
 	if($new_id <> '' AND !synthub_valid_id($new_id)) $message = "This identifier is not valid.";
 	else {
 		save_settings("synthub_id",$new_id);
@@ -162,5 +164,5 @@ if(dexed_can_start()) {
 	echo "<p><label><input type=\"checkbox\" name=\"dexed_on\"".(dexed_wanted() ? " checked" : '')."> Start Dexed when a project plays sounds of the DX7, if it is not running</label> <input type=\"submit\" class=\"save\" name=\"save_dexed\" value=\"SAVE\"><br /><small>Uncheck it if you have a real DX7, or use Dexed as a plug-in of another program.</small></p>";
 	echo "<p><small>".($dexed_found <> '' ? "Found: <span class=\"green-text\">".htmlspecialchars($dexed_found)."</span>" : "<span class=\"red-text\">Dexed was not found.</span> If it is installed, type its place, e.g. ".htmlspecialchars($dexed_example))."<br />Place of Dexed (only if it is not found): <input type=\"text\" name=\"dexed_path\" size=\"50\" value=\"".htmlspecialchars($dexed_path ?? '')."\"> <input type=\"submit\" class=\"edit\" name=\"save_dexed\" value=\"SAVE THIS PLACE\"></small></p></form>";
 	}
-echo "<form method=\"post\" action=\"".$url_this_page."&synth=".urlencode($synth)."\"><input type=\"hidden\" name=\"words\" value=\"".htmlspecialchars($words)."\"><input type=\"hidden\" name=\"offset\" value=\"".$offset."\"><p><small>SyntHub identifier (optional, allows more sounds to be read; see <a class=\"linkdotted\" target=\"_blank\" href=\"https://synthub.org/account/\">your account</a>): <input type=\"text\" name=\"synthub_id\" size=\"30\" value=\"".htmlspecialchars($synthub_id ?? '')."\"> <input type=\"submit\" class=\"edit\" name=\"save_id\" value=\"SAVE\"></small></p></form>";
+echo "<form method=\"post\" action=\"".$url_this_page."&synth=".urlencode($synth)."\"><input type=\"hidden\" name=\"words\" value=\"".htmlspecialchars($words)."\"><input type=\"hidden\" name=\"offset\" value=\"".$offset."\"><h3 id=\"synthub_id\">SyntHub account</h3><p><small>SyntHub needs the identifier of your account to give sounds:<br />1) <a class=\"linkdotted\" target=\"_blank\" href=\"https://synthub.org/account/\">sign in or create an account</a> (free);<br />2) copy your personal address in the <a class=\"linkdotted\" target=\"_blank\" href=\"https://synthub.org/build/#install\">install box</a> (https://mcp.synthub.org/u/…/mcp);<br />3) paste it here: <input type=\"text\" name=\"synthub_id\" size=\"50\" value=\"".htmlspecialchars($synthub_id ?? '')."\"> <input type=\"submit\" class=\"save\" name=\"save_id\" value=\"SAVE\"></small></p></form>";
 ?>
