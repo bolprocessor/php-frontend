@@ -5,15 +5,12 @@ if(isset($_POST['listen'])) ob_start(); // _basic_tasks.php must not add anythin
 require_once("_basic_tasks.php");
 
 if(isset($_POST['listen'])) {
-	// Called by the LISTEN buttons: address of the recording, which SyntHub signs for a short time
+	// Called by the LISTEN buttons: the recording, encoded in base64
 	ob_end_clean();
 	header("Content-Type: application/json; charset=utf-8");
 	header("Cache-Control: no-store");
-	$sound = synthub_sound($_POST['listen'],300,$error);
-	$audio = ($sound !== FALSE) ? ($sound['links']['audio'] ?? '') : '';
-	if(str_starts_with($audio,synthub_api()."/")) $audio = substr($audio,strlen(synthub_api()));
-	if($sound !== FALSE AND !str_starts_with($audio,"/")) $error = "This sound has no recording.";
-	echo json_encode(($error <> '') ? array('error' => $error) : array('url' => synthub_api().$audio));
+	$recording = synthub_recording($_POST['listen'],$error);
+	echo json_encode(($recording === FALSE) ? array('error' => $error) : array('type' => $recording['type'],'content' => base64_encode($recording['content'])));
 	die();
 	}
 
@@ -133,7 +130,9 @@ function synthubListen(button,id) {
 		if(r.error) message.textContent = r.error;
 		else {
 			audio.style.display = '';
-			audio.src = r.url;
+			var bytes = Uint8Array.from(atob(r.content),function(c) {return c.charCodeAt(0);});
+			if(audio.src) URL.revokeObjectURL(audio.src);
+			audio.src = URL.createObjectURL(new Blob([bytes],{type:r.type}));
 			return audio.play();
 			}
 		}).catch(function() {message.textContent = 'This recording could not be played.';}).finally(function() {button.disabled = false;});

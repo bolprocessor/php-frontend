@@ -27,8 +27,8 @@ function synthub_api() {
 	return ($test !== FALSE AND $test <> '') ? $test : SYNTHUB_API;
 	}
 
-function synthub_get($path,&$error) {
-	// Answer of SyntHub as an array, or FALSE with the reason in $error
+function synthub_get($path,&$error,$raw = FALSE) {
+	// Answer of SyntHub as an array (or as it is if $raw), or FALSE with the reason in $error
 	global $synthub_id;
 	$error = '';
 	if(!isset($synthub_id) OR !synthub_valid_id($synthub_id)) {
@@ -61,6 +61,7 @@ function synthub_get($path,&$error) {
 	else if($status == 404) $error = "SyntHub no longer has this sound.";
 	else if($status <> 200) $error = "SyntHub answered with error ".$status.".";
 	if($error <> '') return FALSE;
+	if($raw) return $response;
 	$data = json_decode($response,TRUE);
 	if(!is_array($data)) {
 		$error = "The answer of SyntHub could not be read.";
@@ -106,6 +107,32 @@ function synthub_sound($id,$max_age,&$error) {
 	$data = synthub_get("/v1/presets/".$id,$error);
 	if($data !== FALSE) @file_put_contents($copy,json_encode($data));
 	return $data;
+	}
+
+function synthub_recording($id,&$error) {
+	// 2027-01-02 Recording of a sound: array of its type and content, or FALSE. SyntHub refuses its signed address (error 401) without the identifier, so the browser can't read it directly
+	$sound = synthub_sound($id,240,$error); // The address is signed for 300 seconds
+	if($sound === FALSE) return FALSE;
+	$audio = (string)($sound['links']['audio'] ?? '');
+	if(str_starts_with($audio,synthub_api()."/")) $audio = substr($audio,strlen(synthub_api()));
+	$audio = preg_replace("/^\/u\/[^\/]+/",'',$audio);
+	if(!str_starts_with($audio,"/")) {
+		$error = "This sound has no recording.";
+		return FALSE;
+		}
+	$content = synthub_get($audio,$error,TRUE);
+	if($content === FALSE) return FALSE;
+	$start = substr($content,0,4);
+	if(substr($content,4,4) == "ftyp") $type = "audio/mp4";
+	else if($start == "OggS") $type = "audio/ogg";
+	else if($start == "RIFF") $type = "audio/wav";
+	else if($start == "fLaC") $type = "audio/flac";
+	else if(substr($start,0,3) == "ID3" OR (strlen($start) > 1 AND $start[0] == "\xFF" AND (ord($start[1]) & 0xE0) == 0xE0)) $type = "audio/mpeg";
+	else {
+		$error = "The recording sent by SyntHub could not be read.";
+		return FALSE;
+		}
+	return array('type' => $type,'content' => $content);
 	}
 
 function synthub_sysex($sound,&$error) {
